@@ -236,3 +236,4 @@ Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-bo
 - Done: battle.js split into 116 files in src/game (same build output). art-lab.html compares new sprites with the current ones.
 - Test redraws, not in the game yet: Hrolf, Snow Wolf, Giant Black Bear.
 - Later: flatten the functions that are wrapped many times (applyHit, v9Round, calc, enemyAct), one at a time.
+- Mob redraw: see PLAN-mob-art.md. Batch 1 (wolves, hounds, bears) and the Fool VFX example are in the Art Lab, waiting for approval.

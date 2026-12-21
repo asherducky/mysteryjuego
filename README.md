@@ -12,7 +12,8 @@ Build after any change in `src/`: `python src/build.py`. Never edit `index.html`
 ## Art Lab
 Build: `python src/build_lab.py`. Add `--refresh` to re-read the current sprites from `index.html`. It never changes the game.
 
-- `src/art-lab/sprites/`: one file per redrawn creature (`idle` and `attack` poses)
+- `src/art-lab/sprites/`: one file per body shared by similar creatures (`idle` and `attack` poses)
+- `src/art-lab/vfx/`: reworked move effects (`engine.js` plus one file per pathway)
 - `src/art-lab/painter.js`: the drawing tools they use
 
 ## Other

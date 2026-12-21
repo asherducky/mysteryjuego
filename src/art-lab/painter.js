@@ -25,8 +25,8 @@ function Painter(w,h){
   hair:(L,dx,dy,c)=>{for(const [x,y,n] of L)for(let i=0;i<n;i++){const X=Math.round(x+dx*i),Y=Math.round(y+dy*i);if(g[Y]&&g[Y][X])g[Y][X]=c;}return api;},
   done:()=>{const s=g.map(r=>r.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!s[y][x]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>(s[y+b]||[])[x+a]))g[y][x]=INK;return g;}};
  return api;}
-// the same painter with everything moved by dx,dy (room for a pose that reaches past the edge)
-function shift(p,dx,dy){const m=L=>L.map(([x,y,...r])=>[x+dx,y+dy,...r]),s={done:p.done};
- s.poly=(P,...a)=>(p.poly(m(P),...a),s);s.limb=(P,...a)=>(p.limb(m(P),...a),s);s.ell=(x,y,...a)=>(p.ell(x+dx,y+dy,...a),s);s.px=(L,c)=>(p.px(m(L),c),s);
- s.line=(a,b,c,d,...r)=>(p.line(a+dx,b+dy,c+dx,d+dy,...r),s);s.hair=(L,...a)=>(p.hair(m(L),...a),s);return s;}
+// the same painter with everything moved by dx,dy and drawn k times the size
+function shift(p,dx,dy,k=1){const m=L=>L.map(([x,y,r,...q])=>r==null?[x*k+dx,y*k+dy]:[x*k+dx,y*k+dy,r*k,...q]),o=v=>v&&v.round?{...v,round:Math.max(2,v.round*k)}:v,s={done:p.done};
+ s.poly=(P,r,v)=>(p.poly(m(P),r,o(v)),s);s.limb=(P,r,v)=>(p.limb(m(P),r,o(v)),s);s.ell=(x,y,a,b,r,v)=>(p.ell(x*k+dx,y*k+dy,a*k,b*k,r,o(v)),s);s.px=(L,c)=>(p.px(m(L).map(([x,y])=>[Math.round(x),Math.round(y)]),c),s);
+ s.line=(a,b,c,d,...r)=>(p.line(a*k+dx,b*k+dy,c*k+dx,d*k+dy,...r),s);s.hair=(L,...a)=>(p.hair(L.map(([x,y,n])=>[x*k+dx,y*k+dy,Math.max(2,Math.round(n*k))]),...a),s);return s;}
 const NEWART={};
