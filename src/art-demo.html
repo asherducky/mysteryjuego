@@ -75,10 +75,10 @@ function person(u,sil){
  const p=PX,bob=Math.round((Math.sin(t*2.2+u.x)+1)*.5)*p/3; // breathing: torso only, feet stay planted
  const ps=pose(u),f=u.flip?-1:1,x=u.x+ps.ox,y=u.y;const C=c=>ps.white?'#f4efe4':sil?'#07060a':c;
  const top=y-bob+(ps.crouch||0);
- // boots + legs (planted)
+ if(!ps.rig){ // boots + legs (planted)
  rect(x-4*p,y-2*p,3*p,2*p,C('#1a1210'));rect(x+1*p,y-2*p,3*p,2*p,C('#1a1210'));
  rect(x-4*p,y-9*p,3*p,7*p,C(u.pants));rect(x+1*p,y-9*p,3*p,7*p,C(u.pants));
- if(!sil){rect(x-2*p,y-9*p,p,7*p,shade(u.pants,-.3));rect(x+3*p,y-9*p,p,7*p,shade(u.pants,-.3));}
+ if(!sil){rect(x-2*p,y-9*p,p,7*p,shade(u.pants,-.3));rect(x+3*p,y-9*p,p,7*p,shade(u.pants,-.3));}}
  // coat
  const cy=top-20*p;
  rect(x-5*p,cy,10*p,11*p,C(u.coat));
@@ -94,7 +94,7 @@ function person(u,sil){
   if(mode==='up'){rect(sx,cy-8*p,2*p,9*p,sl);rect(sx,cy-9*p,2*p,p,gl);return {x:sx+p,y:cy-9*p};}
   if(mode==='fwd'){const ax=f>0?sx:sx-6*p;rect(ax,cy+p,8*p,2*p,sl);const gx=f>0?sx+8*p:sx-7*p;rect(gx,cy+p,p,2*p,gl);return {x:gx,y:cy+2*p};}
   rect(sx,cy+p,2*p,9*p,sl);rect(sx,cy+10*p,2*p,p,gl);return {x:sx+p,y:cy+11*p};};
- arm(back,ps.both?ps.arm:'down');const hand=arm(front,ps.arm);u._hand=hand;
+ if(!ps.rig)arm(back,ps.both?ps.arm:'down');const hand=ps.rig?{x,y:cy}:arm(front,ps.arm);u._hand=ps.rig?null:hand;
  // held items follow the hand
  if(u.knife){const k=C('#d8d8e0');if(ps.arm==='fwd')rect(f>0?hand.x+p:hand.x-5*p,hand.y-p,5*p,p,k);else if(ps.arm==='up')rect(hand.x-p/2,hand.y-5*p,p,5*p,k);else rect(hand.x-p/2,hand.y,p,5*p,k);}
  if(u.cane){const cc=C('#2a1e18'),gd=C('#c9a24a');

@@ -1,4 +1,5 @@
 // Reads every creature and person the game can draw out of index.html and saves them as plain pixels in current.json.
+// `node export-current.js players` instead saves the player's character in every effect pose to players.json (done on every lab build).
 // Run through `python src/build_lab.py --refresh`. The game itself is never changed.
 const fs=require('fs'),vm=require('vm'),path=require('path'),root=path.join(__dirname,'..','..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
@@ -26,6 +27,11 @@ const tail=`
  for(const k in MOBS){const m=MOBS[k];if(m&&m.look)add(k,m.n||k,m.boss?'boss':'mob',m.seq,m.look);}
  for(const k in MOBS)if(k==='gatekeeper'&&typeof GATEATK!=='undefined'){const e=list.find(v=>v.id===k);if(e)e.attack=gGrid(GATEATK,true);}
  OUTBOX.list=list;OUTBOX.fails=fails;})();`;
+if(process.argv[2]==='players'){
+ const LOOKS={gent:['Gentleman',{coat:'#2f4a6e',trim:'#c9c3b4',hat:'bowler',hair:'#3a2418',skin:'#e2c4a6',long:1}],bare:['Short coat, no hat',{coat:'#7a2a22',trim:'#d88a4a',hat:'none',hair:'#1c1820',skin:'#a87850',long:0,hs:'long'}],dress:['Dress and bonnet',{coat:'#2e5a3a',trim:'#c9a24a',hat:'bonnet',hair:'#8a4a2a',skin:'#e2c4a6',long:0,fem:1,hs:'long',outfit:'dress'}],curls:['Dress and small top hat',{coat:'#6a2c40',trim:'#c9a24a',hat:'minitop',hair:'#8a4a2a',skin:'#e2c4a6',long:0,fem:1,hs:'curls',outfit:'dress'}],suit:['Woman in a suit',{coat:'#4a4458',trim:'#c9c3b4',hat:'none',hair:'#1c1820',skin:'#e2c4a6',long:0,fem:1,hs:'updo',outfit:'suit'}]};
+ vm.runInNewContext(code+`;(()=>{for(const k in LOOKS){const u={...lookUnit(LOOKS[k][1],'cane',0,0),key:k},poses={};for(const n in RIGS)poses[n]=grabPlayer(u,n);OUTBOX[k]={n:LOOKS[k][0],poses};}})();`,Object.assign(box,{LOOKS}),{filename:'game'});
+ const out={};for(const k in box.OUTBOX){const pal=[],o={};for(const [n,s] of Object.entries(box.OUTBOX[k].poses))o[n]={...s,g:s.g.map(r=>Array.from(r,c=>{if(!c)return -1;let i=pal.indexOf(c);if(i<0)i=pal.push(c)-1;return i;}))};out[k]={n:box.OUTBOX[k].n,pal,poses:o};}
+ fs.writeFileSync(path.join(__dirname,'players.json'),JSON.stringify(out));console.log('players',Object.keys(out).length,'looks');process.exit(0);}
 vm.runInNewContext(code+tail,box,{filename:'game'});
 const ch=i=>String.fromCharCode(0x100+i);
 const out=box.OUTBOX.list.map(s=>{const pal=[],ix=new Map(),enc=g=>g.map(r=>Array.from(r,c=>{if(!c)return '.';if(!ix.has(c)){ix.set(c,pal.length);pal.push(c);}return ch(ix.get(c));}).join('').replace(/\.+$/,''));

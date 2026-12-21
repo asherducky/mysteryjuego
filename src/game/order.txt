@@ -113,4 +113,15 @@ core/balance-seq6.js
 art/gatekeeper.js
 pathways/tyrant-tank.js
 pathways/roles-passives.js
+art/redraw/painter.js
+art/redraw/wolves.js
+art/redraw/bears.js
+art/redraw/hrolf.js
+art/redraw/install.js
+vfx/rework/player-poses.js
+!const FXR=(()=>{
+vfx/rework/engine.js
+vfx/rework/fool.js
+!return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
+vfx/rework/play.js
 vfx/gallery.js
