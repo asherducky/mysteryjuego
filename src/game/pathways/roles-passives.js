@@ -22,9 +22,9 @@ const PASV={};
  ['v9','vis',9,'controller','Spectator\'s Eye','At the start of a fight, every foe is Revealed.'],
  ['v7','vis',7,'support','Calm Presence','Each round, the party recovers 4% Mind.'],
  ['v5','vis',5,'controller','Hypnotic Gaze','Your Mind damage +30%.'],
- ['t9','tyrant',9,'vanguard','Undertow','While Provoking, you take 25% less damage.'],
+ ['t9','tyrant',9,'vanguard','Slippery as a Fish','While Provoking, you take 25% less damage.'],
  ['t7','tyrant',7,'striker','Rage of the Sea','Each hit you take gives you Rage.'],
- ['t5','tyrant',5,'vanguard','Tidal Fortress','While Provoking, you heal 5% of your HP each round.'],
+ ['t5','tyrant',5,'vanguard','Heart of the Storm','While Provoking, you heal 5% of your HP each round.'],
  ['d9','dark',9,'controller','Sleepless','Half the time, you shake off a daze at the end of the round.'],
  ['d7','dark',7,'controller','Midnight Verse','Foes that are Dazed lose 6% of their HP each round.'],
  ['d5','dark',5,'summoner','Spirit Warden','Each foe that dies leaves a spirit bound to you. Every round, each spirit strikes a foe.'],
@@ -86,7 +86,7 @@ const _calc60=calc;calc=function(base,el,kind,tg,src,scale){const r=_calc60(base
   if(hasPv(src,'h7')&&CURA60&&CURA60!=='atk'&&!S._h7){mul(1.5,'×1.5 opening verse');}
   if(hasPv(src,'h5')&&CURA60&&CURA60!=='atk'&&S._h5n%3===2)mul(1.4,'+40% aligned');}
  const T=B.P[tg],A=B.E[src];
- if(T&&A){if(hasPv(tg,'t9')&&T.fx.taunt)mul(.75,'−25% undertow');if(hasPv(tg,'g9'))mul(.88,'−12% stance');
+ if(T&&A){if(hasPv(tg,'t9')&&T.fx.taunt)mul(.75,'−25% slippery');if(hasPv(tg,'g9'))mul(.88,'−12% stance');
   if(whoPv('be5')&&DEBUFFS.some(s=>A.fx[s]))mul(.85,'−15% disorder');}
  if(sub.length){r.v=Math.max(1,Math.round(r.v));r.sub=(r.sub?r.sub+' ':'')+sub.join(' ');}return r;};
 let CURA60=null;

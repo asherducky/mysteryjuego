@@ -24,4 +24,4 @@ const RELOOK={minddragon:['dragon'],mdragon:['dragon'],salamander:['dragon','now
  shadowfl:['flower'],madgrass:['flower'],weepinfant:['flower'],corpseflower:['flower'],misfortcat:['hound']};
 for(const [id,[m,v]] of Object.entries(RELOOK))if(MOBS[id]&&MOBS[id].look){MOBS[id].look.model=m==='hound'?undefined:m;if(m==='hound')MOBS[id].look.hound=1;if(v)MOBS[id].look.v=v;}
 // ---------- Faceless: no longer a copy of Thousand Faces ----------
-if(SKILLS.facelessstep)Object.assign(SKILLS.facelessstep,{tag:'Buff · Unseen',d:'You become nobody in particular. Unseen 2: foes can\'t pick you out, and you see their next move',st:{k:'unseen',v:2},also:{k:'sense',v:1}});
+if(SKILLS.facelessstep)Object.assign(SKILLS.facelessstep,{tag:'Heal · Unseen',d:'Wounds belong to a face, so you put on one that was never hurt. Heals you 24 HP · Unseen 2 · Evasion 1',heal:{hp:24},st:{k:'unseen',v:2},also:{k:'sense',v:1}});

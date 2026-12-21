@@ -131,6 +131,8 @@ vfx/rework/player-poses.js
 vfx/rework/engine.js
 vfx/rework/fool.js
 vfx/rework/fool-more.js
+vfx/rework/tyrant.js
+vfx/rework/visionary.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
 vfx/gallery.js

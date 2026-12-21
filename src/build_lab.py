@@ -12,7 +12,7 @@ ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(LATE.i
 bad=[f for f in ['../game/art/redraw/painter.js',*ART,*glob.glob('../game/vfx/rework/*.js')] if subprocess.run(['node','--check',f]).returncode]
 if bad:sys.exit('BUILD STOPPED: fix '+', '.join(bad))
 out=rd('lab.html')
-for tag,code in {'/*DATA*/':'const CURRENT='+rd('current.json')+';','/*PAINTER*/':rd('../game/art/redraw/painter.js'),'/*SPRITES*/':'\n'.join(rd(f) for f in ART),'/*VFX*/':rd('../game/vfx/rework/engine.js')+rd('../game/vfx/rework/fool.js')+rd('../game/vfx/rework/fool-more.js')+'const CAST='+rd('players.json')+';'}.items():
+for tag,code in {'/*DATA*/':'const CURRENT='+rd('current.json')+';','/*PAINTER*/':rd('../game/art/redraw/painter.js'),'/*SPRITES*/':'\n'.join(rd(f) for f in ART),'/*VFX*/':rd('../game/vfx/rework/engine.js')+rd('../game/vfx/rework/fool.js')+rd('../game/vfx/rework/fool-more.js')+rd('../game/vfx/rework/tyrant.js')+rd('../game/vfx/rework/visionary.js')+'const CAST='+rd('players.json')+';'}.items():
     assert out.count(tag)==1,tag
     out=out.replace(tag,code)
 open('../../art-lab.html','w',encoding='utf-8',newline='\n').write(out)

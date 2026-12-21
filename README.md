@@ -14,7 +14,7 @@ Build: `python src/build_lab.py`. Add `--refresh` to re-read the current sprites
 
 - `src/art-lab/sprites/`: drafts waiting for approval, one file per body. Once approved, move the file to `src/game/art/redraw/` and list it in `order.txt` above `install.js`. The Art Lab shows both folders
 - `src/art-lab/current.json`: the old sprites, kept for comparison. Don't use `--refresh` unless you want to replace them
-- `src/game/vfx/rework/`: reworked move effects, used by both the game and the Art Lab. `engine.js` is the stage, `fool.js` the moves, `player-poses.js` poses the player's own character, `play.js` runs them in fights (list a move in `FXPLAY` to switch it on)
+- `src/game/vfx/rework/`: reworked move effects, used by both the game and the Art Lab. `engine.js` is the stage, `fool.js`, `fool-more.js`, `tyrant.js` and `visionary.js` the moves, `player-poses.js` poses the player's own character, `play.js` runs them in fights (list a move in `FXPLAY` to switch it on)
 - In `order.txt`, a line starting with `!` is written into the page as it is
 - `src/game/art/redraw/painter.js`: the drawing tools they use
 - `src/game/art/redraw/aura.js`: the living auras of bosses and Seq 6+ enemies, one line per creature in `AURAS`

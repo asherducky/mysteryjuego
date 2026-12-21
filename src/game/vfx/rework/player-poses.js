@@ -6,7 +6,9 @@ const RIGS={
  throwB:{hip:[1.5,1.5],lean:.18,f:[9.8,.4],b:[-6,5],feet:[[-8,0],[5,0]],near:'f'},aim:{lean:.04,f:[9.7,-.3],b:[-3,7],feet:[[-6,0],[3,0]]},
  recoil:{hip:[-1,.5],lean:-.14,f:[6,-6],b:[-5,6],feet:[[-6,0],[3,0]]},snap:{f:[3.6,-6],b:[0,9.94]},kick:{lean:-.26,f:[4,3],b:[-6,1],feet:[[-3,0],[9,8]]},
  veil:{f:[-3.6,-4],b:[0,9.94]},raise:{f:[2.6,-9],b:[-2.6,-9],feet:[[-5,0],[2,0]]},pull:{hip:[-1,1],lean:-.14,f:[2,1.4],b:[4.4,2.4],bo:1,feet:[[-6,0],[3,0]]},
- curl:{f:[4.6,-5],b:[-4,-6.4],feet:[[-5,0],[2,0]]},bow:{lean:.3,f:[4,5],b:[5,5],bo:1}};
+ curl:{f:[4.6,-5],b:[-4,-6.4],feet:[[-5,0],[2,0]]},cock:{hip:[-1.5,1.5],lean:-.12,f:[-4,-1],b:[4.6,2],bo:1,feet:[[-8,0],[4,0]]},brace:{hip:[0,2],lean:.05,f:[4.2,-2],b:[5.6,1],bo:1,feet:[[-9,0],[5,0]]},
+ roar:{hip:[0,1.5],lean:-.1,f:[5.6,6],b:[-5.6,6],feet:[[-9,0],[5,0]]},draw:{hip:[-.5,1],lean:-.05,f:[9.7,-1.4],b:[1.2,-1.6],feet:[[-8,0],[4,0]]},sing:{lean:-.05,f:[7.4,-4],b:[-1.4,5],bo:1},
+ temple:{f:[-2.2,-4.6],b:[2.2,-4.6]},present:{lean:.03,f:[8.4,-4.6],b:[0,9.94]},bow:{lean:.3,f:[4,5],b:[5,5],bo:1}};
 const _poseRig=pose;pose=function(u){const r=_poseRig(u);if(u.rig){r.rig=u.rig;r.ox=(u.rig.hip||[0])[0]*PX;r.crouch=(u.rig.hip||[0,0])[1]*PX;}return r;};
 const GRABS={};
 function castTint(c){let q;if(c[0]==='#'){const n=c.length===4?[...c.slice(1)].map(v=>parseInt(v+v,16)):[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));q=n;}else q=c.match(/\d+/g).map(Number);
