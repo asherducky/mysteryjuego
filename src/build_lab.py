@@ -7,7 +7,8 @@ if '--refresh' in sys.argv or not os.path.exists('current.json'):subprocess.run(
 subprocess.run(['node','export-current.js','players'],check=True)
 rd=lambda f:open(f,encoding='utf-8').read()
 # art already in the game lives in src/game/art/redraw, new drafts in src/art-lab/sprites
-ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(os.path.basename(f) in ('birds.js','spirits.js'),f)) if os.path.basename(f) not in ('painter.js','install.js')]+sorted(glob.glob('sprites/*.js'))
+LATE=['birds.js','spirits.js','giants.js','sea.js','growths.js','people.js']
+ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(LATE.index(os.path.basename(f)) if os.path.basename(f) in LATE else -1,f)) if os.path.basename(f) not in ('painter.js','install.js','aura.js')]+sorted(glob.glob('sprites/*.js'))
 bad=[f for f in ['../game/art/redraw/painter.js',*ART,*glob.glob('../game/vfx/rework/*.js')] if subprocess.run(['node','--check',f]).returncode]
 if bad:sys.exit('BUILD STOPPED: fix '+', '.join(bad))
 out=rd('lab.html')

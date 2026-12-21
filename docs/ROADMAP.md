@@ -234,7 +234,6 @@ Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-bo
 
 ## Source split and Art Lab (Dec 21, 2026)
 - Done: battle.js split into 116 files in src/game (same build output). art-lab.html compares new sprites with the current ones.
-- Test redraws, not in the game yet: Hrolf, Snow Wolf, Giant Black Bear.
 - Later: flatten the functions that are wrapped many times (applyHit, v9Round, calc, enemyAct), one at a time.
-- Mob redraw: see PLAN-mob-art.md. Batch 1 (wolves, hounds, bears, Hrolf) and batches 2 to 5 (beasts, birds, sirens, bats, spirits) are in the game: 73 of 173. Next: batches 6 and 7.
+- Mob redraw: done, all 173 of 173 are in the game (PLAN-mob-art.md). Bosses and Seq 6+ have attack poses and living auras; the Gatekeeper and Grave Warden are rebuilt around their old designs. Next: the other pathways' moves on the new effects engine.
 - Fool VFX: Spirit Vision, Paper Daggers, Air Bullet, Flaming Jump, Thousand Faces and Marionette run in fights on the player's own character. So do Danger Sense, Acrobatics, Paper Figurine, Damage Transfer, Faceless, Illusion Creation and Spirit Body Threads, which finishes the Fool. Next: the other pathways.

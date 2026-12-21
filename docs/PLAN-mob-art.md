@@ -31,17 +31,24 @@ Siren, Siren Matriarch, Harpy | Darkness Bat, Flower-Faced Bat | Six-Winged Garg
 Mist Wraith, Restless Spirit, Ancient Wraith, Vengeful Specter, Cloaked Specter, Ice-Crusted Wraith, Blizzard Wraith, Thousand-Armed Wraith | Spirit Eater | Nightmare Shadow, Library Shadow Spirit, Ancient Tomb Shadow, Shadow of Death | Human-Skinned Shadow, Human-Skin Scroll, Paper Demon | Pale Lich, Underworld Wanderer | Lake Spirit, Drowned Sailor
 
 ## Batch 6: Odd spirits (currently drawn as ghosts) (12 mobs, 8 bodies)
+**Done, in the game**
 Crystal Jellyfish | Cloth-Wrapped Person | Spirit World Crystal Wisp, Fairy Spark | Vengeful Stone Spirit | Dream Catcher, Source of Mad Dreams, Spirit of Depraved Breath | Spirit Nest | Nightmare Evil Eye, Spirit World Evil Eye | Exotic Deep-Sleeper
 
 ## Batch 7: Giants, apes, beast-men (17 mobs, 9 bodies)
+**Done, in the game**
 Lost Folk of Rage | Forest Wanderer, Child of the Forest | Six-Armed Gray Ape, Metal Giant Ape, Four-Armed Madman, Human-Faced Baboon | Stone Giant, Star Patterned Monster | Herd Keeper, Rotten Shepherd | Star-Marked Elephant Man | High Mountain Snowman | Iron-Armed Therianthrope, Deer-Headed Therianthrope, Ruin Wanderer | Asmann
 
 ## Batch 8: Sea creatures (17 mobs, 9 bodies)
+**Done, in the game**
 Lavos Squid, Elder Lavos Squid | Goat-Horned Blackfish, Matured Manhal Fish, Deep-Diver, Deep Sea Marlin, Abyss Demonic Fish | Black-Scaled Shark | Raging White Dolphin, Singing Beluga | Obninsk | Murloc, Sea Mutant | Man-Eating Conch | Four-Eyed Green Turtle, Enchanted Dancing Giant Turtle | Black-Spotted Frog
 
 ## Batch 9: Plants, insects, snakes, dragons (32 mobs, 11 bodies)
+**Done, in the game**
 Shadow Poison Flower, Grass of Madness, Weeping Infant Flower, Rotting Corpse Flower, Cemetery Blood Rose | Mist Treant, Illusory Chime Tree, Tree of Elders Sapling, Treant Priest, Forest Guardian | Bloody Scarecrow | Singing Black Mushroom, Immortal Flesh Fungus, Activated Marsh | Candle Devourer | Carnivorous Furnace | Mosquito Swarm, Bewitching Larvae, Soul-Bewitching Colony | Black Hunting Spider, Black Widow Spider | Gem-Devouring Worm, Burrow Crawler, Shadow Worm, Crystal Threadworm, Fear Demon Worm, Siskun Demon Worm | Flash-Patterned Black Snake, Two-Tailed Black Snake | Mirror Dragon, Adolescent Mind Dragon, Fire Salamander
 
 ## Batch 10: People and bosses (23 mobs, 13 bodies)
-**Hrolf is drawn**
+**Done, in the game**
 Cultist, Moon-mad Cultist, Fog Acolyte | Rogue Beyonder | Pirate, Pirate Beyonder, Pirate Admiral | Dock Thug, Smuggler, Feysac Smuggler | Feysac Deserter | Restless Corpse | Succubus | Black Domain Feudal Lord | Tris the Instigator | Elias Varre, the Parasite | The Bell-Keeper of the Grey Chorus | Hrolf the Frost-Bound | Grave Warden, The Gatekeeper
+
+## Auras
+Bosses and everything Seq 6 and stronger have a living aura (`src/game/art/redraw/aura.js`): one line per creature in `AURAS`.

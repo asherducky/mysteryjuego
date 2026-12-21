@@ -120,7 +120,12 @@ art/redraw/hrolf.js
 art/redraw/beasts.js
 art/redraw/birds.js
 art/redraw/spirits.js
+art/redraw/giants.js
+art/redraw/sea.js
+art/redraw/growths.js
+art/redraw/people.js
 art/redraw/install.js
+art/redraw/aura.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
