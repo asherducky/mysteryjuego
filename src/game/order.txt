@@ -132,6 +132,7 @@ art/redraw/install.js
 art/redraw/aura.js
 art/weapons-held.js
 vfx/arsenal.js
+pathways/door-error.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
@@ -139,6 +140,8 @@ vfx/rework/fool.js
 vfx/rework/fool-more.js
 vfx/rework/tyrant.js
 vfx/rework/visionary.js
+vfx/rework/door.js
+vfx/rework/error.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
 vfx/gallery.js

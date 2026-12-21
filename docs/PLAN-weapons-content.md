@@ -1,6 +1,6 @@
 # Draft: weapons, more to do, and formulas
 
-Nothing here is built yet. Mark what you want, cut what you don't.
+**Decided and built (Dec 2026):** weapon mastery (one special per weapon, unlocked by use), new weapons and armour, expeditions, bounty board, home base, formulas from bosses, rogues and bounties. **Not doing:** formula fragments, commissions, refining, stronger gatherings. **Later:** weapon infusing. The rest below is the original draft.
 
 ## 1. Weapons
 

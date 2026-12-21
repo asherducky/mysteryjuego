@@ -34,7 +34,7 @@ const SCENES={
 const NAMES={fool:'Fool',tyrant:'Tyrant',vis:'Visionary',door:'Door',error:'Error'},PATHS=[...new Set(Object.values(MOVES).map(m=>m.path))].reverse(); // newest first
 const S={path:PATHS[0],scene:'street',who:'gent',foe:'cultist',all:false};
 for(const c of Object.values(CAST))for(const s of Object.values(c.poses))s.g=s.g.map(r=>r.map(i=>i<0?null:c.pal[i]));
-const SELF=['sense','acro','paperfig','dmgtransfer','facelessstep','holddeck','fury','callrain','stormwall','oceansong','breakwater','reassure','soothe','dragonscales','psyinvis','placate'],MANY=['thousandfaces','illusion2','threads','rageroar','tidalwave','windblades','readmind','masssuggest'];
+const SELF=['sense','acro','paperfig','dmgtransfer','facelessstep','holddeck','fury','callrain','stormwall','oceansong','breakwater','reassure','soothe','dragonscales','psyinvis','placate','opendoor','slip','astro','escapetrick','travdoor'],MANY=['thousandfaces','illusion2','threads','rageroar','tidalwave','windblades','readmind','masssuggest','flash','crystalball','superobs'];
 const of=p=>Object.entries(MOVES).filter(([,m])=>m.path===p).sort((a,b)=>b[1].seq-a[1].seq);
 function back(){const c=document.createElement('canvas');c.width=W;c.height=H;X=c.getContext('2d');SCENES[S.scene]();const b=VB.getContext('2d');b.imageSmoothingEnabled=false;for(let y=0;y<VH;y++)b.drawImage(c,0,Math.min(H-1,y*3+1),W,1,0,y,VW,1);b.fillStyle='rgba(30,34,52,.12)';b.fillRect(0,0,VW,VH);}
 function place(){const f=FOES_[S.foe],self=SELF.includes(VS.id),xs=self?[]:MANY.includes(VS.id)?[212,262,312]:[262];setup({live:0,sx:88,floor:168,caster:n=>CAST[S.who].poses[n],foes:xs.map(x=>({x,y:168,S:f.S,face:f.face}))});}

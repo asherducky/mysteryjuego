@@ -43,7 +43,7 @@ function ixDetail(kind,k){
   const R=(a,b)=>`<div class="row"><span class="small">${a}</span><span>${b}</span></div>`;
   return `<div class="v33d"><canvas id="ixbig" width="160" height="160"></canvas><h3 style="color:#e8a49a">${m.n}</h3>
    <div class="small">${SEQN(m.seq)}${m.boss?' · Boss':''}${m.undead?' · Undead':''}${m.raid?' · Raid':''}${m.weather?` · ${m.weather.split(' ').map(x=>WEATHER[x].n).join('/')} only`:''}</div>
-   <div style="margin-top:8px">${R('HP',m.hp)}${R('Mind',m.mind)}${R('Attack',m.atk)}${R('Speed',m.spd)}${m.dodge?R('Dodge',m.dodge+'%'):''}${R('Defeated',won)}</div>
+   <div style="margin-top:8px">${R('HP',m.hp)}${R('Mind',m.mind)}${R('Breaks first in',(q=>q<.8?'Mind':q>1.15?'Body':'Either')(Math.pow(m.mind/m.hp,1.35)))}${R('Attack',m.atk)}${R('Speed',m.spd)}${m.dodge?R('Dodge',m.dodge+'%'):''}${R('Defeated',won)}</div>
    <p class="small" style="margin-top:8px"><span style="color:#c9a24a">Moves</span><br>${[...new Set(m.moves)].map(x=>MOVES[x]?MOVES[x].n:x).join(', ')}</p>
    <p class="small"><span style="color:#c9a24a">Drops</span><br>${drops.join('<br>')||'—'}<br>${cashT(m.gold)}</p>
    <p class="small"><span style="color:#c9a24a">Found in</span><br>${w.length?w.map(o=>`${o.l} <span style="color:#6a6474">· ${o.r}</span>`).join('<br>'):'Somewhere special'}</p></div>`;}

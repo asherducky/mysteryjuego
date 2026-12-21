@@ -3,7 +3,9 @@
 const FXPLAY={vision:{},cards:{at:[37,51,72]},airbullet:{at:[54]},flamejump:{at:[76]},thousandfaces:{len:132,all:1},marionette:{at:[170],len:206},
  sense:{},acro:{},paperfig:{},dmgtransfer:{},facelessstep:{},haymaker:{at:[34]},holddeck:{},fury:{},ragingblow:{at:[66]},rageroar:{all:1,at:[34]},waterwhip:{at:[84]},callrain:{},tidalwave:{all:1,at:[74]},windblades:{all:1,at:[50]},stormwall:{all:1},galestep:{at:[54]},
  oceansong:{all:1},boltarrow:{at:[126]},lightningstrike:{at:[38]},breakwater:{},observe:{},reassure:{},readmind:{all:1,at:[56]},soothe:{all:1},frenzy:{at:[58]},cue:{},hypnosis:{at:[84]},masssuggest:{all:1,at:[86]},dragonscales:{},psyinvis:{},dreamwalk:{},placate:{all:1},
- illusion2:{all:1},threads:{all:1,at:[74]}},RATE=1.2;let FXRUN=null;
+ illusion2:{all:1},threads:{all:1,at:[74]},
+ opendoor:{},slip:{},spark:{at:[50]},flash:{all:1,at:[40]},astro:{all:1},crystalball:{all:1},interfere:{},escapetrick:{},record:{},mirrorrec:{at:[88]},blink:{at:[62]},travdoor:{all:1},
+ pilfer:{at:[42]},weakspot:{},deceive:{},silver:{at:[74]},decrypt:{},superobs:{all:1},stolenfire:{at:[112]},theftstr:{},stealpower:{at:[70]},stealintent:{},stealdream:{at:[104]}},RATE=1.2;let FXRUN=null;
 const _playVfxRework=playVfx;playVfx=function(kind,src,dst,a,tgs){const id=a&&a.id,cfg=FXPLAY[id];if(FXRUN&&performance.now()>FXRUN.end)FXRUN=null; // finished, just not cleared yet
  if(!cfg||a.vfx!==kind||!B||MODE!=='battle'||FXRUN||!src||!dst||src.flip||src.model||src.hound||!src.coat)return _playVfxRework(kind,src,dst,a,tgs);
  try{const T=(cfg.all?tgs.map(k=>U[k]).filter(u=>u!==src):src===dst?[]:[dst]).filter(u=>u&&!(u.gone>=1)),len=cfg.len||FXR.MOVES[id].len;src.anim=null;

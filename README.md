@@ -13,8 +13,9 @@ Build after any change in `src/`: `python src/build.py`. Never edit `index.html`
 Build: `python src/build_lab.py`, after `python src/build.py`. It plays every reworked move and never changes the game. A new move file goes in `FILES` in `build_lab.py`; the last pathway listed is shown first.
 
 - `src/art-lab/current.json`, `players.json`: sprites read from `index.html` on every lab build.
-- `src/game/vfx/rework/`: reworked move effects, used by both the game and the Art Lab. `engine.js` is the stage, `fool.js`, `fool-more.js`, `tyrant.js` and `visionary.js` the moves, `player-poses.js` poses the player's own character, `play.js` runs them in fights (list a move in `FXPLAY` to switch it on)
+- `src/game/vfx/rework/`: reworked move effects, used by both the game and the Art Lab. `engine.js` is the stage, `fool.js`, `fool-more.js`, `tyrant.js`, `visionary.js`, `door.js` and `error.js` the moves, `player-poses.js` poses the player's own character, `play.js` runs them in fights (list a move in `FXPLAY` to switch it on)
 - In `order.txt`, a line starting with `!` is written into the page as it is
+- `src/game/data/arsenal.js`: weapons, specials, mastery, armour. `src/game/art/weapons-held.js`: how each weapon looks (hand and icon). `src/game/vfx/arsenal.js`: how each one attacks
 - `src/game/art/redraw/painter.js`: the drawing tools they use
 - `src/game/art/redraw/aura.js`: the living auras of bosses and Seq 6+ enemies, one line per creature in `AURAS`
 

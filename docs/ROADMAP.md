@@ -1,4 +1,19 @@
-# Beyond the Fog: Roadmap
+# Mystery Juego: Roadmap
+
+## Latest (done)
+- **Weapons:** 36 weapons drawn in the hand, each with one special unlocked at Mastery 1 (12 uses). Mastery 2 (45): +10% damage. Mastery 3 (120): special cools down a round sooner. Every bullet or pellet drawn is its own hit. Focus weapons deal Mind or spirit damage.
+- **Armour:** 16 new pieces (damage taken, Mind damage taken, dodge, thorns, starting Ward, warmth).
+- **Mind bar:** at 0 any foe dies, bosses included. Creatures lean toward HP or Mind; the Bestiary says which breaks first.
+- **Formulas:** can't be sold. Rogues carry them sometimes, a boss's first defeat always gives one, and bounties say which formula they carry.
+- **Advancement:** digestion stops at 95% until every acting goal and a trial for that Sequence are done.
+- **Bounty board, expeditions, home in Backlund.**
+- **Door and Error reworked:** open Doors swallow half a blow and return it; Spoils pile up from thefts and feed Stolen Fire. All 23 moves have new effects.
+
+## Next
+- New effects for the other 11 pathways.
+- Weapon infusing (workshop at home).
+- Rituals below Sequence 5.
+- Case files, sealed artifacts, ally stories.
 
 Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-body.html src/battle.js index.html`
 (art and effects live in `art-demo.html`; game, UI and battle live in `src/`).

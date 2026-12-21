@@ -7,7 +7,7 @@ const _v9RoundFix=v9Round;v9Round=function(){_v9RoundFix();if(B&&!B.over)checkEn
 setInterval(()=>{if(typeof B==='undefined'||!B||B.over||B.busy)return;if(!aliveE().length||!aliveP().length){B.wd=(B.wd||0)+1;if(B.wd>=2){B.wd=0;checkEnd();}}else B.wd=0;},400);
 
 const _applyHitSafe=applyHit;applyHit=function(k,v){if(!B||!U[k]||!ST(k))return;return _applyHitSafe(k,v);};
-const _playVfxSafe=playVfx;playVfx=function(kind,src,dst,a,tgs){if(!src||!dst)return {ms:300,impact:[]};return _playVfxSafe(kind,src,dst,a,tgs);};
+const _playVfxSafe=playVfx;playVfx=function(kind,src,dst,a,tgs){if(!src||!dst)return {ms:300,impact:[]};const v=_playVfxSafe(kind,src,dst,a,tgs);return v||{ms:600,impact:[300]};};
 // ---- v15 exploit fixes (from the QA audit) ----
 // enemies resist a stun the round right after losing a turn to one, like the player does
 const _nextTurnStun=nextTurn;nextTurn=async function(){if(B&&!B.over){let i=B.oi+1;while(i<B.order.length){const st=ST(B.order[i]);if(st&&st.hp>0&&!st.gone)break;i++;}const k=B.order[i],e=B.E&&B.E[k];
