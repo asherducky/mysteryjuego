@@ -2,7 +2,7 @@
 const HOMEP={buy:1200,study:[0,600,2000],garden:[0,500,1800],shop:[0,700],room:350};   // pounds
 const GROW={9:20,8:40,7:80,6:150};                                                       // minutes
 const SEEDS=()=>Object.keys(MATS).filter(k=>MATS[k].ic&&MATS[k].ic[0]==='plant'&&GROW[MATSEQ[k]]&&G.km[k]&&MATSEQ[k]>=(G.home.garden>1?6:7));
-const plots=()=>G.home.garden>1?5:3,seedCost=k=>Math.round(priceOf(k)*.35);
+const plots=()=>G.home&&G.home.garden>1?5:3,seedCost=k=>Math.round(priceOf(k)*.35);
 const hasRoom=m=>!!(G.home&&(m===me()||(G.home.rooms||{})[m.id]));
 function pay(p){const c=p*PND;if(typeof can==='function'?!can(c):G.money<c)return toast(`That costs ${cash(c)}.`),false;G.money-=c;return true;}
 function buyHome(){if(G.home||G.region!=='backlund'||!pay(HOMEP.buy))return;G.home={study:0,garden:0,shop:0,rooms:{},plots:[]};save();toast('The agent hands you two keys and doesn\'t mention the third lock.');page('home');}
