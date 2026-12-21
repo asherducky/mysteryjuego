@@ -1,6 +1,6 @@
 # Mystery Juego
 
-Play: open `index.html` (the only file to upload). VFX gallery: `vfx-demo.html`. Sprite tests: `art-lab.html`.
+Play: open `index.html` (the only file to upload). VFX gallery: `vfx-demo.html`. Move showcase: `art-lab.html`.
 
 ## Game source
 Build after any change in `src/`: `python src/build.py`. Never edit `index.html` by hand.
@@ -10,10 +10,9 @@ Build after any change in `src/`: `python src/build.py`. Never edit `index.html`
 - `src/art-demo.html`: rendering engine. `src/battle-body.html`: page HTML and CSS
 
 ## Art Lab
-Build: `python src/build_lab.py`. Add `--refresh` to re-read the current sprites from `index.html`. It never changes the game.
+Build: `python src/build_lab.py`, after `python src/build.py`. It plays every reworked move and never changes the game. A new move file goes in `FILES` in `build_lab.py`; the last pathway listed is shown first.
 
-- `src/art-lab/sprites/`: drafts waiting for approval, one file per body. Once approved, move the file to `src/game/art/redraw/` and list it in `order.txt` above `install.js`. The Art Lab shows both folders
-- `src/art-lab/current.json`: the old sprites, kept for comparison. Don't use `--refresh` unless you want to replace them
+- `src/art-lab/current.json`, `players.json`: sprites read from `index.html` on every lab build.
 - `src/game/vfx/rework/`: reworked move effects, used by both the game and the Art Lab. `engine.js` is the stage, `fool.js`, `fool-more.js`, `tyrant.js` and `visionary.js` the moves, `player-poses.js` poses the player's own character, `play.js` runs them in fights (list a move in `FXPLAY` to switch it on)
 - In `order.txt`, a line starting with `!` is written into the page as it is
 - `src/game/art/redraw/painter.js`: the drawing tools they use

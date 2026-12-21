@@ -1,19 +1,22 @@
-"""Builds art-lab.html, a standalone page for testing new sprites. It never touches the game.
-python src/build_lab.py            rebuild after editing src/art-lab/
-python src/build_lab.py --refresh  also re-read the current sprites from index.html"""
-import glob,os,subprocess,sys
+"""Builds art-lab.html, a standalone page that plays every reworked move. It never touches the game.
+python src/build_lab.py   (build index.html first: the characters and targets are read from it)"""
+import os,json,subprocess
 os.chdir(os.path.dirname(os.path.abspath(__file__))+'/art-lab')
-if '--refresh' in sys.argv or not os.path.exists('current.json'):subprocess.run(['node','export-current.js'],check=True)
+subprocess.run(['node','export-current.js'],check=True)
 subprocess.run(['node','export-current.js','players'],check=True)
 rd=lambda f:open(f,encoding='utf-8').read()
-# art already in the game lives in src/game/art/redraw, new drafts in src/art-lab/sprites
-LATE=['birds.js','spirits.js','giants.js','sea.js','growths.js','people.js']
-ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(LATE.index(os.path.basename(f)) if os.path.basename(f) in LATE else -1,f)) if os.path.basename(f) not in ('painter.js','install.js','aura.js')]+sorted(glob.glob('sprites/*.js'))
-bad=[f for f in ['../game/art/redraw/painter.js',*ART,*glob.glob('../game/vfx/rework/*.js')] if subprocess.run(['node','--check',f]).returncode]
-if bad:sys.exit('BUILD STOPPED: fix '+', '.join(bad))
+FX='../game/vfx/rework/'
+# move files in the order they were made; the last pathway is shown first
+FILES=[('fool','fool.js'),('fool','fool-more.js'),('tyrant','tyrant.js'),('vis','visionary.js')]
+foes={}
+for s in json.loads(rd('current.json')):
+    if s['id'] in ('cultist','stonegiant'):
+        rows=s['frames'][0];w=max(map(len,rows));pal=s['pal'];big=s['id']!='cultist'
+        g=[[None if i>=len(r) or r[i]=='.' else pal[ord(r[i])-256] for i in range(w)] for r in rows]
+        foes[s['id']]={'n':'Big creature' if big else 'Person','face':0 if big else 47,'S':{'g':g,'z':1}}
+code='const FXR=(()=>{'+rd(FX+'engine.js')+''.join(rd(FX+f)+f"\nfor(const k in MOVES)MOVES[k].path=MOVES[k].path||'{p}';\n" for p,f in FILES)+'return {MOVES,VX,VC,VB,VS,VW,VH,setup,begin,stage,advance};})();\nconst CAST='+rd('players.json')+',FOES_='+json.dumps(foes)+';'
 out=rd('lab.html')
-for tag,code in {'/*DATA*/':'const CURRENT='+rd('current.json')+';','/*PAINTER*/':rd('../game/art/redraw/painter.js'),'/*SPRITES*/':'\n'.join(rd(f) for f in ART),'/*VFX*/':rd('../game/vfx/rework/engine.js')+rd('../game/vfx/rework/fool.js')+rd('../game/vfx/rework/fool-more.js')+rd('../game/vfx/rework/tyrant.js')+rd('../game/vfx/rework/visionary.js')+'const CAST='+rd('players.json')+';'}.items():
-    assert out.count(tag)==1,tag
-    out=out.replace(tag,code)
+assert out.count('/*VFX*/')==1
+out=out.replace('/*VFX*/',code)
 open('../../art-lab.html','w',encoding='utf-8',newline='\n').write(out)
 print('art-lab.html',len(out)//1024,'KB')

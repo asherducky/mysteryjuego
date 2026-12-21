@@ -109,20 +109,3 @@ const OLDLOOK={};(function(){const set=(id,model,extra)=>{const M=MOBS[id];if(!M
  set('drowned','drowned');set('deepsleeper','sleeper');set('rotshepherd','shepherd');set('bellkeeper','bellghost');
  set('ancientwraith','wraith',{kind:'chain'});set('skinshadow','wraith',{kind:'skin'});set('libshade','wraith',{kind:'book'});
  for(const k in MOBPV)delete MOBPV[k];})();
-// demo: old sprite and body on the left, the new one on the right
-function snapMob(k){const s=mobSprite(k);if(!s)return null;const a=document.createElement('canvas');a.width=s.w;a.height=s.h;a.getContext('2d').drawImage(s.o,s.x0,s.y0,s.w,s.h,0,0,s.w,s.h);return a;}
-shadeDemo=function(){const list=['wraith','spiriteater','restless','ancientwraith','skinshadow','libshade','evileye','spiriteye','paperdemon','skinscroll','drowned','deepsleeper','rotshepherd','bellkeeper','owl','hound','squid','marshm'].filter(k=>MOBS[k]);
- const NEW=sprite,cur={};for(const k in OLDLOOK){cur[k]=MOBS[k].look;MOBS[k].look=OLDLOOK[k];}sprite=OLDSPRITE;const NW=MODELS.wraith;MODELS.wraith=OLDWRAITH;for(const k in MOBPV)delete MOBPV[k];
- const old={};try{for(const k of list)old[k]=snapMob(k);}finally{sprite=NEW;MODELS.wraith=NW;for(const k in cur)MOBS[k].look=cur[k];for(const k in MOBPV)delete MOBPV[k];}
- let d=$('shdemo');if(d)d.remove();d=document.createElement('div');d.id='shdemo';
- d.style.cssText='position:fixed;inset:20px;z-index:300;background:#121016;border:1px solid #c9a24a;overflow:auto;padding:16px;font-family:Georgia,serif;color:#e8e2d4';
- d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Creature art: before and after</b><button onclick="$('shdemo').remove()">Close</button></div>
- <p class="small">Left: the old sprite. Right: what the game now shows.</p><div id="shgrid" style="display:grid;grid-template-columns:repeat(auto-fill,280px);gap:14px;margin-top:10px"></div>`;document.body.appendChild(d);
- const grid=$('shgrid');const cell=(title,pairs)=>{const w=document.createElement('div');w.style.cssText='background:#1a1820;border:1px solid #2e2b36;padding:8px';
-  w.innerHTML=`<div style="font-size:12px;margin-bottom:6px">${title}</div><div style="display:flex;gap:8px"></div>`;const row=w.lastChild;for(const [lab,cv] of pairs){if(!cv)continue;const box=document.createElement('div');box.style.cssText='text-align:center;font-size:10px;color:#8d8697';
-   const c=document.createElement('canvas');c.width=128;c.height=150;c.style.cssText='width:128px;height:150px;image-rendering:pixelated;background:#2a2d35;display:block';
-   const x=c.getContext('2d');x.imageSmoothingEnabled=false;const f=Math.min(1,140/cv.height,120/cv.width);const s=f>=1?1:1/Math.ceil(1/f);const dw=cv.width*s,dh=cv.height*s;x.fillStyle='#1e2026';x.fillRect(0,144,128,6);x.drawImage(cv,Math.round((128-dw)/2),Math.round(144-dh),dw,dh);
-   box.appendChild(c);box.append(lab);row.appendChild(box);}grid.appendChild(w);};
- const hu=document.createElement('canvas');hu.width=200;hu.height=260;onCanvas(hu,x=>{x.setTransform(1,0,0,1,0,0);person({...partyUnit(me(),0),x:100,y:250,flip:1},false);});cell('Reference: your character',[['human',hu]]);
- for(const k of list)cell(MOBS[k].n,[['before',old[k]],['now',snapMob(k)]]);};
-

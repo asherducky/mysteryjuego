@@ -233,9 +233,11 @@ Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-bo
 - Sequence 4 (Saints, ×8 power), boss reference sheets, gallery entries for the new VFX, a snow battle backdrop.
 
 ## Source split and Art Lab (Dec 21, 2026)
-- Done: battle.js split into 116 files in src/game (same build output). art-lab.html compares new sprites with the current ones.
+- Done: battle.js split into 116 files in src/game (same build output). art-lab.html now plays every reworked move, by pathway.
 - Later: flatten the functions that are wrapped many times (applyHit, v9Round, calc, enemyAct), one at a time.
 - Mob redraw: done, all 173 of 173 are in the game (PLAN-mob-art.md). Bosses and Seq 6+ have attack poses and living auras; the Gatekeeper and Grave Warden are rebuilt around their old designs. Next: the other pathways' moves on the new effects engine.
 - Fool VFX: Spirit Vision, Paper Daggers, Air Bullet, Flaming Jump, Thousand Faces and Marionette run in fights on the player's own character. So do Danger Sense, Acrobatics, Paper Figurine, Damage Transfer, Faceless, Illusion Creation and Spirit Body Threads, which finishes the Fool. Faceless also heals now.
 - Tyrant rework: Illusory Scales, Wrath, Raging Blow (spends Grudge, one per blow taken), Drowning Mask, Azure Wave, Howling Hurricane, Ride the Wind, Lightning Strike and Water Curtain, with a way to Provoke at every Sequence. All 15 moves run on the effects engine (`tyrant.js`).
-- Visionary: all 12 moves run on the effects engine (`visionary.js`). Next: the other pathways.
+- Visionary: all 12 moves run on the effects engine (`visionary.js`). Next: Door and Error.
+- Crowded fights shrink big foes so the row fits. The Bestiary paints pictures as you scroll.
+- Waiting for approval: weapons, more content and formula sources (PLAN-weapons-content.md).

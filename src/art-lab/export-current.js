@@ -7,7 +7,7 @@ const code=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join
 // a stand-in page: any property exists, any call works, nothing is drawn
 const stub=()=>{const f=function(){};return new Proxy(f,{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k===Symbol.iterator?function*(){}:k==='length'?0:k==='then'?undefined:k in o&&k!=='name'?o[k]:(o[k]=stub()),set:(o,k,v)=>{o[k]=v;return true;},apply:()=>stub(),construct:()=>stub()});};
 const store={getItem:()=>null,setItem(){},removeItem(){}};
-const box={console,Math,Date,JSON,document:stub(),localStorage:store,setTimeout:()=>0,setInterval:()=>0,clearTimeout(){},clearInterval(){},requestAnimationFrame:()=>0,performance:{now:()=>0},addEventListener(){},removeEventListener(){},devicePixelRatio:1,innerWidth:1200,innerHeight:900,location:{href:'',search:'',hash:''},navigator:{},alert(){},Image:stub(),Audio:stub(),getComputedStyle:()=>stub(),matchMedia:()=>({matches:false,addEventListener(){}}),OUTBOX:{}};
+const box={console,Math,Date,JSON,document:stub(),localStorage:store,setTimeout:()=>0,setInterval:()=>0,clearTimeout(){},clearInterval(){},requestAnimationFrame:()=>0,performance:{now:()=>0},addEventListener(){},removeEventListener(){},devicePixelRatio:1,innerWidth:1200,innerHeight:900,location:{href:'',search:'',hash:''},navigator:{},alert(){},Image:stub(),Audio:stub(),getComputedStyle:()=>stub(),IntersectionObserver:class{observe(){}unobserve(){}},matchMedia:()=>({matches:false,addEventListener(){}}),OUTBOX:{}};
 box.window=box;box.self=box;box.globalThis=box;
 const tail=`
 ;(()=>{const CELL=3;

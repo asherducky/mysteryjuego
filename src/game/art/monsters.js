@@ -54,11 +54,11 @@ const MODELS={
 const SPR={};
 function sprite(u,f){const key=[u.model,u.col,u.eyec,u.horn,u.bill,u.big,u.legs,u.shell,u.candles,f].join('|');if(SPR[key])return SPR[key];
  const d=MODELS[u.model](u,f),g=paintGrid(d.w,d.h,d.c,{noise:.7,lines:d.lines,dots:d.dots});return SPR[key]={d,n:gridCanvas(g),wh:gridCanvas(g,'white'),sl:gridCanvas(g,'sil')};}
-function sizeUnit(u){if(!u.model||u.model==='swarm'){if(u.model==='swarm'){u.hh=150;u.ww=60;}return;}const d=sprite(u,0).d;u.hh=(d.h+d.lift)*PX;u.ww=d.w*PX/2;}
+function sizeUnit(u){if(!u.model||u.model==='swarm'){if(u.model==='swarm'){u.hh=150;u.ww=60;}return;}const d=sprite(u,0).d;const p=u.px||PX;u.hh=(d.h+d.lift)*p;u.ww=d.w*p/2;} // u.px: screen pixels per art pixel, smaller in crowded fights
 function drawSwarm(u,sil,ps){const p=PX;for(let i=0;i<26;i++){const a=t*(1.5+i%5*.3)+i*2.3,r=(6+i%7*2)*p,sx=Math.round((u.x+(ps.ox||0)+Math.cos(a)*r)/p)*p,sy=Math.round((u.y-18*p+Math.sin(a*1.3)*r*.6)/p)*p;
  rect(sx,sy,p,p,ps.white?'#f4efe4':sil?'#07060a':i%3?u.col:shade(u.col,.3));if(i%4===0&&!sil)rect(sx+p,sy,p,p,u.eyec);}}
 function drawModel(u,sil){
- const ps=pose(u),p=PX;if(u.model==='swarm')return drawSwarm(u,sil,ps);
+ const ps=pose(u),p=u.px||PX;if(u.model==='swarm')return drawSwarm(u,sil,ps);
  const f=Math.floor(t*2.4+u.x*.01)%2,S=sprite(u,f),d=S.d,bob=d.lift?Math.round(Math.sin(t*2+u.x))*p:0;
  const x=Math.round((u.x+(ps.ox||0))/p)*p,y=u.y-d.lift*p+bob,X0=x-Math.floor(d.w/2)*p,Y0=y-d.h*p,mir=!u.flip;
  CX.save();CX.imageSmoothingEnabled=false;if(u.model==='wraith'&&!sil)CX.globalAlpha*=.85;if(mir){CX.translate(x*2,0);CX.scale(-1,1);}

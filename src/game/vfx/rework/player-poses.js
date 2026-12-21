@@ -37,5 +37,6 @@ function grabPlayer(src,name){const R=RIGS[name],u={...src,x:300,y:450,flip:0,an
  const S=toGrid(m,shear);S.near=at(pts[R.near||'b']);S.far=at(pts.f);S.head=at([x+p,cy-3.5*p]);return GRABS[id]=S;}
 // any other unit, as it stands
 function grabUnit(src){const u={...src,x:300,y:450,anim:null,hurt:0,gone:0};
- if(u.model&&u.model!=='swarm'){const q=sprite(u,0);return {g:q.n.g.map(r=>r.map(c=>c&&castTint(c))),z:2,sink:-(q.d.lift||0)*2};}
+ if(u.model&&u.model!=='swarm'){const q=sprite(u,0);const g=q.n.g.map(r=>r.map(c=>c&&castTint(c))),k=(u.px||PX)/3;if(k===2)return {g,z:2,sink:-(q.d.lift||0)*2};
+  return {g:Array.from({length:Math.round(g.length*k)},(_,j)=>Array.from({length:Math.round(g[0].length*k)},(_,i)=>g[Math.min(g.length-1,j/k|0)][Math.min(g[0].length-1,i/k|0)])),z:1,sink:-Math.round((q.d.lift||0)*k)};}
  const m=recordRects(()=>u.model==='swarm'?drawSwarm(u,false,pose(u)):u.hound?hound(u,false):person(u,false));return toGrid(m,()=>0);}

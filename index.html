@@ -1270,10 +1270,11 @@ function startFight(locId){
   if(M.rogue){path=rand(PK);n=`Rogue ${PATHS[path].seq[M.rogue>1?9-M.rogue:0]}`;look.eye=PATHS[path].eye;look.coat=rand(COATS2);}
   U[key]=Object.assign({x:slots[i][0],y:slots[i][1],flip:1,key},look);sizeUnit(U[key]);
   const ef=pw(M.seq)*(R.pow||1);B.E[key]={id,n,path,seq:M.seq,hp:Math.round(M.hp*ef),max:Math.round(M.hp*ef),mind:Math.round(M.mind*ef),mmax:Math.round(M.mind*ef),atk:Math.round(M.atk*ef*10)/10,spd:M.spd,boss:M.boss,dodge:M.dodge||0,moves:[...M.moves],fx:{},q:[rand(M.moves),rand(M.moves)]};});
- // wide creatures: slide the whole row left until the last one fits on screen
- {const foes=Object.values(U).filter(u=>u.key&&u.key[0]==='e'&&u.redraw),over=Math.max(0,...foes.map(u=>u.x+sprite(u,0).n.width*PX/2-W+8)),half=k=>sprite(U[k],0).n.width*PX/2,all=Object.keys(B.E);if(over||(all.length>1&&all.some(k=>U[k].redraw&&half(k)>165))){const es=all,n=es.length;for(const k of es)U[k].x-=Math.ceil(over/6)*6;
-  // spread them out and layer them front to back, so every head shows
-  if(n>1){const last=Math.min(960,W-8-half(es[n-1])),first=n===2?Math.max(540,last-264):Math.max(570,last-168*(n-1));es.forEach((k,i)=>{U[k].x=Math.round((first+(last-first)*i/(n-1))/6)*6;U[k].y=498+i*11;});}}}
+ // two or more foes: shrink the big ones until the row fits under the name cards, then share out the space by width
+ {const es=Object.keys(B.E),n=es.length,big=es.filter(k=>U[k].redraw);if(n>1&&big.length){const mw=n===2?300:250;
+  for(const k of big){const g=sprite(U[k],0),h=g.d.h+g.d.lift;U[k].px=[6,5,4].find(p=>g.d.w*p<=mw&&h*p<=290)||4;sizeUnit(U[k]);}
+  const w=es.map(k=>U[k].ww||48),L=n===2?500:450,R=W-12,free=R-L-2*w.reduce((a,b)=>a+b,0),gap=Math.min(40,free/(n-1));let x=free>0?L+(free-gap*(n-1))*.6:L;
+  if(big.some(k=>U[k].px<6||U[k].ww>90))es.forEach((k,i)=>{U[k].x=Math.round((x+w[i])/6)*6;U[k].y=492+i*12;x+=2*w[i]+gap;});}}
  {const es=Object.keys(B.E),u=es.length===1&&U[es[0]];if(u&&u.redraw){const w=sprite(u,0).n.width*PX/2;if(w>150)u.x=Math.round(Math.max(u.x,Math.min(810,W-14-w))/6)*6;}}
  if(Object.values(B.P).some(p=>p.art&&p.art.passive==='revealall'))for(const e of Object.values(B.E))e.fx.revealed=2;
  B.target='e0';setMode('battle');
@@ -1704,11 +1705,11 @@ const MODELS={
 const SPR={};
 function sprite(u,f){const key=[u.model,u.col,u.eyec,u.horn,u.bill,u.big,u.legs,u.shell,u.candles,f].join('|');if(SPR[key])return SPR[key];
  const d=MODELS[u.model](u,f),g=paintGrid(d.w,d.h,d.c,{noise:.7,lines:d.lines,dots:d.dots});return SPR[key]={d,n:gridCanvas(g),wh:gridCanvas(g,'white'),sl:gridCanvas(g,'sil')};}
-function sizeUnit(u){if(!u.model||u.model==='swarm'){if(u.model==='swarm'){u.hh=150;u.ww=60;}return;}const d=sprite(u,0).d;u.hh=(d.h+d.lift)*PX;u.ww=d.w*PX/2;}
+function sizeUnit(u){if(!u.model||u.model==='swarm'){if(u.model==='swarm'){u.hh=150;u.ww=60;}return;}const d=sprite(u,0).d;const p=u.px||PX;u.hh=(d.h+d.lift)*p;u.ww=d.w*p/2;} // u.px: screen pixels per art pixel, smaller in crowded fights
 function drawSwarm(u,sil,ps){const p=PX;for(let i=0;i<26;i++){const a=t*(1.5+i%5*.3)+i*2.3,r=(6+i%7*2)*p,sx=Math.round((u.x+(ps.ox||0)+Math.cos(a)*r)/p)*p,sy=Math.round((u.y-18*p+Math.sin(a*1.3)*r*.6)/p)*p;
  rect(sx,sy,p,p,ps.white?'#f4efe4':sil?'#07060a':i%3?u.col:shade(u.col,.3));if(i%4===0&&!sil)rect(sx+p,sy,p,p,u.eyec);}}
 function drawModel(u,sil){
- const ps=pose(u),p=PX;if(u.model==='swarm')return drawSwarm(u,sil,ps);
+ const ps=pose(u),p=u.px||PX;if(u.model==='swarm')return drawSwarm(u,sil,ps);
  const f=Math.floor(t*2.4+u.x*.01)%2,S=sprite(u,f),d=S.d,bob=d.lift?Math.round(Math.sin(t*2+u.x))*p:0;
  const x=Math.round((u.x+(ps.ox||0))/p)*p,y=u.y-d.lift*p+bob,X0=x-Math.floor(d.w/2)*p,Y0=y-d.h*p,mir=!u.flip;
  CX.save();CX.imageSmoothingEnabled=false;if(u.model==='wraith'&&!sil)CX.globalAlpha*=.85;if(mir){CX.translate(x*2,0);CX.scale(-1,1);}
@@ -5209,15 +5210,20 @@ function akReorder(id,before){const m=G.party.find(x=>x.id===AB);if(!m||id===bef
 // ---------- bestiary: draw once offscreen, measure, then fit cleanly ----------
 const MOBPV={};
 function mobSprite(k){if(MOBPV[k])return MOBPV[k];const M=MOBS[k];if(!M||!M.look)return null;
+ if(M.look.redraw){const g=sprite({...M.look,flip:1},0).n;return MOBPV[k]={o:g,x0:0,y0:0,w:g.width,h:g.height,cell:6};} // already a clean picture: no measuring needed
  const S=640,o=document.createElement('canvas');o.width=S;o.height=S;const u={...M.look,flip:1,x:S/2,y:S-40};try{sizeUnit(u);}catch(e){}
  onCanvas(o,x=>{x.setTransform(1,0,0,1,0,0);try{if(u.hound&&!u.model)hound(u,false);else person(u,false);}catch(e){}});
  const d=o.getContext('2d').getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;
  for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(d[(y*S+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
  if(x1<0)return null;return MOBPV[k]={o,x0,y0,w:x1-x0+1,h:y1-y0+1};}
-mobPrev=function(cid,k){const c=$(cid);if(!c)return;const s=mobSprite(k);const W=c.width,H=c.height,x=c.getContext('2d');x.imageSmoothingEnabled=false;
+// pictures not painted yet wait until they scroll into view, a few per frame, so the page opens at once
+let MOBQ=[],MOBQON=0;const mobSee=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){mobSee.unobserve(e.target);MOBQ.push(e.target);}if(MOBQ.length&&!MOBQON){MOBQON=1;requestAnimationFrame(mobWork);}},{rootMargin:'120px'});
+function mobWork(){const t0=performance.now();while(MOBQ.length&&performance.now()-t0<10){const c=MOBQ.shift();if(c.isConnected)mobPaint(c,c._mob);}if(MOBQ.length)requestAnimationFrame(mobWork);else MOBQON=0;}
+mobPrev=function(cid,k){const c=$(cid);if(!c)return;if(MOBPV[k]||c.width>100)return mobPaint(c,k);c._mob=k;mobPaint(c,null);mobSee.observe(c);};
+function mobPaint(c,k){const s=k&&mobSprite(k),W=c.width,H=c.height,x=c.getContext('2d');x.imageSmoothingEnabled=false;
  x.fillStyle='#22242c';x.fillRect(0,0,W,H);x.fillStyle='#1a1b22';x.fillRect(0,H-6,W,6);if(!s)return;
- const fit=Math.min((H-10)/s.h,(W-10)/s.w);const sc=fit>=1?Math.min(3,Math.floor(fit)):1/Math.ceil(1/fit);
- const dw=Math.round(s.w*sc),dh=Math.round(s.h*sc);x.drawImage(s.o,s.x0,s.y0,s.w,s.h,Math.round((W-dw)/2),H-6-dh,dw,dh);};
+ const fit=Math.min((H-10)/s.h,(W-10)/s.w),sc=fit>=1?Math.min(s.cell===6?8:3,Math.floor(fit)):1/Math.ceil(1/fit);
+ const dw=Math.round(s.w*sc),dh=Math.round(s.h*sc);x.drawImage(s.o,s.x0,s.y0,s.w,s.h,Math.round((W-dw)/2),H-6-dh,dw,dh);}
 (function(){const s=document.createElement('style');s.textContent=`.v33t .icw{height:84px;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(s);})();
 
 // ---------- the world map ----------
@@ -5416,50 +5422,6 @@ drawMap=(function(_d){return function(id){const keep=MAPTOWNS.splice(0);try{_d(i
 Object.assign(REGIONS.hornacis,{x:WX(468),y:WY(642)});
 {const drop=['Constant','Enmat Harbor','Stoen','Winter County','Desi County','Awwa County','Conant City'];for(let i=MAPTOWNS.length-1;i>=0;i--)if(drop.includes(MAPTOWNS[i][0]))MAPTOWNS.splice(i,1);}
 
-// ===== v46: DEMO — creature shading pass (does not change the game yet) =====
-// works on the sprite's pixel blocks: calmer colours, one light from the top-left, rim light, dark outline like the humans
-function shadeSprite(s){const B=PX,W=Math.ceil(s.w/B)+2,H=Math.ceil(s.h/B)+2;const sx=s.o.getContext('2d').getImageData(s.x0,s.y0,s.w,s.h).data;
- const cell=new Array(W*H).fill(null);
- for(let by=0;by<H-2;by++)for(let bx=0;bx<W-2;bx++){let r=0,g=0,b=0,n=0,hot=null;
-  for(let y=by*B;y<Math.min(s.h,(by+1)*B);y++)for(let x=bx*B;x<Math.min(s.w,(bx+1)*B);x++){const i=(y*s.w+x)*4;if(sx[i+3]<128)continue;r+=sx[i];g+=sx[i+1];b+=sx[i+2];n++;
-   const mx=Math.max(sx[i],sx[i+1],sx[i+2]),mn=Math.min(sx[i],sx[i+1],sx[i+2]);if(mx>200&&mx-mn>90)hot=[sx[i],sx[i+1],sx[i+2]];}
-  if(n>B*B*.4)cell[(by+1)*W+bx+1]={c:[r/n,g/n,b/n],hot};}
- const at=(x,y)=>x<0||y<0||x>=W||y>=H?null:cell[y*W+x];
- // calmer colours: blend each block toward its neighbours (kills the procedural noise)
- let sm=cell;for(let pass=0;pass<3;pass++){const src=sm,A=(x,y)=>x<0||y<0||x>=W||y>=H?null:src[y*W+x];sm=src.map((c,i)=>{if(!c||c.hot)return c;const x=i%W,y=(i/W)|0;let r=c.c[0],g=c.c[1],b=c.c[2],n=1;
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const o=A(x+dx,y+dy);if(o&&!o.hot){const d=Math.abs(o.c[0]-c.c[0])+Math.abs(o.c[1]-c.c[1])+Math.abs(o.c[2]-c.c[2]);if(d<110){r+=o.c[0];g+=o.c[1];b+=o.c[2];n++;}}}
-  return {c:[r/n,g/n,b/n]};});}
- // bounds for the overall gradient
- sm=sm.map(c=>c&&!c.hot?{c:c.c.map(v=>Math.round(v/10)*10)}:c);
- let y0=H,y1=0;sm.forEach((c,i)=>{if(c){const y=(i/W)|0;y0=Math.min(y0,y);y1=Math.max(y1,y);}});
- const o=document.createElement('canvas');o.width=W*B;o.height=H*B;const x=o.getContext('2d');
- const put=(bx,by,col)=>{x.fillStyle=col;x.fillRect(bx*B,by*B,B,B);};
- // flat colour bands like the humans: shadow / base / light, chosen by distance to the top-left and bottom-right edges
- const dTL=(bx,by)=>{for(let r=1;r<=3;r++)if(!at(bx-r,by)||!at(bx,by-r))return r;return 9;},dBR=(bx,by)=>{for(let r=1;r<=3;r++)if(!at(bx+r,by)||!at(bx,by+r))return r;return 9;};
- for(let by=0;by<H;by++)for(let bx=0;bx<W;bx++){const c=sm[by*W+bx];
-  if(!c){const n=[at(bx-1,by),at(bx+1,by),at(bx,by-1),at(bx,by+1)].find(Boolean);if(n){const [r,g,b]=(n.hot||n.c).map(v=>Math.round(v*.28+4));put(bx,by,`rgb(${r},${g},${b+3})`);}continue;}
-  if(c.hot){put(bx,by,`rgb(${c.hot})`);continue;}
-  const t=(by-y0)/Math.max(1,y1-y0),br=dBR(bx,by),tl=dTL(bx,by);
-  let k=1;if(br===1)k=.72;else if(br===2||t>.82)k=.86;else if(tl===1&&br>2)k=1.13;
-  const [r,g,b]=c.c.map(v=>Math.max(0,Math.min(255,Math.round(v*k))));put(bx,by,`rgb(${r},${g},${b})`);}
- return o;}
-function shadeDemo(list){list=list||['wraith','spiriteater','evileye','paperdemon','bellkeeper','owl','hound','shadowh','squid','treant','marshm','mdragon','gemworm','spider'].filter(k=>MOBS[k]);
- let d=$('shdemo');if(d)d.remove();d=document.createElement('div');d.id='shdemo';
- d.style.cssText='position:fixed;inset:20px;z-index:300;background:#121016;border:1px solid #c9a24a;overflow:auto;padding:16px;font-family:Georgia,serif;color:#e8e2d4';
- d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Shading pass demo</b><button onclick="$('shdemo').remove()">Close</button></div>
- <p class="small">Left: now. Right: with the shading pass. The human on the far left is the reference.</p>
- <div id="shgrid" style="display:grid;grid-template-columns:repeat(auto-fill,280px);gap:14px;margin-top:10px"></div>`;document.body.appendChild(d);
- const grid=$('shgrid');const cell=(title,a,b)=>{const w=document.createElement('div');w.style.cssText='background:#1a1820;border:1px solid #2e2b36;padding:8px';
-  w.innerHTML=`<div style="font-size:12px;margin-bottom:6px">${title}</div><div style="display:flex;gap:8px"></div>`;const row=w.lastChild;for(const [lab,cv] of [['now',a],['shaded',b]]){if(!cv)continue;const box=document.createElement('div');box.style.cssText='text-align:center;font-size:10px;color:#8d8697';
-   const c=document.createElement('canvas');c.width=128;c.height=150;c.style.cssText='width:128px;height:150px;image-rendering:pixelated;background:#2a2d35;display:block';
-   const x=c.getContext('2d');x.imageSmoothingEnabled=false;const f=Math.min(1,140/cv.height,120/cv.width);const s=f>=1?1:1/Math.ceil(1/f);const dw=cv.width*s,dh=cv.height*s;x.fillStyle='#1e2026';x.fillRect(0,144,128,6);x.drawImage(cv,Math.round((128-dw)/2),Math.round(144-dh),dw,dh);
-   box.appendChild(c);box.append(lab);row.appendChild(box);}grid.appendChild(w);};
- // human reference
- const hu=document.createElement('canvas');hu.width=200;hu.height=260;onCanvas(hu,x=>{x.setTransform(1,0,0,1,0,0);person({...partyUnit(me(),0),x:100,y:250,flip:1},false);});cell('Reference: your character',hu,null);
- for(const k of list){const s=mobSprite(k);if(!s)continue;const a=document.createElement('canvas');a.width=s.w;a.height=s.h;a.getContext('2d').drawImage(s.o,s.x0,s.y0,s.w,s.h,0,0,s.w,s.h);cell(MOBS[k].n,a,shadeSprite(s));}}
-// open the demo from the Bestiary
-const _pIndex46=pIndex;pIndex=function(){const h=_pIndex46();return IDX==='foes'?h.replace('<div class="v33bar"><span class="small">Sort</span>','<div class="v33bar"><button onclick="shadeDemo()" style="margin-right:10px">Creature art demo</button><span class="small">Sort</span>'):h;};
-
 // ===== v47: creature shading in fixed steps + redrawn spirits =====
 // --- colour helpers (hex <-> hsl) ---
 function hx2hsl(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(v=>v+v).join('');const r=parseInt(c.slice(0,2),16)/255,g=parseInt(c.slice(2,4),16)/255,b=parseInt(c.slice(4,6),16)/255;
@@ -5571,23 +5533,6 @@ const OLDLOOK={};(function(){const set=(id,model,extra)=>{const M=MOBS[id];if(!M
  set('drowned','drowned');set('deepsleeper','sleeper');set('rotshepherd','shepherd');set('bellkeeper','bellghost');
  set('ancientwraith','wraith',{kind:'chain'});set('skinshadow','wraith',{kind:'skin'});set('libshade','wraith',{kind:'book'});
  for(const k in MOBPV)delete MOBPV[k];})();
-// demo: old sprite and body on the left, the new one on the right
-function snapMob(k){const s=mobSprite(k);if(!s)return null;const a=document.createElement('canvas');a.width=s.w;a.height=s.h;a.getContext('2d').drawImage(s.o,s.x0,s.y0,s.w,s.h,0,0,s.w,s.h);return a;}
-shadeDemo=function(){const list=['wraith','spiriteater','restless','ancientwraith','skinshadow','libshade','evileye','spiriteye','paperdemon','skinscroll','drowned','deepsleeper','rotshepherd','bellkeeper','owl','hound','squid','marshm'].filter(k=>MOBS[k]);
- const NEW=sprite,cur={};for(const k in OLDLOOK){cur[k]=MOBS[k].look;MOBS[k].look=OLDLOOK[k];}sprite=OLDSPRITE;const NW=MODELS.wraith;MODELS.wraith=OLDWRAITH;for(const k in MOBPV)delete MOBPV[k];
- const old={};try{for(const k of list)old[k]=snapMob(k);}finally{sprite=NEW;MODELS.wraith=NW;for(const k in cur)MOBS[k].look=cur[k];for(const k in MOBPV)delete MOBPV[k];}
- let d=$('shdemo');if(d)d.remove();d=document.createElement('div');d.id='shdemo';
- d.style.cssText='position:fixed;inset:20px;z-index:300;background:#121016;border:1px solid #c9a24a;overflow:auto;padding:16px;font-family:Georgia,serif;color:#e8e2d4';
- d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Creature art: before and after</b><button onclick="$('shdemo').remove()">Close</button></div>
- <p class="small">Left: the old sprite. Right: what the game now shows.</p><div id="shgrid" style="display:grid;grid-template-columns:repeat(auto-fill,280px);gap:14px;margin-top:10px"></div>`;document.body.appendChild(d);
- const grid=$('shgrid');const cell=(title,pairs)=>{const w=document.createElement('div');w.style.cssText='background:#1a1820;border:1px solid #2e2b36;padding:8px';
-  w.innerHTML=`<div style="font-size:12px;margin-bottom:6px">${title}</div><div style="display:flex;gap:8px"></div>`;const row=w.lastChild;for(const [lab,cv] of pairs){if(!cv)continue;const box=document.createElement('div');box.style.cssText='text-align:center;font-size:10px;color:#8d8697';
-   const c=document.createElement('canvas');c.width=128;c.height=150;c.style.cssText='width:128px;height:150px;image-rendering:pixelated;background:#2a2d35;display:block';
-   const x=c.getContext('2d');x.imageSmoothingEnabled=false;const f=Math.min(1,140/cv.height,120/cv.width);const s=f>=1?1:1/Math.ceil(1/f);const dw=cv.width*s,dh=cv.height*s;x.fillStyle='#1e2026';x.fillRect(0,144,128,6);x.drawImage(cv,Math.round((128-dw)/2),Math.round(144-dh),dw,dh);
-   box.appendChild(c);box.append(lab);row.appendChild(box);}grid.appendChild(w);};
- const hu=document.createElement('canvas');hu.width=200;hu.height=260;onCanvas(hu,x=>{x.setTransform(1,0,0,1,0,0);person({...partyUnit(me(),0),x:100,y:250,flip:1},false);});cell('Reference: your character',[['human',hu]]);
- for(const k of list)cell(MOBS[k].n,[['before',old[k]],['now',snapMob(k)]]);};
-
 // ===== the Grave Warden's chain: Eternal Chains lashes the whole party. His body is in redraw/people.js =====
 const WCH={wind:.28,lash:.6};   // seconds: he plants his feet, then the lash
 const wPhase=()=>{if(!CURMV)return null;const now=performance.now()/1000;if(CURMV._t0==null)CURMV._t0=now;return now-CURMV._t0;};
@@ -7486,7 +7431,7 @@ const AURAK={
   for(let i=0;i<72;i++){if(i%18===17)continue;const an=i*.0873+T*.12;auR(cx+Math.cos(an)*r,cy+Math.sin(an)*r,6,6,p2?b:'#7a7ac8',.95);if(i%3===0)auR(cx+Math.cos(an)*(r-12),cy+Math.sin(an)*(r-12),3,3,a,.9);}
   for(let i=0;i<12;i++){const an=i*.5236-T*.2,C=Math.cos(an),S=Math.sin(an),L=i%3?30:48;for(let q=0;q<L;q+=3)auR(cx+C*(r+9+q),cy+S*(r+9+q),6,6,q>L-9||i%3===0?b:a,.95);for(const [q,o] of [[L-3,9],[L-12,9],[L-3,6],[L-12,6]])auR(cx+C*(r+9+q)-S*o,cy+S*(r+9+q)+C*o,6,6,b,.9);for(let j=0;j<6;j++)auR(cx+C*(r+3)+Math.cos(j*1.047)*6,cy+S*(r+3)+Math.sin(j*1.047)*6,3,3,b,.95);}
   for(let i=0;i<8;i++){const an=t*.6+i*.785;if(Math.sin(an)>=0)continue;const x=cx+Math.cos(an)*250,y=s.y-s.h*.5+Math.sin(an*1.3)*110;auR(x,y,12,24,a,.8);auR(x+6,y,6,12,b,.8);}}};
-function drawAura(u,f){const A=AURAS[u.redraw],S=sprite(u,0).n,e=B&&B.E&&B.E[u.key],o=u.key&&typeof pose==='function'&&pose(u)||{},s={x:u.x+(o.ox||0),y:u.y,w:Math.min(S.width*PX,420),h:S.height*PX,act:CURMV&&u.key&&CURMV.k===u.key?1:0,open:!!(e&&e.phase2)};
+function drawAura(u,f){const A=AURAS[u.redraw],S=sprite(u,0).n,e=B&&B.E&&B.E[u.key],o=u.key&&typeof pose==='function'&&pose(u)||{},s={x:u.x+(o.ox||0),y:u.y,w:Math.min(S.width*(u.px||PX),420),h:S.height*(u.px||PX),act:CURMV&&u.key&&CURMV.k===u.key?1:0,open:!!(e&&e.phase2)};
  const base=A[1]||(/^#/.test(u.eye||'')?u.eye:'#a0a0ff');CX.save();try{AURAK[A[0]](s,f,base,A[2]);}finally{CX.restore();}}
 const _drawAura=drawModel;drawModel=function(u,sil){const on=u&&!sil&&!u.dying&&u.redraw&&AURAS[u.redraw];if(on)try{drawAura(u,0);}catch(e){artErr(e);}const r=_drawAura(u,sil);if(on)try{drawAura(u,1);}catch(e){artErr(e);}return r;};
 // The player's own character (coat, hat, hair, skin, dress) in any pose, as plain pixels for the reworked effects.
@@ -7528,7 +7473,8 @@ function grabPlayer(src,name){const R=RIGS[name],u={...src,x:300,y:450,flip:0,an
  const S=toGrid(m,shear);S.near=at(pts[R.near||'b']);S.far=at(pts.f);S.head=at([x+p,cy-3.5*p]);return GRABS[id]=S;}
 // any other unit, as it stands
 function grabUnit(src){const u={...src,x:300,y:450,anim:null,hurt:0,gone:0};
- if(u.model&&u.model!=='swarm'){const q=sprite(u,0);return {g:q.n.g.map(r=>r.map(c=>c&&castTint(c))),z:2,sink:-(q.d.lift||0)*2};}
+ if(u.model&&u.model!=='swarm'){const q=sprite(u,0);const g=q.n.g.map(r=>r.map(c=>c&&castTint(c))),k=(u.px||PX)/3;if(k===2)return {g,z:2,sink:-(q.d.lift||0)*2};
+  return {g:Array.from({length:Math.round(g.length*k)},(_,j)=>Array.from({length:Math.round(g[0].length*k)},(_,i)=>g[Math.min(g.length-1,j/k|0)][Math.min(g[0].length-1,i/k|0)])),z:1,sink:-Math.round((q.d.lift||0)*k)};}
  const m=recordRects(()=>u.model==='swarm'?drawSwarm(u,false,pose(u)):u.hound?hound(u,false):person(u,false));return toGrid(m,()=>0);}
 const FXR=(()=>{
 // Effects stage for the game and the Art Lab. Everything is drawn on a 352x187 canvas shown at 3x, so every effect lands on a real pixel grid.

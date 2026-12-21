@@ -97,7 +97,6 @@ ui/abilities-polish.js
 ui/bestiary-fit.js
 ui/map-world.js
 ui/map-traced.js
-art/shading-demo.js
 art/shading-spirits.js
 art/grave-warden.js
 ui/bank.js
