@@ -98,7 +98,7 @@ const _applyHit55=applyHit;applyHit=function(k,v){if(!B||!v)return _applyHit55(k
  return r;};
 const _v9Round55=v9Round;v9Round=function(){_v9Round55();if(!B||B.over)return;
  for(const e of Object.values(B.E))if(e.hp>0&&e.q[0]==='lastlight2'){if(e.fx.panic){e.q.shift();delete e.fx.charging;}else e.fx.charging=1;}
- if(weather==='blizzard')for(const [k,s] of [...Object.entries(B.P),...Object.entries(B.E)])if(s.hp>0){s.mind=Math.max(1,s.mind-Math.max(1,Math.round(s.mmax*.03)));}
+ if(weather==='blizzard')for(const s of [...Object.values(B.P),...Object.values(B.E)])if(s.hp>0&&!(s.m&&ITEMS[s.m.body]&&ITEMS[s.m.body].warm)){s.mind=Math.max(1,s.mind-Math.max(1,Math.round(s.mmax*.03)));}
  if(Object.values(B.E).some(e=>e.id==='gatekeeper'&&e.phase2&&e.hp>0)){for(let i=0;i<20;i++)fx2({k:'line',x:1000-Math.random()*200,y:200+Math.random()*300,a:3.14,len:60+Math.random()*60,d0:0,life:20,col:'rgba(200,230,240,.6)'});
   for(const [k,p] of Object.entries(B.P))if(p.hp>0){const v=Math.max(1,Math.round(p.max*.04));applyHit(k,{h:v,m:Math.max(1,Math.round(p.mmax*.05)),el:'phys',sub:'cold wind',dot:1});}}};
 const _victory55=victory;victory=function(){const ids=B?Object.values(B.E).map(e=>e.id):[];const r=_victory55();

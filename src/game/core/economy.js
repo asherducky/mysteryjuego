@@ -43,28 +43,11 @@ function ingSellBox(){const list=Object.entries(G.mats).filter(([k,n])=>n>0&&!MA
  return `<div class="box" style="margin-top:12px"><b>Sell ingredients</b><p class="small">Buyers pay far below market for what turns up every other fight. Rare ingredients fetch more.</p>
  ${list.map(([k,n])=>{const b=dropBest(k);return `<div class="item"><span>${matIcon(k,20)} ${MATS[k].n} ×${n} <span class="small">· ${b>=.5?'common':b>=.25?'uncommon':'rare'} · market ${cashT(priceOf(k))}</span></span><button onclick="sellIng('${k}')">Sell ${cash(ingSell(k),12)}</button></div>`;}).join('')||'<p class="small">You carry no Beyonder ingredients.</p>'}</div>`;}
 
-// ---------- formula listings: put a copy up for this restock; it may or may not sell ----------
-const FCHANCE={9:.8,8:.7,7:.6,6:.5,5:.4};
-function listFormula(f){G.flist=G.flist||{};if(!G.formulas[f]||G.flist[f])return;const s=+f.slice(-1),rot=rotation(),end=(rot+1)*ROT,now=Date.now();
- const sells=Math.random()<(FCHANCE[s]||.4);const price=Math.round((FPRICE[s]||FPRICE[5])*PND*(.85+Math.random()*.3));
- const at=sells?now+Math.min(end-now-1000,30000+Math.random()*Math.max(0,end-now-30000)):end;
- G.flist[f]={ven:VEN,rot,at,price,sells};save();toast(`You leave a copy of the formula with the host. If someone wants it, you'll hear before the next restock.`);page();}
-function unlistFormula(f){if(G.flist)delete G.flist[f];save();page();}
-function tickListings(){if(!G||!G.flist)return;const now=Date.now();let ch=0;
- for(const [f,L] of Object.entries(G.flist)){if(now<L.at)continue;const nm=PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))];
-  if(L.sells){G.money+=L.price;toast(`<b style="color:#e0c870">Formula sold.</b> A Beyonder at ${VENUES[L.ven]?VENUES[L.ven].n:'the gathering'} paid ${cashT(L.price)} for your ${nm} formula.`);}
-  else toast(`Nobody bought your ${nm} formula this round. You can list it again.`);
-  delete G.flist[f];ch=1;}
- if(ch){save();if(MODE==='page'&&['venue','party','explore','town'].includes(TAB))page();}}
-setInterval(()=>{try{tickListings();}catch(e){}},4000);
+// formulas can't be sold: it paid for everything else in the game
 const _pVenue34=pVenue;pVenue=function(){syncFormulas();let h=_pVenue34();const v=VENUES[VEN];if(!v)return h;
  // drop v33's instant formula sale box
  const i=h.indexOf('<div class="box" style="margin-top:12px"><b>Sell formulas</b>');if(i>=0)h=h.slice(0,i);
- if(v.kind==='gather'){G.flist=G.flist||{};
-  const fs=Object.keys(G.formulas||{}).filter(f=>G.formulas[f]&&RECIPE[f]).sort((a,b)=>+a.slice(-1)-+b.slice(-1));
-  const rows=fs.map(f=>{const path=f.replace(/\d/g,''),s=+f.slice(-1),L=G.flist[f];
-   return `<div class="item"><span>${PATHS[path].seq[seqIdx(s)]} formula <span class="small">· ${PATHS[path].n} Seq ${s} · usually ${cashT(Math.round(FPRICE[s]*PND*.85))}–${cashT(Math.round(FPRICE[s]*PND*1.15))}</span></span>${L?`<span class="small">listed at ${VENUES[L.ven]?VENUES[L.ven].n:'a gathering'} · restock in <span data-until="${(L.rot+1)*ROT}">…</span></span>`:`<button onclick="listFormula('${f}')">List a copy</button>`}</div>`;}).join('');
-  h+=`<div class="box" style="margin-top:12px"><b>Sell formulas</b><p class="small">Leave a copy with the host until the next restock. Not every formula finds a buyer, and higher Sequences find fewer, but they pay far more. You keep your own.</p>${rows||'<p class="small">You know no formulas.</p>'}</div>`;}
+ delete G.flist;
  return h+ingSellBox();};
 const _page34=page;page=function(...a){syncFormulas();return _page34.apply(this,a);};
 

@@ -10,7 +10,7 @@ function startFight(locId){
  actP().forEach((m,i)=>{const d=derived(m);U[m.id]=partyUnit(m,i);B.P[m.id]={...d,m,hp:d.hp,max:d.hp,mind:d.mind,mmax:d.mind,sp:d.sp,msp:d.sp,fx:{},used:{},took:{},seq:seqOf(m),art:m.art&&ITEMS[m.art]};});
  const slots=[[690,506],[820,516],[950,502]];
  list.forEach((id,i)=>{const M=MOBS[id],key='e'+i;G.seen[id]=1;let n=M.n,path=null,look={...M.look};
-  if(M.rogue){path=rand(PK);n=`Rogue ${PATHS[path].seq[M.rogue>1?9-M.rogue:0]}`;look.eye=PATHS[path].eye;look.coat=rand(COATS2);}
+  if(M.rogue){path=loc.roguePath||roguePick();n=`Rogue ${PATHS[path].seq[M.rogue>1?9-M.rogue:0]}`;look.eye=PATHS[path].eye;look.coat=rand(COATS2);}
   U[key]=Object.assign({x:slots[i][0],y:slots[i][1],flip:1,key},look);sizeUnit(U[key]);
   const ef=pw(M.seq)*(R.pow||1);B.E[key]={id,n,path,seq:M.seq,hp:Math.round(M.hp*ef),max:Math.round(M.hp*ef),mind:Math.round(M.mind*ef),mmax:Math.round(M.mind*ef),atk:Math.round(M.atk*ef*10)/10,spd:M.spd,boss:M.boss,dodge:M.dodge||0,moves:[...M.moves],fx:{},q:[rand(M.moves),rand(M.moves)]};});
  // two or more foes: shrink the big ones until the row fits under the name cards, then share out the space by width
@@ -46,7 +46,9 @@ function endRound(){v9Round();
  for(const e of [...Object.values(B.E),...Object.values(B.P)])for(const s of ['revealed','exposed','blind','taunt','rage'])if(e.fx[s]&&--e.fx[s]<=0)delete e.fx[s];
  newRound();
 }
-function checkEnd(){if(!B||B.over)return true;if(!aliveE().length){B.over='win';victory();return true;}if(!aliveP().length){B.over='lose';defeat();return true;}return false;}
+function checkEnd(){if(!B||B.over)return true;
+ for(const k of aliveE())if(B.E[k].mind<=0&&B.E[k].mmax>0){const e=B.E[k];e.mind=1;applyHit(k,{m:9999});e.hp=Math.min(e.hp,0);} // drained, not struck: the mind still goes out
+ if(!aliveE().length){B.over='win';victory();return true;}if(!aliveP().length){B.over='lose';defeat();return true;}return false;}
 function num(k,txt,col,sub,big){const u=U[k];if(!u)return;const h=head(u);B.nums.push({x:h.x+(Math.random()-.5)*30,y:h.y-10,txt,col,sub,life:70,big});}
 function hitChance(base,kind,tg,src){let c=base+(src&&B.P[src]?B.P[src].accB:0);
  if(weather==='fog')c-=kind==='gun'?25:15;if(weather==='rain'&&kind==='gun')c-=20;if(weather==='storm'&&kind==='gun')c-=25;
@@ -73,7 +75,7 @@ function applyHit(k,v){
  if(v.m){st.mind=Math.max(0,st.mind-v.m);if(!v.h)U[k].hurt=10;num(k,String(v.m),EL.mind,v.h?'':v.sub,!v.h);if(st.took)st.took.mind=1;}
  if(st.hp<=0&&!isFoe(k)&&st.art&&st.art.passive==='lastbreath'&&!st.usedLB){st.usedLB=1;st.hp=1;num(k,'The paper figurine tears','#e0e0ff');}
  if(st.hp<=0){if(isFoe(k)){st.gone=1;U[k].dying=1;}else U[k].down=1;}
- else if(st.mind<=0){if(st.art&&st.art.passive==='lucid'){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)?!st.boss:(!st.m||!st.m.path)){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
+ else if(st.mind<=0){if(st.art&&st.art.passive==='lucid'){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)||!st.m||!st.m.path){if(isFoe(k)){st.gone=1;st.mindKill=1;}st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
   else{st.brokeR=B.round;st.fx.panic=2;st.fx.exposed=Math.max(st.fx.exposed||0,3);st.sp=Math.floor(st.sp/2);st.mind=Math.round(st.mmax*.25);num(k,'Mind Broken!',EL.mind);setTimeout(()=>num(k,'Exposed · half Spirit lost','#ff8090'),500);}}}
  if(isFoe(k)&&st.boss&&!st.fx.enraged&&st.hp>0&&st.hp<st.max/2){st.fx.enraged=1;st.moves.push('smash','roar');banner(`${st.n} loses all control!`,'#ff3040');shakeT=20;fxAura(U[k],'#ff4020',1600);}
  render();

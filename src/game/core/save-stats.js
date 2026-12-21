@@ -32,5 +32,5 @@ const seqOf=m=>m.path?m.seq:10;
 const hasMat=(k,n=1)=>(G.mats[k]||0)>=n;
 let addMat=(k,n=1)=>{G.mats[k]=(G.mats[k]||0)+n;};
 function grow(m,k,amt){if(m.merc)return 0;const c=capsOf(m)[k];const b=m.st[k];m.st[k]=Math.max(b,Math.min(c,b+amt));return m.st[k]-b;}
-function digest(m,amt){if(m.merc||!m.path)return 0;const b=m.dig;m.dig=Math.min(100,m.dig+amt);return m.dig-b;}
+function digest(m,amt){if(m.merc||!m.path)return 0;const b=m.dig;m.dig=Math.round(Math.max(b,Math.min(digCap(m),m.dig+amt))*10)/10;return Math.round((m.dig-b)*10)/10;}
 

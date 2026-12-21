@@ -50,7 +50,7 @@ Object.assign(SKILLS,{
 const SPIRITY=id=>{const M=MOBS[id];return M&&(M.undead||/wraith|specter|ghost|shade|spirit|shadow|zombie|corpse|ghoul|skeleton|eye/i.test(id+' '+M.n));};
 // ---- skill list: attack, weapon special, guard, slots, items, flee ----
 knownSkills=(function(_k){return function(m){const s=_k(m);if(!m.merc)for(const st of m.styles||[])for(const mv of STYLES[st].moves)if(!s.includes(mv))s.push(mv);return s;};})(knownSkills);
-skillsOf=function(m){const s=['atk'];const sp=SPEC[m.weapon];if(sp&&!m.merc)s.push(sp);s.push('guard',...slotsOf(m));if(m.art&&ITEMS[m.art].move)s.push(ITEMS[m.art].move);
+skillsOf=function(m){const s=['atk'];const sp=specOf(m);if(sp)s.push(sp);s.push('guard',...slotsOf(m));if(m.art&&ITEMS[m.art].move)s.push(ITEMS[m.art].move);
  if(!m.merc)for(const c of CONS)if((G.mats[c]||0)>0)s.push('use_'+c);s.push('flee');return s;};
 const _actorSkillsV16=actorSkills;actorSkills=function(){const list=_actorSkillsV16();const P=B.P[B.actor],m=P.m,W=ITEMS[m.weapon];P.cdn=P.cdn||{};
  return list.map(a=>{const o={...a};if(o.cd&&P.cdn[o.id]>B.round)o.cdL=(P.cdn[o.id]-B.round)+' rd';

@@ -109,6 +109,7 @@ combat/giant-death-justiciar.js
 vfx/giant-death-justiciar.js
 regions/amantha.js
 core/balance-seq6.js
+data/arsenal.js
 art/gatekeeper.js
 pathways/tyrant-tank.js
 pathways/roles-passives.js
@@ -123,8 +124,14 @@ art/redraw/giants.js
 art/redraw/sea.js
 art/redraw/growths.js
 art/redraw/people.js
+core/advancement.js
+regions/bounties.js
+regions/expeditions.js
+ui/home.js
 art/redraw/install.js
 art/redraw/aura.js
+art/weapons-held.js
+vfx/arsenal.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js

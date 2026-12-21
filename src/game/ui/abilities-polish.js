@@ -14,10 +14,10 @@ const _actorSkills36=actorSkills;actorSkills=function(){const r=_actorSkills36()
 // ability page: tooltips on the built-in cards, no replayed entrance animation
 let AKNOANIM=false;
 const _akMove36=akMove;akMove=function(...a){const r=_akMove36(...a);if(r)AKNOANIM=true;return r;};
-const _pAbil36=pAbil;pAbil=function(){let h=_pAbil36();const m=G.party.find(x=>x.id===AB)||me();const s=statsOf(m),d=derived(m),spec=SPEC[m.weapon]&&!m.merc?SPEC[m.weapon]:null;
+const _pAbil36=pAbil;pAbil=function(){let h=_pAbil36();const m=G.party.find(x=>x.id===AB)||me();const s=statsOf(m),d=derived(m),spec=SPEC[m.weapon];
  const tip=(name,html)=>{h=h.replace(new RegExp(`<div class="akc fixed">((?:(?!<div class="akc).)*?<span class="n">${name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}</span>)`,'s'),(a0,inner)=>`<div class="akc fixed" data-tip="${esc(html)}">${inner}`);};
  tip(ITEMS[m.weapon].n,itemTip(m.weapon));
- if(spec&&SKILLS[spec])tip(SKILLS[spec].n,`<b>${SKILLS[spec].n}</b><div class=small style='color:#c9a24a'>${SKILLS[spec].tag}</div><div class=small>${SKILLS[spec].d}</div>${SKILLS[spec].cd?`<div class=small>Cooldown ${SKILLS[spec].cd} rounds</div>`:''}`);
+ if(spec&&SKILLS[spec])tip(SKILLS[spec].n,`<b>${SKILLS[spec].n}</b><div class=small style='color:#c9a24a'>${SKILLS[spec].tag}</div><div class=small>${SKILLS[spec].d}</div>${SKILLS[spec].cd?`<div class=small>Cooldown ${SKILLS[spec].cd} rounds</div>`:''}<div class=small style='color:#e0c870'>${wmText(m)}</div><div class=small>1: the special · 2: +10% damage · 3: special a round sooner</div>`);
  tip('Guard',`<b>Guard</b><div class=small style='color:#c9a24a'>Defend · free</div><div class=small>${SKILLS.guard.d}</div><div class=small style='color:#e8e2d4'>Your Endurance: ${s.end} · about ${Math.round(Math.max(.25,Math.min(.8,.5+(s.end-6)*.04))*100)}% against an average foe</div>`);
  tip('Flee',`<b>Flee</b><div class=small style='color:#c9a24a'>Escape · free</div><div class=small>${SKILLS.flee.d}</div><div class=small style='color:#e8e2d4'>Your turn speed: ${d.spd}</div>`);
  if(AKNOANIM){h=h.replace('<div class="box"><b>Equipped</b>','<div class="noanim"><div class="box"><b>Equipped</b>')+'</div>';AKNOANIM=false;}

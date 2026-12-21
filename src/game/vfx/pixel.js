@@ -45,9 +45,7 @@ function drawFX2(){for(const p of FX2){p.f++;if(p.delay&&p.f<p.delay)continue;co
 
 async function perform(a,tg){
  const k=B.actor,p=B.P[k];B.busy=true;p.sp-=a.sp;render();const src=U[k],dst=U[tg];
- if(a.id==='atk'){const Wp=ITEMS[a.w];p.used.atk=1;
-  const vals=Array.from({length:Wp.shots||1},()=>{if(!roll(hitChance(Wp.acc,Wp.kind,tg,k)))return {txt:'Miss'};const c=calc(Wp.dmg,'phys',Wp.kind,tg,k);const o={h:c.v,el:'phys',sub:c.sub};if(Wp.mindHit)o.m=Wp.mindHit;return o;});
-  queue(tg,vals);await weaponFx(Wp,src,dst,k,tg);}
+ if(a.id==='atk'){p.used.atk=1;await basicAttack(ITEMS[a.w],src,dst,k,tg);}
  else{
   if(a.id!=='guard'&&a.id!=='patch'&&!a.art)p.used.skill=(p.used.skill||0)+1;actEv(p.m,'skill:'+a.id);
   if(a.selfHp){p.hp=Math.max(0,p.hp-a.selfHp);num(k,'-'+a.selfHp,EL.phys,'artifact');if(p.hp<=0){U[k].dying=1;num(k,'Torn apart','#ff3060');}}

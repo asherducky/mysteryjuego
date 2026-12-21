@@ -114,7 +114,7 @@ let ABF='all';
 function skKind(id,m){const s=SKILLS[id];if(!s)return 'other';if(s.style){return s.style==='marks'||(s.wk&&s.wk.some(k=>/rev|gun|rifle|shot|bow/.test(k)))?'ranged':'melee';}
  if(m.path&&PATHS[m.path].sk.some(a=>a.includes(id)))return 'seq';return s.wk&&s.wk.some(k=>/rev|gun|rifle|shot/.test(k))?'ranged':'melee';}
 pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=knownSkills(m),sl=slotsOf(m),n=nSlots(m);const art=m.art&&ITEMS[m.art]&&ITEMS[m.art].move;
- const spec=SPEC[m.weapon]&&!m.merc?SPEC[m.weapon]:null;
+ const spec=specOf(m);
  const fixed=(t,sub,ic='')=>`<div class="tile" style="width:150px;height:auto;padding:8px;align-items:flex-start">${ic}<span style="color:#e8e2d4;font-size:13px">${t}</span><span class="small">${sub}</span></div>`;
  const empty=t=>`<div class="tile dis" style="width:150px;height:76px"><span class="n">${t}</span></div>`;
  const secs=[['seq','Sequence abilities'],['melee','Melee skills'],['ranged','Ranged skills'],['other','Other']];
@@ -141,12 +141,12 @@ doSlot=function(s){const m=G.party.find(x=>x.id===AB);slotsOf(m);if(m.slots.leng
 const V56B={};let V33POS=null,V56ITEMS=false,V56ACT=null,V56F=null;
 function v56Tab(on){V56ITEMS=on;V56F=on?'back':'items';tipHide&&tipHide();render();}
 function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor||MODE!=='battle')return;const list=actorSkills(),btn=[...SK.children];if(!btn.length||btn.length!==list.length)return;
- const P=B.P[B.actor],m=P.m,sl=m.merc?[]:(slotsOf(m),m.slotPos||m.slots),n=m.merc?0:nSlots(m),art=m.art&&ITEMS[m.art]&&ITEMS[m.art].move,spec=!m.merc&&SPEC[m.weapon];
+ const P=B.P[B.actor],m=P.m,sl=m.merc?[]:(slotsOf(m),m.slotPos||m.slots),n=m.merc?0:nSlots(m),art=m.art&&ITEMS[m.art]&&ITEMS[m.art].move,spec=specOf(m);
  const used=new Set();const idx=id=>{const i=list.findIndex((a,j)=>a.id===id&&!used.has(j));if(i>=0)used.add(i);return i;};
  const ph=t=>{const d=document.createElement('div');d.className='sk skph';d.textContent=t;return d;};
  const cell=(id,t)=>{const i=id?idx(id):-1;return i>=0?i:t;};
  const merc=m.merc?(m.slots||knownSkills(m)):[];
- const rows=[[cell('atk','—'),spec?cell(spec,'No special'):'No special',cell('guard','—'),cell('flee','—')],
+ const rows=[[cell('atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
   m.merc?[0,1,2,3].map(i=>merc[i]?cell(merc[i],'—'):'—'):[0,1,2,3].map(i=>i<n?(sl[i]?cell(sl[i],'Empty slot'):'Empty slot'):'Locked'),
   [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':'Slot 6 · soon',art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
  const items=list.map((a,i)=>a.custom==='item'&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));

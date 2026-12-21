@@ -48,7 +48,7 @@ const _statBlock53=statBlock;statBlock=m=>_statBlock53(m)+(G.scar&&G.scar[m.id]>
 pPotion=function(){if(!knowsPot()){TAB='party';return pParty();}
  const m=G.party.find(x=>x.id===PM&&!x.merc)||me();PM=m.id;const target=nextSeqOf(m);
  const opts=target===null?[]:m.path?[m.path]:PK.filter(k=>G.kp&&G.kp[k]);
- const chance=!m.path?100:m.dig>=100?100:Math.round(30+m.dig*.6);
+ const chance=drinkCh(m);
  const mine=(G.pots||[]).map((p,i)=>[p,i]);
  const potTile=([p,i])=>{const ok=potFor(p.f,m),R=ritOf(p.f),rok=ritOK(p.f,m);
   return `<div class="box"><b style="color:#c9a24a">${IMG('vial',palOf(PATHS[p.f.replace(/\d/g,'')].eye),18)} ${potName(p.f)}</b><div class="small">${PATHS[p.f.replace(/\d/g,'')].n} Pathway · Sequence ${+p.f.slice(-1)}</div><div style="margin-top:3px">${typeof roleTag==='function'?roleTag(p.f.replace(/\d/g,'')):''}</div>${ritHTML(p.f,m)}
@@ -57,7 +57,7 @@ pPotion=function(){if(!knowsPot()){TAB='party';return pParty();}
  return `<h2>Potions</h2><p class="small">Brew a potion from its main ingredients (or a matching Beyonder Characteristic), Purified Water and one monster drop. It goes into your Inventory. Drink it any time, or in a fight from the item list. From Sequence 5 on, a potion needs its ritual. <button onclick="page('party')" style="margin-left:8px">Back</button></p>
  <div style="margin:10px 0">${G.party.filter(x=>!x.merc).map(x=>`<span class="opt ${x.id===m.id?'on':''}" onclick="PM='${x.id}';page()">${x.name}</span>`).join('')}</div>
  <p>${m.name}: ${seqLabel(m)}${m.path?` · ${Math.floor(m.dig)}% digested`:''}</p>
- ${target===null?'<p class="small">Sequence 4 potions are not in the game yet.</p>':`<p class="small">${m.path?`Success chance: <span style="color:${chance>=100?'#8ff0a0':'#e8a49a'}">${chance}%</span>. Digest fully for a guaranteed advance. Failing wastes the potion and half your digestion.`:'Choosing a pathway is permanent. The first potion always works, but your stat caps only rise a little until you digest it.'}</p>`}
+ ${target===null?'<p class="small">Sequence 4 potions are not in the game yet.</p>':`<p class="small">${m.path?`Success chance: <span style="color:${chance>=100?'#8ff0a0':'#e8a49a'}">${chance}%</span>. At 100% digestion it cannot fail. The last 5% comes only from finishing your acting goals and trial. Failing wastes the potion and half your digestion.`:'Choosing a pathway is permanent. The first potion always works, but your stat caps only rise a little until you digest it.'}</p>`}
  ${mine.length?`<h3>Brewed</h3><div class="grid3">${mine.map(potTile).join('')}</div>`:''}
  <h3>Brew</h3><div class="grid3" style="margin-top:12px">${opts.map(k=>{const p=PATHS[k],f=k+target,r=RECIPE[f];if(!r)return '';const known=G.formulas[f],ch='c_'+f;
   const mainOK=Object.keys(r.main).every(x=>hasMat(x))||hasMat(ch);const ok=mainOK&&hasMat('water')&&hasMat(r.extra);
@@ -66,7 +66,7 @@ pPotion=function(){if(!knowsPot()){TAB='party';return pParty();}
   <p class="small">Peak: ${Object.entries(p.caps[seqIdx(target)]).map(([s,v])=>`${IC(s,12)}${v}`).join(' ')}</p>
   ${known?`<div class="small" style="color:#e8e2d4;margin-top:6px">Main</div>${Object.entries(r.main).map(([x,t])=>line(x,t)).join('')}<div class="small">or ${matIcon(ch,14)} ${hasMat(ch)?'✓':'✗'} ${MATS[ch].n}</div>
   <div class="small" style="color:#e8e2d4;margin-top:6px">Also</div>${line('water','Purified Water')}${line(r.extra,MATS[r.extra].n)}${ritHTML(f,m)}
-  <button style="margin-top:10px" ${ok?'':'disabled'} class="${ok?'gold':''}" onclick="brewPot('${f}')">Brew</button> <button style="margin-top:10px" ${G.track===f?'class="gold"':''} onclick="trackF('${f}')">${G.track===f?'Tracked':'Track'}</button>`:'<p class="small" style="color:#e8a49a">Formula unknown. Contacts and gatherings sell formulas.</p>'}</div>`;}).join('')}</div>`;};
+  <button style="margin-top:10px" ${ok?'':'disabled'} class="${ok?'gold':''}" onclick="brewPot('${f}')">Brew</button> <button style="margin-top:10px" ${G.track===f?'class="gold"':''} onclick="trackF('${f}')">${G.track===f?'Tracked':'Track'}</button>`:'<p class="small" style="color:#e8a49a">Formula unknown. Contacts and gatherings sell some; bosses, rogue Beyonders and bounties carry others.</p>'}</div>`;}).join('')}</div>`;};
 // Inventory: a Potions tab
 const _pEquip53=pEquip;pEquip=function(){if(INV==='pots'){const T=(id,n)=>`<span class="opt ${INV===id?'on':''}" onclick="INV='${id}';page()">${n}</span>`;const pots=G.pots||[];
   return `<h2>Inventory</h2><div style="margin:10px 0">${T('gear','Gear')}${T('mats','Materials')}${T('pots','Potions')}</div><div class="box"><b>Potions</b> <span class="small">· brewed at the Potions page. They don't stack.</span>
