@@ -1,9 +1,10 @@
 // Plays the reworked effects in real fights: the caster is the player's own character, the targets are the real enemies.
 // at: the frames where damage lands. RATE speeds the effects up a little compared with the Art Lab.
-const FXPLAY={vision:{},cards:{at:[37,51,72]},airbullet:{at:[54]},flamejump:{at:[76]},thousandfaces:{len:132},marionette:{at:[170],len:206}},RATE=1.2;let FXRUN=null;
+const FXPLAY={vision:{},cards:{at:[37,51,72]},airbullet:{at:[54]},flamejump:{at:[76]},thousandfaces:{len:132,all:1},marionette:{at:[170],len:206},
+ sense:{},acro:{},paperfig:{},dmgtransfer:{},facelessstep:{},illusion2:{all:1},threads:{all:1,at:[74]}},RATE=1.2;let FXRUN=null;
 const _playVfxRework=playVfx;playVfx=function(kind,src,dst,a,tgs){const id=a&&a.id,cfg=FXPLAY[id];
- if(!cfg||a.vfx!==kind||!B||MODE!=='battle'||FXRUN||!src||!dst||src===dst||src.flip||src.model||src.hound||!src.coat)return _playVfxRework(kind,src,dst,a,tgs);
- try{const T=(id==='thousandfaces'?tgs.map(k=>U[k]):[dst]).filter(u=>u&&!(u.gone>=1)),len=cfg.len||FXR.MOVES[id].len;src.anim=null;
+ if(!cfg||a.vfx!==kind||!B||MODE!=='battle'||FXRUN||!src||!dst||src.flip||src.model||src.hound||!src.coat)return _playVfxRework(kind,src,dst,a,tgs);
+ try{const T=(cfg.all?tgs.map(k=>U[k]):src===dst?[]:[dst]).filter(u=>u&&!(u.gone>=1)),len=cfg.len||FXR.MOVES[id].len;src.anim=null;
   FXR.setup({live:1,sx:src.x/3,floor:src.y/3,caster:n=>grabPlayer(src,n),foes:T.map(u=>({x:u.x/3,y:u.y/3,S:grabUnit(u),u,face:u.model||u.hound?0:47})),won:()=>{const e=B&&B.E[dst.key];return !!(e&&e.fx.frenzy&&e.puppetOf===src.key);}});
   const ms=FXR.timing(id,len).map(n=>n/60/RATE*1000);FXR.begin(id);FXRUN={src,T,len,t0:performance.now(),n:0};
   return {ms:ms[len],impact:cfg.at?cfg.at.map(f=>ms[f]):undefined};}

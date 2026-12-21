@@ -5,6 +5,7 @@ Decided Dec 21, 2026:
 - Sizes are realistic, but three must fit in the real enemy slots (130px apart).
 - Attack poses: bosses and Seq 6 to 4 only. VFX carry the low tiers. No idle animation.
 - Since batch 2, batches go straight into the game (user's choice). Keep testing light: one build, one look.
+- Keep silhouettes different, above all for spirits: batch 5 gave all 20 their own drawing.
 - Check each creature on the wiki (in-app browser) before drawing it.
 
 `|` separates the different bodies in a batch.
@@ -22,9 +23,11 @@ Black Panther, Dark Prowler, Black Cat of Misfortune, Phantom Cat, White-Maned H
 Six-Legged Owl | Cuspids Parrot, Maze Parrot | War-Cry Bird, Serpent-Bodied Bird, Grandmother Gray Bird, Spirit Pact Bird, Demon Throat Honeyguide | Dream-Eating Raven, Death-Calling Crow | Dawn Rooster, King of Dawn Roosters, Dawn Bird | Blue Shadow Falcon, Imperial Crown Falcon, Dragon-Eyed Sea Condor, Frost Petrel
 
 ## Batch 4: Not birds at all (currently drawn as birds) (6 mobs, 3 bodies)
+**Done, in the game**
 Siren, Siren Matriarch, Harpy | Darkness Bat, Flower-Faced Bat | Six-Winged Gargoyle
 
 ## Batch 5: Ghosts and spirits (20 mobs, 6 bodies)
+**Done, in the game**
 Mist Wraith, Restless Spirit, Ancient Wraith, Vengeful Specter, Cloaked Specter, Ice-Crusted Wraith, Blizzard Wraith, Thousand-Armed Wraith | Spirit Eater | Nightmare Shadow, Library Shadow Spirit, Ancient Tomb Shadow, Shadow of Death | Human-Skinned Shadow, Human-Skin Scroll, Paper Demon | Pale Lich, Underworld Wanderer | Lake Spirit, Drowned Sailor
 
 ## Batch 6: Odd spirits (currently drawn as ghosts) (12 mobs, 8 bodies)

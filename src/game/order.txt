@@ -119,11 +119,13 @@ art/redraw/bears.js
 art/redraw/hrolf.js
 art/redraw/beasts.js
 art/redraw/birds.js
+art/redraw/spirits.js
 art/redraw/install.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
 vfx/rework/fool.js
+vfx/rework/fool-more.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
 vfx/gallery.js

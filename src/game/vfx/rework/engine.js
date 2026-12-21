@@ -3,7 +3,7 @@
 const VW=352,VH=187,VC=document.createElement('canvas');VC.width=VW;VC.height=VH;const V=VC.getContext('2d',{willReadFrequently:true}),VB=document.createElement('canvas');VB.width=VW;VB.height=VH;
 // who is on stage: SX caster, TX main target, FOES all targets, HT/WT/MID the main target's height, width and chest height. LIVE: in a real fight
 let SX=88,TX=262,FLOOR=168,FOES=[],HT=60,WT=22,MID=32,LIVE=0,CASTER=null,WON=()=>true;
-function setup(o){LIVE=o.live;SX=Math.round(o.sx);FLOOR=Math.round(o.floor);CASTER=o.caster;if(o.won)WON=o.won;FOES=o.foes.map(q=>{const S=q.S,h=S.g.length*S.z,up=-(S.sink||0);return {...q,x:Math.round(q.x),dy:Math.round(q.y)-FLOOR,h:Math.min(150,h+up),w:S.g[0].length*S.z};});const F=FOES[0];TX=F.x;HT=F.h-F.dy;WT=F.w;MID=Math.round(HT*.53);}
+function setup(o){LIVE=o.live;SX=Math.round(o.sx);FLOOR=Math.round(o.floor);CASTER=o.caster;if(o.won)WON=o.won;FOES=o.foes.map(q=>{const S=q.S,h=S.g.length*S.z,up=-(S.sink||0);return {...q,x:Math.round(q.x),dy:Math.round(q.y)-FLOOR,h:Math.min(150,h+up),w:S.g[0].length*S.z};});const F=FOES[0];if(!F){TX=SX+170;HT=60;WT=22;MID=32;return;}TX=F.x;HT=F.h-F.dy;WT=F.w;MID=Math.round(HT*.53);}
 const seer=n=>CASTER(n);
 const MOVES={},VX={f:0,parts:[],shake:0,stop:0,seed:1};
 const rnd=(a=1,b)=>{VX.seed=(VX.seed*16807)%2147483647;const v=VX.seed/2147483647;return b==null?v*a:a+v*(b-a);};

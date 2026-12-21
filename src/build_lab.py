@@ -7,11 +7,11 @@ if '--refresh' in sys.argv or not os.path.exists('current.json'):subprocess.run(
 subprocess.run(['node','export-current.js','players'],check=True)
 rd=lambda f:open(f,encoding='utf-8').read()
 # art already in the game lives in src/game/art/redraw, new drafts in src/art-lab/sprites
-ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(os.path.basename(f)=='birds.js',f)) if os.path.basename(f) not in ('painter.js','install.js')]+sorted(glob.glob('sprites/*.js'))
+ART=[f for f in sorted(glob.glob('../game/art/redraw/*.js'),key=lambda f:(os.path.basename(f) in ('birds.js','spirits.js'),f)) if os.path.basename(f) not in ('painter.js','install.js')]+sorted(glob.glob('sprites/*.js'))
 bad=[f for f in ['../game/art/redraw/painter.js',*ART,*glob.glob('../game/vfx/rework/*.js')] if subprocess.run(['node','--check',f]).returncode]
 if bad:sys.exit('BUILD STOPPED: fix '+', '.join(bad))
 out=rd('lab.html')
-for tag,code in {'/*DATA*/':'const CURRENT='+rd('current.json')+';','/*PAINTER*/':rd('../game/art/redraw/painter.js'),'/*SPRITES*/':'\n'.join(rd(f) for f in ART),'/*VFX*/':rd('../game/vfx/rework/engine.js')+rd('../game/vfx/rework/fool.js')+'const CAST='+rd('players.json')+';'}.items():
+for tag,code in {'/*DATA*/':'const CURRENT='+rd('current.json')+';','/*PAINTER*/':rd('../game/art/redraw/painter.js'),'/*SPRITES*/':'\n'.join(rd(f) for f in ART),'/*VFX*/':rd('../game/vfx/rework/engine.js')+rd('../game/vfx/rework/fool.js')+rd('../game/vfx/rework/fool-more.js')+'const CAST='+rd('players.json')+';'}.items():
     assert out.count(tag)==1,tag
     out=out.replace(tag,code)
 open('../../art-lab.html','w',encoding='utf-8',newline='\n').write(out)
