@@ -14,7 +14,9 @@ function startFight(locId){
   U[key]=Object.assign({x:slots[i][0],y:slots[i][1],flip:1,key},look);sizeUnit(U[key]);
   const ef=pw(M.seq)*(R.pow||1);B.E[key]={id,n,path,seq:M.seq,hp:Math.round(M.hp*ef),max:Math.round(M.hp*ef),mind:Math.round(M.mind*ef),mmax:Math.round(M.mind*ef),atk:Math.round(M.atk*ef*10)/10,spd:M.spd,boss:M.boss,dodge:M.dodge||0,moves:[...M.moves],fx:{},q:[rand(M.moves),rand(M.moves)]};});
  // wide creatures: slide the whole row left until the last one fits on screen
- {const foes=Object.values(U).filter(u=>u.key&&u.key[0]==='e'&&u.redraw),over=Math.max(0,...foes.map(u=>u.x+sprite(u,0).n.width*PX/2-W+8));if(over)for(const k in B.E)U[k].x-=Math.ceil(over/6)*6;}
+ {const foes=Object.values(U).filter(u=>u.key&&u.key[0]==='e'&&u.redraw),over=Math.max(0,...foes.map(u=>u.x+sprite(u,0).n.width*PX/2-W+8));if(over){const es=Object.keys(B.E),n=es.length;for(const k of es)U[k].x-=Math.ceil(over/6)*6;
+  // spread them out and layer them front to back, so every head shows
+  if(n>1){const last=U[es[n-1]].x,first=Math.max(570,last-168*(n-1));es.forEach((k,i)=>{U[k].x=Math.round((first+(last-first)*i/(n-1))/6)*6;U[k].y=498+i*11;});}}}
  if(Object.values(B.P).some(p=>p.art&&p.art.passive==='revealall'))for(const e of Object.values(B.E))e.fx.revealed=2;
  B.target='e0';setMode('battle');
  banner(`${loc.n}${weather!=='clear'?` · ${WEATHER[weather].n}`:''}`,weather==='crimson'?'#ff5060':weather==='clear'?'#c9a24a':'#c8d0e0');

@@ -117,6 +117,8 @@ art/redraw/painter.js
 art/redraw/wolves.js
 art/redraw/bears.js
 art/redraw/hrolf.js
+art/redraw/beasts.js
+art/redraw/birds.js
 art/redraw/install.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{

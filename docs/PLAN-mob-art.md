@@ -4,19 +4,21 @@ Decided Dec 21, 2026:
 - Every mob is redrawn. Recolours are fine when the animals really are the same (wolves and dogs).
 - Sizes are realistic, but three must fit in the real enemy slots (130px apart).
 - Attack poses: bosses and Seq 6 to 4 only. VFX carry the low tiers. No idle animation.
-- Each batch goes in the Art Lab first and into the game once approved.
+- Since batch 2, batches go straight into the game (user's choice). Keep testing light: one build, one look.
 - Check each creature on the wiki (in-app browser) before drawing it.
 
 `|` separates the different bodies in a batch.
 
 ## Batch 1: Wolves, hounds, bears (11 mobs, 2 bodies)
-**Drawn, waiting for approval**
+**Done, in the game**
 Wild Hound, Shadow Hound, Crimson Moon Howler, Snow Wolf, Gray Demonic Wolf, Shadowless Demonic Wolf | Mutant Black Bear, Giant Black Bear, Silver War Bear, Iron Bear, Silver Bear
 
 ## Batch 2: Cats, goat and other beasts (17 mobs, 6 bodies)
+**Done, in the game**
 Black Panther, Dark Prowler, Black Cat of Misfortune, Phantom Cat, White-Maned Hunter, Strange-Patterned Giant Tiger, Thousand-Faced Hunter, Forest Hunter | Blood-Eyed Black Goat | Bloodthirsty Rhinoceros, Land Rhinoceros | Bramble Beast | Sphinx, The Devil Dog | Farsman Rabbit, Mirror Hedgehog, Dream-Eating Rat
 
 ## Batch 3: Birds (18 mobs, 6 bodies)
+**Done, in the game**
 Six-Legged Owl | Cuspids Parrot, Maze Parrot | War-Cry Bird, Serpent-Bodied Bird, Grandmother Gray Bird, Spirit Pact Bird, Demon Throat Honeyguide | Dream-Eating Raven, Death-Calling Crow | Dawn Rooster, King of Dawn Roosters, Dawn Bird | Blue Shadow Falcon, Imperial Crown Falcon, Dragon-Eyed Sea Condor, Frost Petrel
 
 ## Batch 4: Not birds at all (currently drawn as birds) (6 mobs, 3 bodies)

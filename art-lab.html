@@ -102,6 +102,119 @@ const BEARS={
   mark:(p,A)=>{const L=A?[[4,10],[7,9],[10,10],[6,12],[9,12],[12,13]]:[[11,57],[14,56],[16,57],[13,58],[17,55]];p.px(L,'#fff0b0');p.px(A?[[3,9],[8,11],[12,11]]:[[10,58],[15,58],[18,57]],'#f0c050');}}};
 for(const k in BEARS)NEWART[k]={...BEARS[k],draw:pose=>bearBody(BEARS[k],pose)};
 
+// Cats, goat, rhinos, bramble beast, sphinx, devil dog and the small animals (batch 2).
+const FRAME=(w,h,k)=>shift(Painter(Math.ceil(w*k+2),Math.ceil(h*k+2)),1,1,k);
+// five steps, dark to light, from one colour: shadows lean violet, lights lean warm
+const RAMP=(c,lift=1)=>{const q=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(t,k)=>'#'+q.map((v,i)=>Math.round(v+(t[i]-v)*k).toString(16).padStart(2,'0')).join('');return [mix([10,8,20],.72),mix([12,10,24],.4),c,mix([255,240,214],.2*lift),mix([255,246,228],.44*lift)];};
+const DIM=r=>[r[0],r[0],r[1],r[1],r[2]],IVORY=['#5a5048','#8a7e70','#c0b4a0','#dcd2c0','#f4ecdc'];
+const addArt=(set,body)=>{for(const k in set)NEWART[k]={...set[k],draw:pose=>body(set[k],pose)};};
+
+function catBody(v,pose){const A=pose==='attack'&&v.hi,p=FRAME(67,40,v.k),c=RAMP(v.c,v.l),f=DIM(c),m=RAMP(v.m||v.c,v.l),u=A?-3:0;
+ p.limb([[53,14,2.4],[60,17,2],[64,11,1.8],[62,4,1.7],[58,3,1.5]],c,{round:3});if(v.tip)p.limb([[62,5,2],[58,3,1.7]],RAMP(v.tip),{round:3,seam:0});
+ if(A){p.limb([[22,18,4],[13,25,2.4],[7,29,1.8]],f,{round:3});}else{p.limb([[24,18,4],[25,27,2.5],[24,34,2]],f,{round:3});p.ell(23,36,3.6,2,f,{round:2});}
+ p.limb([[46,17,5],[45,26,2.8],[46,34,2]],f,{round:3});p.ell(44,36,3.6,2,f,{round:2});
+ p.poly([[12,13+u],[19,8+u],[28,10+u/2],[38,8],[47,7],[54,12],[55,19],[49,24],[41,22],[32,22],[24,25+u/2],[16,25+u],[12,20+u]],c,{round:8});
+ p.limb([[48,16,6.6],[53,25,3.4],[50,30,2.4],[51,34,2]],c,{round:5});p.ell(49,36,4,2.2,c,{round:2});
+ if(A){p.limb([[18,17,5],[9,18,3],[3,14,2.4]],c,{round:4});p.px([[0,11],[1,10],[3,10],[5,11]],'#f4ecdc');}
+ else{p.limb([[18,17,5.2],[17,26,3],[17,34,2.3]],c,{round:4});p.ell(15,36,4,2.2,c,{round:2});}
+ const hx=A?13:9,hy=10+u,M=L=>L.map(([a,b])=>[a+hx,b+hy]);
+ if(v.mane)for(const [a,b,r] of [[7,-4,6],[9,3,7],[6,9,6],[1,10,4]])p.ell(hx+a,hy+b,r,r,RAMP(v.mane),{round:4});else p.limb([[20,14+u/2,7],[hx+3,hy+1,5.4]],c,{round:5});
+ p.poly(M([[1,-4],[5,-10],[7,-3]]),c,{round:2});p.ell(hx,hy,6.8,6,c,{round:5});p.poly(M([[-5,-3],[-3,-10],[1,-5]]),c,{round:2});p.px(M([[-3,-6],[-2,-6]]),'#7a5058');
+ if(A){p.poly(M([[-8,3],[-1,4],[-1,9],[-6,9]]),'#6a1626');p.px(M([[-7,4],[-3,4],[-6,8],[-3,8]]),'#ffffff');}
+ p.ell(hx-4.6,hy+2.4,3.6,2.7,m,{round:3,seam:0});p.px(M([[-8,1],[-7,1]]),v.nose||INKB);if(!A)p.line(hx-7,hy+4,hx-2,hy+4,c[0],1);
+ p.px(M([[-3,-1],[-2,-1]]),'#000000');p.px(M([[-3,-2],[-2,-2],[-1,-1]]),v.eye||c[4]);
+ if(v.mark)v.mark(p,A,M,u);const g=p.done();if(v.after)v.after(g);return g;}
+const fadeFeet=(g,q)=>{const h=g.length;for(let y=0;y<h;y++)for(let x=0;x<g[0].length;x++)if(y>h*q&&(x+y*2)%4<(y-h*q)/(h*(1-q))*4)g[y][x]=null;};
+addArt({
+ panther:{n:'Black Panther',k:.74,scene:'street',c:'#2a2636',eye:'#d8d070',mark:p=>{for(const [x,y] of [[26,14],[32,12],[38,14],[44,11],[35,18],[46,17]])p.px([[x,y],[x+1.5,y+1]],'#16131f');}},
+ prowler:{n:'Dark Prowler',k:.72,scene:'street',c:'#46285a',eye:'#d890ff',after:g=>{const w=g[0].length;for(let x=5;x<w-3;x++){let y=0;while(y<g.length&&!g[y][x])y++;const n=[1,3,0,2,4,1,0][x%7];if(y<g.length*.45)for(let i=1;i<=n;i++)if(y-i>=0)g[y-i][x]=i===n?'#7a4a9a':'#22122e';}}},
+ misfortcat:{n:'Black Cat of Misfortune',k:.44,scene:'street',c:'#26242c',eye:'#ffe040'},
+ phantomcat:{n:'Phantom Cat',k:.5,scene:'marsh',shadow:0,c:'#8c96c0',eye:'#ffffff',after:g=>fadeFeet(g,.6)},
+ whitemane:{n:'White-Maned Hunter',k:.82,scene:'street',c:'#b48a50',m:'#d8c090',mane:'#d8d6d0',tip:'#d8d6d0'},
+ giantiger:{n:'Strange-Patterned Giant Tiger',k:.9,hi:1,scene:'snow',c:'#c07028',m:'#e8dcc8',mark:(p,A,M,u)=>{const i='#1c1218';for(const [x,y] of [[23,10],[29,11],[35,10],[41,9],[47,9]]){p.line(x,y+u/2,x+2,y+5,i,1).line(x+2,y+5,x-1,y+9,i,1);p.px([[x+4,y+8],[x+3,y+9]],i);}for(const y of [18,22,26])p.line(45,y,52,y+2,i,1);p.line(15,20,20,21,i,1);p.px(M([[0,-4],[2,-3],[3,0],[4,2],[1,3]]),i);p.px([[61,17],[64,11],[62,5]],i);p.ell(31,17,2.4,2.4,'#f0dcc0',{seam:0}).ell(31,17,1.2,1.2,i,{seam:0});p.ell(39,18,2,2,'#f0dcc0',{seam:0}).ell(39,18,1,1,i,{seam:0});}},
+ thousandhunter:{n:'Thousand-Faced Hunter',k:.8,hi:1,scene:'street',c:'#5a4a40',m:'#8a7868',mark:(p,A)=>{for(const [x,y] of [[23,14],[31,12],[39,13],[47,14],[27,20],[35,19],[43,20],...(A?[]:[[17,24]])]){p.ell(x,y,2.7,3.2,['#4a3c36','#7c6a5e','#b49e8a','#d0bca6','#e8d8c4'],{round:3});p.px([[x-1.3,y-.6],[x+1.3,y-.6],[x,y+1.8]],'#000000');}}},
+ foresthunter:{n:'Forest Hunter',k:.92,hi:1,scene:'marsh',c:'#4a5c34',m:'#6a7848',mark:(p,A,M,u)=>{const b=['#1c140e','#3a2a1c','#5c4430','#7c6044','#a08464'];for(const [x,y] of [[24,8],[31,9],[38,8],[46,7]])p.poly([[x-4,y+3+u/2],[x-1,y-4+u/2],[x+3,y-2+u/2],[x+5,y+4+u/2]],b,{round:3});p.line(20,18,29,21,'#8aa050',1).line(29,21,40,17,'#8aa050',1).line(40,17,50,21,'#8aa050',1);p.px([[23,18],[33,18],[36,20],[45,18],[50,14],[27,23]],'#b4cc6a');const [[a,q]]=M([[4,-6]]);p.limb([[a,q,1.4],[a+4,q-3,1.2],[a+9,q-1,.8]],b,{round:2});}},
+},catBody);
+
+function goatBody(v){const p=FRAME(56,50,v.k),c=RAMP(v.c),f=DIM(c),h=['#2a2420','#4c4238','#7a6c5a','#a4947c','#ccbea4'];
+ for(const [a,b,d] of [[24,23,24],[44,43,46]]){p.limb([[a,30,4],[b,39,2.2],[b,46,1.8]],f,{round:3});p.poly([[b-2.5,45],[b+2.5,45],[b+3,49],[b-3,49]],'#0b0a12');}
+ p.poly([[48,17],[53,12],[55,16],[51,22]],c,{round:3});
+ p.poly([[16,20],[22,14],[32,16],[42,14],[50,17],[52,25],[49,33],[40,34],[30,36],[21,34],[16,28]],c,{round:8});
+ for(const x of [22,26,30,34,38,42,46])p.poly([[x-2.5,31],[x+2.5,31],[x+(x%4?1:-1),39]],c,{round:2,seam:c[0]});
+ for(const b of [19,47]){p.limb([[b,27,5],[b-.5,38,2.6],[b-1,46,2]],c,{round:4});p.poly([[b-4,45],[b+1.5,45],[b+2,49],[b-4.5,49]],'#0b0a12');}
+ p.limb([[21,20,6.4],[14,13,4.6]],c,{round:5});
+ p.limb([[14,7,2.4],[20,1.8,2.2],[28,4,1.9],[30,11,1.5],[26,15,.9]],h.map((q,i)=>h[Math.max(0,i-1)]),{round:3});
+ p.poly([[3,18],[6,11],[12,6],[17,9],[17,15],[11,19],[6,21]],c,{round:4});p.poly([[16,10],[23,12],[17,14]],c,{round:2});
+ p.limb([[12,7,2.7],[18,1.8+1,2.4],[25,6,2.1],[26,13,1.7],[21,17,1]],h,{round:3});for(const [x,y] of [[15,4],[19,3],[23,4],[25,8],[26,12]])p.line(x-1,y-1,x+1,y+2,h[0],1);
+ p.poly([[6,20],[11,19],[9,28],[6,25]],c,{round:2});p.px([[3,17],[4,17]],INKB);p.line(4,19,8,19,'#5a1a22',1);
+ p.ell(9.5,12,2.2,1.8,'#e01828',{seam:0});p.px([[9,12],[10,12]],'#000000');p.px([[8,14.5],[8,16]],'#a01020');return p.done();}
+addArt({bloodgoat:{n:'Blood-Eyed Black Goat',k:.68,scene:'street',c:'#302c34'}},goatBody);
+
+function rhinoBody(v){const p=FRAME(74,46,v.k),c=RAMP(v.c),f=DIM(c),leg=(x,r)=>{p.limb([[x,26,6.4],[x,36,4.6],[x,41,4.4]],r,{round:5});p.ell(x-.5,42.5,5.2,2.8,r,{round:3});p.px([[x-4,43],[x-2,44],[x+1,44]],'#d8ccb4');};
+ leg(33,f);leg(57,f);p.limb([[69,18,1.6],[72,26,1.2],[71,31,1.6]],f,{round:2});
+ p.poly([[20,15],[27,7],[36,6],[46,9],[56,6],[65,9],[70,17],[70,27],[63,34],[48,36],[34,35],[24,31]],c,{round:11});
+ leg(27,c);leg(64,c);
+ p.poly([[24,10],[32,6],[37,12],[37,26],[31,32],[24,27]],c,{round:6});p.poly([[56,8],[65,10],[70,18],[69,28],[62,32],[56,24]],c,{round:7});
+ p.poly([[3,26],[8,19],[16,14],[25,11],[30,18],[28,28],[20,33],[10,34],[4,32]],c,{round:7});
+ p.poly([[21,13],[22,6],[27,11]],c,{round:2});p.poly([[2,27],[1,9],[6,17],[9,23]],IVORY,{round:3});p.poly([[10,20],[11,12],[16,17]],IVORY,{round:2});
+ p.line(3,31,10,31,c[0],1);p.px([[5,28]],INKB);p.px([[15,22],[16,22]],'#000000');p.px([[15,21],[16,21],[17,22]],v.eye||c[4]);
+ p.line(40,12,42,28,c[1],1).line(51,11,49,30,c[1],1).line(20,16,23,28,c[1],1);if(v.mark)v.mark(p,c);return p.done();}
+addArt({
+ landrhino:{n:'Land Rhinoceros',k:.74,scene:'marsh',c:'#a89e88',mark:p=>{p.px([[30,8],[33,7],[47,10],[58,8],[62,10],[44,10]],'#6c7a40');for(const [x,y] of [[42,18],[46,24],[59,16],[64,23],[30,18],[34,26]])p.px([[x,y],[x+2,y+1]],'#6e6452');}},
+ bloodrhino:{n:'Bloodthirsty Rhinoceros',k:.7,scene:'marsh',c:'#7c4238',eye:'#ff4030',mark:p=>{p.px([[1,10],[1,12],[2,12],[2,14],[2,16],[3,15],[11,13],[12,15]],'#b01020');p.px([[4,33],[6,34],[7,36],[10,34]],'#c01828');p.line(43,15,49,22,'#d06058',1).line(46,14,52,21,'#d06058',1);}},
+},rhinoBody);
+
+function brambleBody(v){const p=FRAME(56,42,v.k),a=RAMP('#4c4a28'),b=RAMP('#6a4a34'),g=RAMP('#6c7c38'),vine=(L,r)=>p.limb(L,r,{round:3});
+ vine([[22,22,3],[25,32,2],[23,40,1.6]],DIM(a));vine([[42,22,3.4],[40,32,2],[43,40,1.6]],DIM(a));vine([[48,16,2],[54,12,1.4],[55,5,.8]],b);
+ p.poly([[12,18],[19,8],[30,5],[42,8],[50,16],[48,27],[36,30],[22,30],[13,26]],DIM(a),{round:8});
+ vine([[13,24,2],[20,12,2.2],[31,8,2.2],[43,12,2]],a);vine([[17,28,2],[27,17,2.2],[38,16,2.2],[49,22,2]],b);vine([[15,18,2],[25,25,2.2],[36,26,2],[46,16,2]],a);vine([[22,8,1.6],[32,16,2],[36,28,1.8]],g);vine([[40,7,1.6],[34,18,2],[23,29,1.8]],b);
+ vine([[17,22,3.4],[13,31,2.2],[16,40,1.8]],a);vine([[16,28,1.4],[18,36,1.3],[12,40,1.2]],b);vine([[46,20,4],[50,30,2.2],[47,40,1.8]],a);vine([[49,27,1.4],[46,35,1.3],[51,40,1.2]],g);
+ p.poly([[2,20],[6,13],[13,11],[18,16],[17,25],[10,27],[4,25]],b,{round:5});vine([[8,13,1.8],[14,17,2],[14,26,1.6]],a);vine([[13,12,1.5],[17,5,1.1],[14,1,.7]],b);vine([[10,13,1.4],[8,6,1],[11,3,.6]],b);
+ p.poly([[2,21],[10,22],[9,25],[4,25]],'#140c0e');p.px([[3,22],[5,22],[7,23],[4,24],[6,24]],'#e8dcc0');p.ell(8,17,2,1.7,'#e04030',{seam:0});p.px([[8,17]],'#000000');
+ for(const [x,y,d,e] of [[20,6,-1,-3],[27,4,0,-3],[34,4,1,-3],[42,7,1,-3],[48,13,3,-2],[13,30,-3,0],[51,29,3,0],[30,17,1,-2],[38,24,1,2],[24,22,-2,-1]])p.poly([[x-1.3,y+1],[x+1.3,y+1],[x+d,y+e]],IVORY,{round:2});
+ p.px([[25,9],[37,11],[29,21],[43,24],[19,18]],'#94a84c');p.px([[33,10],[46,18]],'#c04050');return p.done();}
+addArt({bramble:{n:'Bramble Beast',k:.62,scene:'marsh'}},brambleBody);
+
+// a fan of feathers along an arm: shoulder, elbow, wrist; angles in degrees, inner to outer
+function plume(p,arm,a0,a1,l0,l1,n,w,r,o={}){const at=q=>{const s=q*(arm.length-1),i=Math.min(arm.length-2,Math.floor(s)),k=s-i;return [0,1].map(j=>arm[i][j]+(arm[i+1][j]-arm[i][j])*k);};
+ for(const [m,R] of [[1,r],[.52,o.top||[r[1],r[2],r[3],r[3],r[4]]]])for(let i=0;i<n;i++){const q=n<2?0:i/(n-1),[x,y]=at(q),a=(a0+(a1-a0)*q)*Math.PI/180,L=(l0+(l1-l0)*q)*m;p.limb([[x,y,w],[x+Math.cos(a)*L*.7,y+Math.sin(a)*L*.7,w*.9],[x+Math.cos(a)*L,y+Math.sin(a)*L,w*.35]],R,{round:3,seam:r[0]});}
+ p.limb(arm.map(([x,y],i)=>[x,y,w*1.15-i*.25]),o.top||r,{round:3,seam:0});}
+
+function sphinxBody(v,pose){const A=pose==='attack',p=FRAME(60,58,v.k),c=RAMP('#c49a5c'),f=DIM(c),s=['#6a4434','#9c6c50','#c89672','#e4b890','#f4d4b0'],b=RAMP('#2c4a78'),y=RAMP('#d8a83c'),o=A?-4:0;
+ plume(p,A?[[28,26],[34,14],[42,5]]:[[28,26],[36,17],[44,14]],80,A?-30:50,16,20,7,2.4,DIM(RAMP('#a87c48')));
+ p.limb([[48,50,2],[56,51,1.6],[59,45,1.4],[56,41,1.3]],c,{round:3});p.ell(56,40,2.2,2.6,RAMP('#5c3a22'),{round:2});
+ p.limb([[25,34,4],[25,46,2.8],[24,54,2.4]],f,{round:4});p.ell(22,55.5,4.4,2.2,f,{round:2});
+ p.poly([[17,26],[25,22],[33,27],[42,36],[50,46],[50,55],[36,56],[28,50],[20,44],[16,35]],c,{round:9});p.ell(43,47,8.5,9,c,{round:7});p.ell(37,55,6.5,2.6,c,{round:3});
+ if(A){p.limb([[20,32,4.6],[10,34,3.2],[3,29,2.6]],c,{round:4});p.px([[0,26],[1,25],[3,25],[5,26]],'#fff6e4');}else{p.limb([[20,32,4.8],[18,45,3.2],[18,54,2.6]],c,{round:4});p.ell(16,55.5,5,2.4,c,{round:2});p.px([[12,56],[14,57]],c[0]);}
+ plume(p,A?[[27,28],[36,18],[47,9]]:[[27,28],[34,24],[43,24]],100,A?-10:42,17,A?22:24,8,2.5,RAMP('#b88a50'));
+ p.poly([[12,27],[17,24],[27,24],[28,31],[20,35],[13,32]],y,{round:4});for(const x of [15,18,21,24])p.line(x,26,x+.6,33,'#2c4a78',1);
+ p.poly([[11,8],[15,2],[22,1],[28,6],[30,16],[31,28],[24,29],[18,24]],b,{round:5});for(const [a,q] of [[22,4],[24,8],[25,12],[25,16],[25,20],[25,24]])p.line(a,q,a+4,q+1.4,'#d8a83c',1);
+ p.poly([[9,12],[11,7],[19,7],[20,18],[17,24],[11,23],[8,18]],s,{round:4});p.poly([[10,8],[13,4],[21,5],[20,8]],y,{round:2});p.poly([[10,6],[8,1],[12,4]],y,{round:2});
+ p.px([[7,16],[8,17]],s[2]);p.px([[11,13],[12,13],[11,14]],'#000000');p.line(10,12,14,12,'#1c1418',1);p.px([[14,13]],'#1c1418');p.line(9,20,12,20,A?'#5a1020':'#a04848',1);if(A)p.px([[9,21],[10,21],[11,21]],'#5a1020');return p.done();}
+addArt({sphinx:{n:'Sphinx',k:.86,hi:1,scene:'street'}},sphinxBody);
+
+{const D={n:'The Devil Dog',k:.95,hi:1,scene:'street',c:['#08070c','#141219','#24202a','#3a3440','#5a5260'],b:['#050408','#0c0a10','#18151c','#28232c','#3e3742'],f:['#050408','#0a090d','#121016','#1c1920','#28242c'],seam:'#030205',
+ mark:(p,A,M,d,u)=>{if(!A)p.poly(M([[2,15],[10,15],[10,17],[4,18]]),'#4a0c14');p.px(M([[3,16],[5,16],[7,16],[9,16]]),'#f4ecdc');p.px(M(A?[[3,18],[5,18],[7,18],[6,21]]:[[4,17],[6,17],[8,17]]),'#a0402a');p.px(M([[8,10],[9,10],[10,10]]),'#c02028');}};NEWART.devildog={...D,draw:pose=>wolfBody(D,pose)};}
+
+function rabbitBody(v){const p=FRAME(34,38,v.k),c=RAMP(v.c);
+ p.poly([[12,14],[12,3],[15,0],[17,4],[16,15]],DIM(c),{round:3});p.ell(30,29,3.6,3.4,RAMP('#e8e4ee'),{round:3});p.poly([[9,24],[14,18],[22,16],[29,21],[31,30],[28,36],[14,36],[10,31]],c,{round:8});p.ell(24,29,6.4,6.4,c,{round:5});p.ell(20,35.5,6.4,2,c,{round:2});p.limb([[13,27,3],[11,35,1.8]],c,{round:3});
+ p.poly([[14,14],[17,2],[21,1],[22,6],[18,16]],c,{round:3});p.line(18,5,17,13,'#b07888',1);p.ell(10,17,6.6,5.6,c,{round:5});p.ell(5.5,19,2.8,2.4,RAMP('#d8d4e0'),{round:2,seam:0});
+ p.px([[3,17],[4,17]],'#b05a70');p.px([[9,16],[9,15],[10,16]],'#000000');p.px([[10,15]],'#ffffff');p.px([[4,21],[5,21]],'#ffffff');p.line(1,19,3,19,c[3]);return p.done();}
+addArt({rabbit:{n:'Farsman Rabbit',k:.62,scene:'marsh',c:'#a8a4b4'}},rabbitBody);
+function hedgeBody(v){const p=FRAME(44,30,v.k),m=['#4a5670','#7c8ca8','#b4c4d8','#dce8f4','#ffffff'],c=RAMP('#8a7a70');
+ p.ell(26,19,14,9,DIM(m),{round:7});
+ for(const [n,r,L] of [[11,11,10],[9,7,9],[6,3,7]])for(let i=0;i<n;i++){const a=(-178+i*(182/(n-1)))*Math.PI/180,x=26+Math.cos(a)*r,y=20+Math.sin(a)*r*.7,ex=x+Math.cos(a+.2)*L*.8,ey=y+Math.sin(a+.2)*L*.8,nx=-Math.sin(a)*1.8,ny=Math.cos(a)*1.8;p.poly([[x-nx,y-ny],[ex,ey],[x+nx,y+ny]],[m[0],m[1],m[2+(i%2)],m[4],m[4]],{round:2,seam:m[0]});}
+ p.poly([[2,23],[8,18],[15,16],[18,22],[16,27],[7,27]],c,{round:4});p.ell(13,16,2.2,2.2,c,{round:2});p.px([[1,23],[2,23]],INKB);p.px([[8,21],[9,21]],'#000000');p.px([[8,20]],c[4]);for(const x of [13,20,30])p.ell(x,28,2.8,1.4,c,{round:2});return p.done();}
+addArt({hedgehog:{n:'Mirror Hedgehog',k:.62,scene:'street'}},hedgeBody);
+function ratBody(v,pose){const A=pose==='attack',p=FRAME(64,40,v.k),c=RAMP('#6a5478'),k=['#6a4454','#94647a','#bc8a98','#d8aab2','#ecc8cc'],o=A?-6:0;
+ p.limb([[48,33,2.2],[56,37,1.7],[61,31,1.4],[58,24,1.2],[62,18,.8]],k,{round:2});p.limb([[26,28,3],[24,37,1.6]],DIM(c),{round:3});
+ p.poly([[15,22+o],[22,14+o/2],[33,10],[44,14],[51,24],[50,34],[40,37],[26,35],[17,30+o/2]],c,{round:9});p.ell(43,29,7.6,7.4,c,{round:6});p.limb([[41,37,1.7],[34,38,1.3]],k,{round:2});
+ if(A){p.limb([[21,26,3],[13,30,1.8],[8,27,1.3]],c,{round:3});p.px([[5,25],[6,27],[7,29]],'#fff6e4');}else p.limb([[20,28,3],[18,35,1.7],[14,38,1.2]],c,{round:3});
+ p.ell(23,13+o,4.4,5,k,{round:3});p.poly([[2,24+o],[8,18+o],[16,13+o],[24,17+o],[24,26+o],[15,29+o],[7,28+o]],c,{round:5});p.ell(18,12+o,4.6,5.4,c,{round:3});p.ell(18,12.6+o,2.8,3.6,k,{round:3,seam:0});
+ p.px([[1,24+o],[2,24+o]],'#d08090');p.poly([[4,28+o],[10,28+o],[8,(A?35:31)+o]],'#3a1020');p.poly([[4,27+o],[7,27+o],[5,32+o]],IVORY,{round:1});p.px([[11,20+o],[12,20+o],[11,21+o]],'#000000');p.px([[12,19+o],[11,19+o]],'#e0c8ff');
+ for(const [x,y] of [[29,8],[35,6],[41,9],[46,13],[33,3],[39,2],[48,8]])p.ell(x,y,2.2,1.6,['#4a3a78','#6e58a8','#9880d0','#c0a8f0','#e8d8ff'],{round:2,seam:0});p.px([[36,3],[43,5],[30,5]],'#ffffff');return p.done();}
+addArt({dreamrat:{n:'Dream-Eating Rat',k:.74,hi:1,scene:'street'}},ratBody);
+
 // Hrolf the Frost-Bound: a Feysac Dawn Paladin the cold got into. Plate, bear fur, ice through the right shoulder,
 // and the last of the dawn still burning in the cracks of his breastplate and along the greatsword.
 NEWART.hrolf={n:'Hrolf the Frost-Bound',note:'Own body instead of the shared townsperson. Plate, fur, ice, greatsword.',scene:'snow',draw(pose){
@@ -199,6 +312,98 @@ const WOLVES={
  shadowlesswolf:{n:'Shadowless Demonic Wolf',k:.82,hi:1,scene:'snow',shadow:0,note:'It casts no shadow. Its outline is lit pale and its legs fade out before they reach the ground.',c:['#050508','#0c0c14','#161622','#262638','#3e3e58'],b:['#030305','#08080e','#101018','#1a1a28','#2a2a3e'],f:['#030305','#07070c','#0c0c14','#12121c','#1a1a26'],seam:'#2c2c44',
   after:g=>{const h=g.length,w=g[0].length,s=g.map(r=>r.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(s[y][x]==='#0b0a12'&&(!(s[y-1]||[])[x]||!s[y][x-1]))g[y][x]='#a8a8dc';if(y>h*.76&&g[y][x]&&(x+y*2)%4<(y-h*.76)/(h*.24)*4)g[y][x]=null;}}}};
 for(const k in WOLVES)NEWART[k]={...WOLVES[k],draw:pose=>wolfBody(WOLVES[k],pose)};
+
+// Birds (batch 3). Flyers carry a lift, in art pixels, so they hover over their shadow.
+const BEAK=['#5a3c10','#8a6420','#c8963c','#e8c060','#f8e0a0'];
+const talon=(p,x,y,s=1)=>{p.limb([[x,y,.9],[x-3*s,y+3,.6]],BEAK,{round:1,seam:0}).limb([[x,y,.9],[x,y+4,.6]],BEAK,{round:1,seam:0}).limb([[x,y,.9],[x+3*s,y+2.6,.6]],BEAK,{round:1,seam:0});};
+// birds of prey: broad fingered wings, hooked beak, talons forward to strike
+function raptorBody(v,pose){const A=pose==='attack'&&v.hi,p=FRAME(66,54,v.k),c=RAMP(v.c,v.l),w=RAMP(v.w||v.c,v.l),b=RAMP(v.b||v.c,v.l),h=RAMP(v.h||v.c,v.l),y=A?3:0;
+ plume(p,A?[[24,27],[19,17],[20,8]]:[[26,26],[29,17],[33,10]],A?150:225,A?250:300,11,A?14:15,7,2.2,DIM(w));
+ plume(p,[[42,36],[43,39]],8,42,14,14,4,2,w);
+ if(!A)for(const x of [30,35]){p.limb([[x,38,2.4],[x+3,43,1.3]],b,{round:2});talon(p,x+3,44,.8);}
+ p.poly([[17,21+y],[24,20],[34,25],[43,33],[45,38],[37,41],[27,39],[19,32]],c,{round:7});p.poly([[17,25+y],[22,27],[30,33],[36,39],[28,39],[20,33]],b,{round:5,seam:0});
+ for(const [a,q] of [[22,30],[25,33],[28,32],[30,36],[33,37],[26,36]])p.px([[a,q],[a+1,q+1]],b[1]);
+ if(A)for(const [x,q] of [[21,34],[29,37]]){p.limb([[x+3,q,3],[x-6,q+6,1.6]],b,{round:3});p.limb([[x-6,q+6,1.4],[x-13,q+4,.8]],BEAK,{round:2}).limb([[x-6,q+6,1.4],[x-12,q+9,.8]],BEAK,{round:2}).limb([[x-6,q+6,1.3],[x-5,q+11,.7]],BEAK,{round:2});p.px([[x-14,q+5],[x-13,q+10],[x-6,q+12]],INKB);}
+ p.limb([[22,25+y/2,5.4],[16,20+y,4.6]],v.ruff?RAMP(v.ruff):h,{round:4});p.ell(15,18+y,5.4,4.8,h,{round:4});
+ p.poly([[11,15+y],[6,17+y],[4,22+y],[7,21+y],[12,21.5+y]],v.beak||BEAK,{round:2});if(A)p.poly([[6,22+y],[12,21+y],[10,25+y]],'#8a2030');p.px([[13,17+y],[14,17+y]],'#000000');p.line(11,15.5+y,15,15.5+y,h[0],1);p.px([[15,17+y]],v.eye||'#f8d860');
+ plume(p,A?[[29,28],[38,17],[42,5]]:[[29,28],[38,19],[49,13]],A?88:80,A?-50:-6,12,A?18:17,9,2.4,w,v.top?{top:RAMP(v.top,v.l)}:{});
+ if(v.mark)v.mark(p,A,y);const g=p.done();if(v.after)v.after(g);return g;}
+addArt({
+ bluefalcon:{n:'Blue Shadow Falcon',k:.74,hi:1,lift:9,scene:'street',c:'#28406c',w:'#1e3058',b:'#3c5c90',eye:'#a0d0ff',beak:RAMP('#4a5878'),after:g=>{const h=g.length,w=g[0].length,s=g.map(r=>r.slice());for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const e=!s[y][x+1]||!s[y-1][x];if(s[y][x]===INKB&&e)g[y][x]='#4878c0';if(s[y][x]&&x>w*.62&&(x*2+y)%4<(x-w*.62)/(w*.38)*4)g[y][x]=null;}}},
+ crownfalcon:{n:'Imperial Crown Falcon',k:.6,lift:9,scene:'street',c:'#94642c',w:'#704820',b:'#e0c898',h:'#c89040',mark:p=>{for(const [x,q] of [[11,7],[14,5],[17,5],[20,8]])p.poly([[x-1.4,14],[x+(x-15)*.3,q],[x+1.6,14]],['#7a5410','#b08020','#e8b838','#f8d868','#fff4b0'],{round:2});p.px([[15,9],[18,9]],'#c02030');}},
+ seacondor:{n:'Dragon-Eyed Sea Condor',k:.94,hi:1,lift:8,scene:'street',c:'#4a4436',w:'#383428',b:'#6c6248',h:'#b87c64',ruff:'#e4dccc',top:'#8a8064',mark:(p,A,y)=>{p.ell(13.5,17+y,2.3,2,'#f0b020',{seam:0});p.px([[13.4,16+y],[13.4,17+y],[13.4,18+y]],'#000000');p.px([[12,12+y],[14,12+y],[16,13+y],[18,15+y]],'#8a4a3c');}},
+ icegull:{n:'Frost Petrel',k:.52,lift:10,scene:'ice',c:'#a8bed4',w:'#7c96b4',b:'#e4eef6',h:'#c8d8e8',beak:RAMP('#4a6890'),mark:p=>p.px([[8,17],[9,16]],'#d8f0ff')},
+ frostpetrel:{n:'Frost Petrel',k:.7,hi:1,lift:9,scene:'ice',c:'#9ab8d4',w:'#6488b0',b:'#e4eef6',h:'#c8d8e8',beak:RAMP('#4a6890'),top:'#d0e8f8',mark:(p,A)=>{for(const [x,q,d,e] of A?[[42,8,4,-6],[46,5,6,-3],[38,16,-3,-6]]:[[44,15,1,-7],[50,13,3,-7],[38,18,-2,-6]])p.poly([[x-2,q],[x+d,q+e],[x+2,q+1]],['#3c70a0','#6ca8d0','#a4dcf4','#d4f4ff','#ffffff'],{round:2});}},
+},raptorBody);
+
+// small round flyers; v.tail and v.mark make each one its own bird
+function songBody(v,pose){const A=pose==='attack'&&v.hi,p=FRAME(58,46,v.k),c=RAMP(v.c,v.l),w=RAMP(v.w||v.c,v.l),b=RAMP(v.b||v.c,v.l);
+ plume(p,A?[[24,24],[22,15],[24,7]]:[[25,24],[27,16],[31,10]],A?160:225,A?255:300,8,11,6,2,DIM(w));
+ if(v.tail)v.tail(p,c,A);else plume(p,[[38,31],[39,33]],6,34,v.tl||13,v.tl||13,3,1.8,w);
+ for(const x of [26,30]){p.limb([[x,36,1.1],[x-(A?5:-1),41,.8]],BEAK,{round:1});p.px([[x-(A?7:1),42],[x-(A?5:-1),42],[x+(A?-3:3),42]],BEAK[2]);}
+ p.ell(27,27,12,9.6,c,{round:8});p.ell(23,30,8,6.4,b,{round:5,seam:0});p.ell(16,19,7.6,7,c,{round:6});
+ if(A){p.poly([[10,17],[1,14],[10,20]],BEAK,{round:2});p.poly([[10,20],[3,24],[11,23]],BEAK,{round:2});}else p.poly([[10,17],[v.bl||2,20],[10,22.5]],BEAK,{round:2});
+ p.px([[13,18],[14,18],[13,17]],'#000000');p.px([[14,17]],'#ffffff');
+ plume(p,A?[[28,25],[34,15],[37,5]]:[[28,25],[34,17],[41,12]],A?88:82,A?-55:-5,9,13,7,2.1,w);
+ if(v.mark)v.mark(p,A,c);return p.done();}
+addArt({
+ warbird:{n:'War-Cry Bird',k:.6,lift:9,scene:'street',c:'#94341e',w:'#6a2014',b:'#d8a070',mark:p=>{for(const [x,q] of [[13,5],[17,3],[21,5]])p.poly([[x-1.6,13],[x+1.5,q],[x+2,13]],RAMP('#d84828'),{round:2});p.ell(17,25,4.6,3.6,RAMP('#e05030'),{round:3});p.line(11,15,18,16,'#f0e0c0',1).line(11,20,17,20,'#f0e0c0',1);}},
+ graybird:{n:'Grandmother Gray Bird',k:.72,lift:7,scene:'marsh',c:'#84848e',w:'#5c5c68',b:'#c4c2c4',tl:9,mark:p=>{p.poly([[10,13],[14,10],[22,11],[25,18],[23,26],[18,27],[20,19],[16,14]],RAMP('#c8c4cc'),{round:3});p.px([[12,20],[13,21],[15,21]],'#4a4854');for(const [x,y] of [[20,31],[24,33],[17,30],[27,30]])p.hair([[x,y,3]],.3,1,'#7c7a84');}},
+ pactbird:{n:'Spirit Pact Bird',k:.74,hi:1,lift:9,scene:'street',c:'#dcb850',w:'#b88830',b:'#fbf0c8',tail:(p,c)=>{for(const [a,q,e,f] of [[50,33,57,26],[50,37,56,40],[46,40,50,45]]){p.limb([[37,31,1.8],[a,q,1.4],[e,f,.8]],c,{round:2});p.ell(e-1,f,2.4,2.4,RAMP('#f8e8a0'),{round:2});p.px([[e-1,f]],'#c04028');}},mark:p=>{p.ell(24,30,3.6,3.6,'#a83020',{seam:0}).ell(24,30,2.5,2.5,'#fff4c0',{seam:0});p.px([[24,28],[24,30],[24,31],[23,30],[25,30]],'#a83020');for(const [x,y] of [[9,8],[12,5],[16,4],[20,5],[23,8]])p.px([[x,y],[x,y+1]],'#ffe890');}},
+ honeyg:{n:'Demon Throat Honeyguide',k:.56,lift:9,scene:'marsh',c:'#6c4a34',w:'#4a3024',b:'#c8a484',bl:4,mark:p=>{p.ell(14,27,6.4,5.4,['#4a0a14','#7c1622','#b42434','#d84a50','#f08078'],{round:4});p.px([[11,26],[12,26],[16,26],[17,26]],'#000000');p.line(11,29,17,29,'#200408',1);p.px([[12,28],[14,28],[16,28],[13,30],[15,30]],'#fff0d8');}},
+ serpentb:{n:'Serpent-Bodied Bird',k:.72,lift:6,scene:'marsh',c:'#2c2c38',w:'#20202a',b:'#5c6450',tail:p=>{const s=RAMP('#3c4438');p.limb([[34,30,6],[44,33,5],[52,39,4],[47,44,3.2],[38,43,2.6],[33,39,1.8],[36,36,1]],s,{round:5});for(const [x,y] of [[40,29],[44,31],[48,33],[51,36],[51,40],[47,42],[42,42]])p.px([[x,y],[x+1,y+1]],'#8a9468');},mark:p=>{p.line(1,21,-1,23,'#c02838');p.px([[14,24],[17,25],[20,24],[16,27],[19,28],[22,27]],'#8a9468');}},
+},songBody);
+
+function parrotBody(v){const p=FRAME(54,54,v.k),c=RAMP(v.c),w=RAMP(v.w),t=RAMP(v.t),b=RAMP(v.b);
+ plume(p,[[24,24],[26,16],[30,10]],225,300,9,13,6,2.1,DIM(w));
+ p.limb([[33,34,2.6],[42,43,2],[49,52,1]],t,{round:3,seam:t[0]}).limb([[31,36,2.6],[38,45,2],[42,53,1]],w,{round:3}).limb([[29,36,2.4],[33,44,1.8],[35,50,1]],c,{round:3});
+ for(const x of [24,28]){p.limb([[x,36,1.6],[x-1,40,1]],BEAK,{round:1});talon(p,x-1,40,.7);}
+ p.poly([[16,22],[23,18],[31,24],[36,33],[33,38],[25,38],[18,32]],c,{round:7});p.ell(22,30,5,6,b,{round:4,seam:0});p.ell(17,16,7.4,7.2,c,{round:6});p.ell(13.5,16.5,3.6,3.8,['#8a8078','#b4aaa0','#dcd4c8','#f0eade','#ffffff'],{round:3,seam:0});
+ p.poly([[11,11],[6,12],[3,17],[4,23],[8,20],[12,20]],['#14121a','#26242e','#403e4a','#666472','#9a98a4'],{round:3});p.poly([[7,21],[12,20],[11,24]],['#14121a','#1c1a22','#26242e','#403e4a','#666472'],{round:2});p.px([[13,15],[14,15],[13,16]],'#000000');p.px([[11,18],[13,19]],c[2]);
+ plume(p,[[26,24],[33,16],[41,12]],85,-4,10,16,8,2.2,w,{top:t});if(v.mark)v.mark(p);return p.done();}
+addArt({
+ parrot:{n:'Cuspids Parrot',k:.6,lift:9,scene:'street',c:'#2e9044',w:'#1c6434',t:'#e0b030',b:'#8cc850',mark:p=>{p.px([[7,19],[9,19],[6,21],[8,21],[10,21]],'#ffffff');p.poly([[18,10],[24,4],[22,11]],RAMP('#e0b030'),{round:2});}},
+ mazeparrot:{n:'Maze Parrot',k:.6,lift:9,scene:'street',c:'#94306e',w:'#5a2468',t:'#4878b8',b:'#d070a0',mark:p=>{const m='#f4c8e0';p.line(18,26,26,26,m,1).line(26,26,26,34,m,1).line(26,34,19,34,m,1).line(19,34,19,29,m,1).line(19,29,23,29,m,1).line(23,29,23,31,m,1);p.line(17,11,22,11,m,1).line(22,11,22,17,m,1).line(22,17,19,17,m,1);}},
+},parrotBody);
+
+// carrion birds stand on the ground, hunched, wings half open
+function ravenBody(v){const p=FRAME(56,44,v.k),c=RAMP(v.c,v.l),w=RAMP(v.w,v.l),K=['#0c0a10','#1a1820','#2e2c36','#4a4854','#74727e'];
+ plume(p,[[25,19],[27,13],[31,8]],225,300,9,12,6,2,DIM(w));plume(p,[[40,27],[42,29]],2,32,13,12,4,2,w);
+ for(const x of [25,31]){p.limb([[x,32,2.6],[x+1,37,1.1],[x,41,.9]],K,{round:2});p.limb([[x,42,.9],[x-4,43,.6]],K,{round:1}).limb([[x,42,.9],[x+3,43,.6]],K,{round:1});}
+ p.poly([[15,17],[22,14],[32,18],[41,25],[42,30],[34,34],[25,34],[17,28]],c,{round:7});p.limb([[20,20,6],[14,14,5]],c,{round:5});for(const [x,y] of [[14,20],[16,23],[19,26],[22,28]])p.poly([[x-2,y-1],[x+2,y],[x-.5,y+4]],c,{round:2});
+ p.ell(13,12,6,5.4,c,{round:5});p.poly([[9,8],[2,11],[0,15],[5,14.5],[9,14]],K,{round:2});p.poly([[3,16],[9,14],[9,17]],K,{round:2});p.px([[11,11],[12,11]],'#000000');p.px([[11,10],[12,10],[13,11]],v.eye);
+ plume(p,[[26,20],[34,13],[44,10]],84,2,11,16,8,2.2,w);if(v.mark)v.mark(p);return p.done();}
+addArt({
+ raven:{n:'Dream-Eating Raven',k:.62,scene:'marsh',c:'#3c2c54',w:'#2a1c40',eye:'#c8a0ff',mark:p=>{for(const [x,y,r] of [[3,7,1.8],[7,4,1.4],[2,3,1]])p.ell(x,y,r,r,['#5a48a0','#8068c8','#a890f0','#d0c0ff','#ffffff'],{round:2});p.px([[36,16],[41,18],[31,24],[46,14]],'#a890f0');}},
+ deathcrow:{n:'Death-Calling Crow',k:.6,scene:'marsh',c:'#24242c',w:'#17171e',eye:'#e8e4d8',mark:p=>{p.poly([[8,8],[12,6],[17,7],[16,11],[12,10],[9,12]],IVORY,{round:2});p.px([[11,11],[12,11]],'#000000');p.line(24,20,29,29,'#d8d0c0',1);p.line(23,24,29,22,'#d8d0c0',1);}},
+},ravenBody);
+
+// roosters and the dawn bird: upright, comb and sickle tail, or a trailing crown of light
+function roosterBody(v,pose){const A=pose==='attack'&&v.hi,p=FRAME(56,56,v.k),c=RAMP(v.c),w=RAMP(v.w),t=RAMP(v.t),h=RAMP(v.h),r=['#5a0c14','#8e1a20','#c83028','#ec5a40','#ff9070'],y=A?-3:0;
+ for(const [a,b,d,e] of [[46,12,54,24],[43,7,53,13],[39,5,49,5],[45,20,53,33]])p.limb([[34,30,2.8],[a,b,2.4],[d,e,.9]],v.dawn?h:t,{round:3,seam:t[0]});
+ for(const x of [24,31]){p.limb([[x,40,3.2],[x+1,47,1.3],[x-(A&&x<30?8:0),(A&&x<30?47:52),1]],BEAK,{round:2});const X=x-(A&&x<30?8:0),Y=A&&x<30?47:52;p.limb([[X,Y,1],[X-4,Y+1.6,.7]],BEAK,{round:1}).limb([[X,Y,1],[X+3,Y+1.6,.7]],BEAK,{round:1});p.px([[x+3,48]],'#fff0c0');}
+ if(A)plume(p,[[22,28],[15,20],[12,10]],150,250,9,12,6,2.1,DIM(w));
+ p.poly([[15,25],[22,24],[32,28],[40,26],[40,36],[33,43],[24,43],[17,37]],c,{round:8});
+ p.poly([[13,14+y],[20,12+y],[25,22],[29,32],[24,36],[19,33],[14,36],[12,27]],h,{round:6});p.hair([[15,20,6],[18,20,8],[21,22,8],[24,27,6],[14,27,6]],.3,1,h[1]);
+ p.ell(15,13+y,5.4,5,h,{round:4});if(v.dawn)for(const [x,q] of [[10,3],[14,0],[18,1],[22,5]])p.limb([[15,10+y,1.4],[x,q+4+y,1.2],[x,q+1+y,1.4]],['#c88020','#e8a838','#ffd868','#fff0a8','#ffffff'],{round:2});
+ else{p.poly([[10,9+y],[10,4+y],[13,6+y],[14,2+y],[17,5+y],[20,3+y],[20,9+y],[16,10+y]],r,{round:3});p.limb([[11,18+y,1.8],[11,23+y,2]],r,{round:2});}
+ p.poly([[10,11+y],[4,14+y],[10,16+y]],BEAK,{round:2});if(A)p.poly([[10,16+y],[5,19+y],[11,18+y]],BEAK,{round:2});p.px([[13,12+y],[14,12+y]],'#000000');p.px([[13,11+y]],'#ffffff');
+ if(A)plume(p,[[26,29],[33,19],[36,8]],85,-50,10,14,8,2.2,w);else plume(p,[[23,30],[29,29]],25,38,13,11,5,2.2,w);
+ if(v.mark)v.mark(p,y);return p.done();}
+addArt({
+ rooster:{n:'Dawn Rooster',k:.62,scene:'street',c:'#c08828',w:'#8a4a1c',t:'#2c5c50',h:'#f0c450'},
+ dawnrooster:{n:'King of Dawn Roosters',k:.84,hi:1,scene:'street',c:'#b8301e',w:'#7a1c1c',t:'#d88020',h:'#f8b838',mark:(p,y)=>{for(const x of [9,13,17,21])p.poly([[x-1.6,3+y],[x,-1+y],[x+1.6,3+y]],['#8a6010','#c89020','#f8c840','#ffe880','#fffbe0'],{round:2});p.px([[18,35],[22,38],[26,40],[31,40]],'#ffd860');}},
+ dawnbird:{n:'Dawn Bird',k:.76,hi:1,scene:'street',dawn:1,c:'#e8c878',w:'#e89c50',t:'#d87048',h:'#fbe8b0'},
+},roosterBody);
+
+function owlBody(v){const p=FRAME(40,46,v.k),c=RAMP('#6a5038'),w=RAMP('#4c3626'),b=RAMP('#b89c74');
+ for(const [x,e] of [[9,3],[14,10],[18,17],[23,24],[27,31],[31,37]]){p.limb([[20+(x-20)*.7,33,2],[x,38,1.3],[e,43,1]],BEAK,{round:2});p.px([[e-2,44],[e,44],[e+2,44]],BEAK[3]);}
+ p.poly([[27,34],[35,38],[31,41],[24,38]],w,{round:3});p.poly([[8,16],[14,10],[26,10],[33,18],[34,30],[29,38],[13,38],[7,30]],c,{round:9});p.poly([[11,22],[18,20],[25,23],[25,33],[19,37],[12,34]],b,{round:6,seam:0});
+ for(const [x,y] of [[13,25],[17,25],[21,25],[15,28],[19,28],[23,28],[13,31],[17,31],[21,31]])p.px([[x,y],[x+1,y+1]],'#5c4630');
+ p.poly([[27,17],[34,20],[36,31],[31,37],[27,30]],w,{round:5});p.line(29,23,34,28,w[4],1).line(29,28,33,32,w[4],1);
+ p.poly([[7,10],[6,1],[12,5],[22,5],[28,0],[28,12],[25,20],[16,22],[9,19]],c,{round:6});for(const x of [12.5,21])p.ell(x,12,4.6,4.8,b,{round:3});for(const x of [12,20.6]){p.ell(x,12,2.9,3,'#f0c440',{seam:0}).ell(x,12,1.7,1.9,'#000000',{seam:0});p.px([[x+1,11]],'#ffffff');}
+ p.poly([[15,14],[18.4,14],[16.4,19]],BEAK,{round:2});return p.done();}
+addArt({owl:{n:'Six-Legged Owl',k:.62,scene:'marsh'}},owlBody);
 </script>
 <script>// Effects stage for the game and the Art Lab. Everything is drawn on a 352x187 canvas shown at 3x, so every effect lands on a real pixel grid.
 // A move is a function of its frame number with seeded randomness, so any frame can be replayed exactly.
