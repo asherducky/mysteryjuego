@@ -1,0 +1,233 @@
+# Beyond the Fog: Roadmap
+
+Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-body.html src/battle.js index.html`
+(art and effects live in `art-demo.html`; game, UI and battle live in `src/`).
+
+## Done
+- **Menus:** main menu, save/continue (browser storage), character creator (name, coat, trim, hat, coat length, hair, skin, weapon), edit looks later.
+- **Start:** no Sequence and no allies. Basic weapon attack + Guard only.
+- **Town hub:** 3 locations (East End, Docks, Old Chapel boss), Party, Black Market, Index.
+- **Party:** hire or dismiss mercenaries (Thug, Marksman, Street Doctor), up to 3 members.
+- **Potions:** drink a Sequence 9 potion once you have the materials: Seer, Hunter or Spectator.
+- **Index:**
+  - Pathways (Seq 9→0 names, tarot, main abilities from the wiki, plus 19 future pathways).
+  - Bestiary (unlocks when you meet a foe).
+  - Materials, Weather, Status effects.
+- **Combat:**
+  - Speed-based turn order bar.
+  - Ally card top left, enemy card top right.
+  - Skill bar at the bottom with short tags and hover details.
+  - Pick a target with mouse or keys.
+  - Status icons on cards and above heads.
+  - HP + Mind for everyone.
+- **Damage numbers:** coloured by element (physical grey-white, mind purple, heal green), with a small grey modifier line ("+20% rain", "−50% guard").
+- **Weather:** rolled when you go out. Calm by default; Rain 8%, Fog 5%, Crimson Moon 2%. Each one brings a unique foe that drops a potion material.
+- **Boss:** Lost Beyonder, phase 2 at 50% HP (Lost Control: +30% dmg, Madness Wave).
+
+
+## v10b (done)
+- Pritz Harbor (Loen): Pritz Docks and Tide Flats, Captain Vane and Vane's Hold moved here. Ships to Bayam and the Berserk Sea leave only from Pritz.
+- Map is Loen-first: overseas stays in fog until you reach Pritz Harbor. Berserk Sea moved south, Bayam east across the Sonia Sea, Sonia Island moved to Bayam. No hard Sequence gate overseas, only a warning.
+- Every Seq 9 is reachable as a mundane: Visionary formula from Professor Aldous (trust 2); missing ingredients added to Smyrin's Back Room and Vane's Hold; Mist Wraiths drop Illusion Crystals.
+- Churches and secret societies: Nighthawks, Mandated Punishers, Psychology Alchemists, Demoness Sect, Aurora Order. One at a time; ranks from orders; formulas, rank stores, a Characteristic at the top rank.
+- Explore page town card redone (full-size town picture with a button beside it).
+
+## Next (Loen to Sequence 6)
+- Seq 6 for all 9 pathways (potions, skills, caps, acting).
+- Tingen districts (Daffodil Street, Khoy University, Chanis Gate) and Backlund boroughs (Cherwood, Hillston, Empress).
+- Underground Ruin as the Seq 6 dungeon; more faction ranks and orders to Seq 6.
+- Later: Bansy Harbor, Hornacis Mountains.
+
+## v10 (done)
+- Sequence power: HP, Mind, damage and heals ×1 / 1.2 / 1.6 / 2.3 (Mundane / Seq 9 / 8 / 7). Enemies scale by their Sequence too. Strength and Spirit count for more.
+- Mercenaries nerfed to fit-human level; contracts of 5 or 12 fights.
+- Party: roster of up to 6, a lineup of 3 who fight (you can bench yourself).
+- Parting with an ally: leave peacefully, or duel them for their Characteristic and gear.
+- Potions, Sequences, weather and status effects stay hidden until discovered.
+- Save slots 1–3 on the title screen, with export/import as .json.
+- Pixel map of Loen traced from the kingdom map; Bayam and the Berserk Sea need Seq 8, and the Berserk Sea is 25% tougher.
+- Town redrawn: brick bar, store with awning, apothecary, stone training hall, pixel signs, gas lamps, fog.
+
+## Next (combat polish, part 2)
+- [ ] Front / back rows (melee only hits the front row; ranged and mind hit anyone).
+- [ ] More enemy types per district (4–6) and elite variants.
+- [ ] Enemy death animation (dissolve into fog) and ally knockdown pose.
+- [ ] Turn-order portraits instead of names.
+- [ ] Item use in battle (bandages, holy water, smelling salts for Mind).
+- [ ] Balance pass with real playtests.
+
+## Then
+1. **Digestion / acting:** idle activities between fights; digestion % per Sequence; advance to Sequence 8 (Clown, Provoker, Telepathist) with a ritual.
+2. **Idle timers + offline progress:** work, acting and investigations run while you're away.
+3. **City map:** districts with weather odds, events and rumours that unlock fights.
+4. **Madness:** only from advancing early, forbidden knowledge and optional Overreach skills. At 100 the Beyonder loses control.
+5. **Lineage:** death or loss of control → inheritance shop (trust fund, heirlooms, formulas, bloodline traits) → new character.
+6. **Allies and Blessed:** story NPCs, and followers who can drink potions themselves.
+7. **Sequences 8–7** for the three pathways, then new pathways (Marauder, Apprentice, Sailor…).
+8. **Art:**
+   - Walk cycle.
+   - District backdrops.
+   - Gear on sprites.
+   - A unique VFX language per pathway.
+   - Portraits for cards.
+
+## UI ideas
+- Reference screenshots welcome: drop them in and the menus and HUD can be matched to a style.
+- Card-style skill buttons with icons, a stamped-paper look for menus, a Victorian newspaper style for event text.
+
+## Done (v4: full-window game)
+- Full-window layout: title screen, a tabbed town (Explore, Map, Party, Equipment, Connections, Index), and a battle view that scales to fit the window.
+- Character creator on its own page.
+- Map with travel: Tingen → Backlund (train £8) → Berserk Sea (ship £30). Each region has its own weather odds; new Sea Storm weather.
+- Real Sequence 9 formulas for Seer, Hunter and Spectator (wiki). Main ingredients drop from foes; supplementary ones come from the Apothecary; formulas come from contacts and gatherings.
+- Equipment: 6 weapons, 4 body pieces, 4 accessories, 2 sealed artifacts. General store plus black markets.
+- Connections: meet people with "Ask around" (Hester, Smyrin, Rook, Mr. Glass, Captain Vane). They unlock formulas, Beyonder gatherings and black markets.
+- Recoloured beast sprites for sea and marsh creatures.
+
+## Next
+- Backdrops per region (sea deck, marsh, chapel); everything uses the city street for now.
+- Seq 8 advancement and digestion; more contacts and contact quests.
+
+## Done (v5: stats, digestion, 7 pathways)
+- Battle view back to its fixed 1056×560 size; only the menus are full-width. The character creator has no tabs until you press Begin.
+- Stats: Physical, Endurance, Mind, Spirit, Speed. Humans are capped at 5 (Spirit 0). Each pathway has its own Seq 9 and Seq 8 peaks.
+- Digestion: fights (+6%, bosses +10%, more for using pathway skills) and training (+3%). Caps start low after drinking and rise to the peak as you digest. At 100% the next potion is guaranteed; below that it can fail (ingredients lost, digestion halved).
+- Training: mentors in each region, 45s cooldown each, some pay you. Stats also grow slowly in combat.
+- 7 pathways at Seq 9 and 8: Seer/Clown, Hunter/Provoker, Spectator/Telepathist, Sailor/Folk of Rage, Sleepless/Midnight Poet, Apprentice/Trickmaster, Marauder/Swindler. 28 skills.
+- Potions: the novel's main ingredients (wiki), plus Purified Water, plus one monster drop. The Apothecary only sells water.
+- Beyonder Characteristics are tied to a pathway and Sequence, and only gatherings buy them. Rogue Beyonders, the Moon-mad Cultist and the Lost Beyonder drop them.
+- Contacts have requirements and give hints; Ask around has a 30s cooldown.
+- Gatherings: drawn scene, host dialogue, stock and ally requests that rotate every 10 min. Make a deal and the Beyonder joins your party for good.
+- Black markets get a scene and rotating stock. Grid inventory with hover tooltips and rarity borders. Mercenary gear is locked.
+- New monster models (squid, fish, bird, swarm, mound, wraith, worm) and battle backdrops (marsh, ship deck, reef, chapel, sewer). 14 new monsters.
+
+## Next
+- Seq 7 potions and skills; acting methods that speed up digestion.
+- Idle timers (training that runs while away), lineage and prestige.
+- Balance pass: the reef is very hard solo; Seq 8 numbers are untested.
+
+## Done (v6: icons, town, slots, artifacts)
+- Pixel icons for every item, material, stat, HP/Mind/Spirit and coin. Currency is pounds/soli/pence (1 pound = 20 soli, 1 soli = 12 pence).
+- Birth trait: +10% to one stat's cap, rerollable in the creator. Stat bars fill relative to the current cap; Spirit is hidden while its cap is 0.
+- Ability loadout: weapon attack and Guard are fixed, plus 4 slots for Sequence abilities, plus a sealed artifact slot whose artifact can grant a move.
+- 8 sealed artifacts, each with a drawback (Mirror Shard, Bone Charm, Noose, Drowned Bell, Wax Doll, Glass Eye, Shackle, Matchbox).
+- Mercenaries are hired through Mags (Tingen docks) or Captain Vane (deckhand). The Party page no longer hires.
+- Hunter Set Trap: sure against weaker foes, 50% at equal Sequence, 25% against stronger.
+- Status icons show a tooltip with stacks and what they do.
+- Town screen: walk into the bar (Ask around), General Store, Apothecary, Training Hall and any unlocked venues, each with its own interior.
+- New VFX: Haymaker, Raging Blow, Fury, Thrown Cards, Provoke, Dark Strike, Lullaby, Open Door, Lightning Spark, Flash, Pilfer and more.
+- Gear shows on the sprite (vest plates, robe, pendant, watch chain, holster, sword-cane blade, artifact glint).
+- Starter areas use mundane Wild Hounds; Shadow Hounds are Backlund only. The Lost Folk of Rage boss has its own brute model, enrages at half HP, and has Rage Smash and Mad Roar.
+- Debug panel (⚙ in the nav or the ` key).
+
+## Next
+- Upscaled sprite option (2× detail) and more hats, coats and weapon looks.
+- Seq 7 potions and skills; acting methods.
+- Idle timers, lineage and prestige.
+
+## Done (v7: art redo, Ashen Reach method)
+- Fixed the stuck/ghosting battle screen: monster afterimages called the human drawer and crashed every frame. Every frame now also resets canvas state, so one bad effect can't smear the screen again.
+- Capsule painter (`paintGrid`): shapes lit from the upper left, 5-shade ramps, checker dither, ink outline.
+- All icons redrawn on 16×16 grids, shown at whole-number sizes.
+- Monsters are painted sprites with 2 animation frames: squid, fish, birds, mounds, wraiths, worm, and new Murloc, Farsman Rabbit and Bramble Beast. The Lost Folk of Rage is a sailor tearing out of his coat, with rage veins and steam.
+- Every unit in battle gets the same ink outline.
+- All custom effects snap to the pixel grid and fade by breaking up instead of blending. Artifact moves have matching effects: Chain Lash throws a chain, Strangle drops a noose, Strike a Match throws a fireball.
+- Town: roofs, chimneys, brick rows, awnings, framed lit windows, doors with steps. Secret venues moved to a Side Alley that only appears once you have access.
+
+## Done (v8: VFX pass)
+- Everyone's eyes are black.
+- Every skill effect redone to show what it does: card fan + cards that stick and pop, a bear trap that snaps, footprints to the prey, shout waves with "!" marks, a speech bubble that flings curses, shadow tendrils, halos and bandages, a leaping Raging Blow, a shadow-step Dark Strike, orbiting lullaby notes, a door the ally steps through, branching lightning, coins stolen back to the thief.
+- Artifact moves: the noose drops from the dark, loops the neck, tightens and lifts the target; the Drowned Bell swings overhead and tolls in rings with water drips; the chain whips out, wraps and yanks; the mirror catches a light beam and reflects it into every foe; the match strikes, lights and is thrown as a fireball.
+- vfx-demo.html: click any of 37 moves (or Play all) on a test scene; pick the backdrop.
+
+## Done (v9 part 1, see PLAN-v9.md)
+- Rarities: Common/Uncommon for mundane gear, Uncommon to Legendary for mystical items (by grade). Coloured borders and names.
+- The 8 made-up artifacts are gone. 18 real mystical items from the novel (LotM wiki), each with its own move or passive and a matching downside, plus two Beyonder weapons: Axe of Hurricane (numb and lightning, 50% in storms) and Death Knell (3-pellet spread that exposes).
+- New pixel VFX: Azik's messenger, Holy Light Summoning beam, Creeping Hunger's grasping glove and soul pull, Tinder's steal, Purify, Sleep Melody, Pacify strands, Misfortune clouds, Master Key wall, Bottomless Wine, Travel rift, Observe lens, Slip Through bricks, axe wind and lightning, Death Knell pellets.
+- Seq 9-8 kits fixed to the wiki: Paper Daggers, Observe, Spirit Vision (Sleepless), Slip Through, Electric Shock.
+- Explore: danger levels, rumoured and hidden areas, opened by quests or by reaching a Sequence, and a warning before going somewhere too strong. New Tingen areas: Riverside Docks, Raphael Cemetery, the Warden's Crypt (boss: Grave Warden).
+- Day jobs, investigations (stat-check text events), reading the papers.
+- Trust 0-5 per person, in-depth Connections pages (portrait, bio that grows with trust, likes and gifts, services by trust, quests, what they told you). Hiring only in person at the bar. New contact: Professor Aldous.
+- Quests tab with 17 quests; quest chains open areas and the Map.
+- Map hidden until you are a Beyonder or finish Mags's riverside job.
+- Index shows only what you have learned.
+- Inventory: sort (rarity, type, name, newest), type filters, search, stat comparison on hover.
+- Woman / Man in the creator, hair styles (short, long, bun, braid), bonnet.
+
+## Done (v9 part 2)
+- Sequence 7 for all 7 pathways, with abilities from the wiki: Magician (Paper Figurine Substitute, Air Bullet), Pyromaniac (Fireball, Wall of Fire), Psychiatrist (Frenzy, Psychological Cue), Seafarer (Water Whip, Call Rain), Nightmare (Dream Invasion, Nightmare Limbs), Astrologer (Astrology, Crystal Ball), Cryptologist (Decryption, Superior Observation). Caps about 1.8x Seq 8. Real potion formulas.
+- Sun pathway (Bard, Light Suppliant, Solar High Priest) and Demoness pathway (Assassin, Instigator, Witch), Seq 9 to 7, real formulas. Deacon Clement and Madame Rouge sell their formulas by trust. A man who becomes a Witch becomes a woman.
+- Acting methods: two in-role goals per Sequence; each one done gives a big digestion boost.
+- New areas: Backlund Docks, the Bridge, Underground Ruin (Mirror Dragon boss), Sonia Island, the Storm Reef, and the new region Bayam (harbour, jungle, Pirate Fortress with the Pirate Admiral boss). 23 new foes that drop the real Seq 7 ingredients. Cortez's warehouse sells Seq 7 formulas.
+- 13 more quests, opening the new areas.
+- Women have their own hair (long, bun, braid, curls, updo) and hats (bonnet, mini top hat, mourning veil, feathered wide hat), puffed shoulders, a lace collar and a cinched waist.
+- 26 new pixel VFX for all of the above.
+
+## Next
+- Sequence 6 for every pathway.
+- More pathways (White Tower, Hanged Man, Death, Twilight Giant).
+- Prestige / passing items down between lives.
+
+## v11 — four new pathways (Seq 9–7)
+- Hermit, Paragon, Hanged Man, Black Emperor: 6 skills each with their own pixel VFX, wiki formulas, characteristics, acting goals, and a gallery section.
+- New status: Weakened (−40% damage).
+- 21 new creatures. New places: Khoy University Library (Tingen, Seq 9), Hornacis Foothills (Seq 9), The Sunken Temple (Hornacis, Seq 7). Evernight Ruins is now Seq 8.
+- Seq 9 formulas: Hermit from Madame Hester; Black Emperor from Mr. Hale (Backlund barrister); Hanged Man from Aurora; Paragon from the Machinery Hivemind (new Steam church group). Church of Knowledge is also a new group (Hermit).
+- Next: Seq 6 for all 13 pathways, then varied mob moves and VFX.
+
+## v12 — Sequence 6 for all 13 pathways, mob attack rework
+- Fixes:
+  - Acting progress was being wiped by the party lineup (both saved into G.act). Acting now has its own save slot.
+  - The dash afterimage drew a dog for every creature; it now draws each creature's own body. Removed the purple orbs circling dogs.
+  - Seq 7 formulas were only sold in Bayam (closed), so they moved to the Backlund Gathering.
+- Folder: docs/, backups/, src/modules/; `python src/build.py` builds both pages.
+- Seq 6:
+  - 2 skills per pathway with big layered VFX, wiki formulas, characteristics and acting goals.
+  - New mechanics: Sleep (breaks when hit), Bleeding, Burning, Corrupted (fights for you for 3 rounds), Faceless (foes hit each other), Clockwork Turret, Record (casts a random Seq 7 power from another pathway), Transcribe (copies the foe's own attack ×2).
+  - 26 Seq 6 creatures in 4 new Seq 6 zones: Beneath Raphael Cemetery, Old Backlund Catacombs, Bansy Harbor, Hornacis Summit.
+  - Each group has a 4th order that gives its Seq 6 formula. The Backlund Gathering sells every Seq 6 formula.
+- Mobs: 20 new moves with their own animations (dive, burrow, sting swarm, vine lash, slam, charge, acid spit, webs, gaze beams, drains, shrieks, spores, chimes, riddles, charm, tide).
+  - Old creatures were given moves that fit their bodies.
+  - Webs bind, spit burns, drains heal the creature.
+  - Rogue Beyonders cast real skills from their pathway.
+  - Stun protection: a creature can't stun you two rounds running.
+
+## v13 — solo bosses, new creature models
+- Boss fights spawn only the boss (no adds). Bosses get +70% HP, +40% Mind and +15% attack to make up for it.
+- New models: ape (Human-Faced Baboon, Four-Armed Madman with 4 arms), quadruped (Land Rhinoceros with horn, winged Sphinx with mane), yeti (High Mountain Snowman), therianthrope (Iron-Armed, Deer-Headed with antlers, ragged Ruin Wanderer), Asmann (floating brain-headed), spider (Black Hunting Spider, Black Widow with hourglass).
+- The brute model with glowing cracks is now only the Lost Folk of Rage.
+
+## v14 — hidden areas, vaguer hints
+- Locked areas are hidden from Explore entirely (no rumour cards). A "New area" note pops up when one opens.
+- Seq 6 zones unlock:
+  - Beneath Raphael Cemetery: kill the Grave Warden.
+  - Old Backlund Catacombs: kill the Mirror Dragon (Underground Ruin).
+  - Bansy Harbor: win 8 fights in Pritz.
+  - Hornacis Summit: win 4 fights in the Sunken Temple.
+- Potion ingredient hints:
+  - Drop rates are gone.
+  - Unseen creatures and unfound places show only "Something in <town> carries it".
+  - Unknown shops show only "Someone in <town> sells it".
+
+## v53–v55: Amantha Mountains and Sequence 5 (built, see docs/PLAN-amantha.md and docs/WIKI-seq5.md)
+- Potions are items: brew them in the Potion tab, then drink from the Inventory or mid-fight. They don't stack and can be sold.
+- Seq 6→5 rituals (simplified from the wiki), with a live ✓/✗ checklist. Without the ritual there is a 65% chance of losing control:
+  - out of a fight, you face your own mirror (a boss);
+  - mid-fight, a heavy backlash.
+  - Either way you take Scars, which cost max HP and Mind for a while.
+- Sequence 5 for all 13 pathways: 2 skills each, new mechanics:
+  - Marionettes, Spirit binding, Songs, Holy Ground, Plague, Star Pillar, Foresight, Disorder rules.
+  - Stolen powers and the Graze skill.
+- New pathways: Twilight Giant, Death and Justiciar, Seq 9–5:
+  - 30 skills, wiki ingredients, 30 creatures across Loen.
+  - Teachers: Corwin (Tingen undertaker), Judge Whitlock (Backlund) and Sister Ingrid. Hrolf drops the Warrior formula.
+- Amantha Mountains (via Tingen): Foothills, Frozen Border Pass, Hrolf's Camp, Glacier Caves, Frozen Ruins, the Shuttered Gate.
+  - The Quiet Hermitage is the town and shop. Ingrid's quest chain opens each area.
+  - Blizzard weather (15%): hit −15%, Mind drains, fire +25%, falling snow.
+- Bosses:
+  - Hrolf the Frost-Bound: Shield of Dawn reflects a third of a hit. Avalanche slows. Last Light is telegraphed; a hit of 12% of his HP staggers it.
+  - The Gatekeeper: Turn the Key locks a slot. In phase 2, Cold Wind drains every round, and Close the Door heals 20% unless you deal 10% first. Drops the Legendary Ring of Iron Keys.
+- 5th rank for every group, with an Amantha mission each.
+
+## Next
+- Sequence 4 (Saints, ×8 power), boss reference sheets, gallery entries for the new VFX, a snow battle backdrop.
