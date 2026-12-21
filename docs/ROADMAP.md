@@ -231,3 +231,8 @@ Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-bo
 
 ## Next
 - Sequence 4 (Saints, ×8 power), boss reference sheets, gallery entries for the new VFX, a snow battle backdrop.
+
+## Source split and Art Lab (Dec 21, 2026)
+- Done: battle.js split into 116 files in src/game (same build output). art-lab.html compares new sprites with the current ones.
+- Test redraws, not in the game yet: Hrolf, Snow Wolf, Giant Black Bear.
+- Later: flatten the functions that are wrapped many times (applyHit, v9Round, calc, enemyAct), one at a time.

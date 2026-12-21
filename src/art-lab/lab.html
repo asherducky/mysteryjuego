@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Art Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0a0f;color:#e8e2d4;font:15px/1.45 Georgia,serif}
+.wrap{max-width:1360px;margin:0 auto;padding:18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+h1{font-weight:normal;color:#c9a24a;margin:0 0 12px;font-size:26px}h2{font-weight:normal;font-size:20px;color:#c9a24a;margin:0}
+button,input,select{background:#1e1a25;color:#e8e2d4;border:1px solid #3a3546;padding:7px 11px;font:inherit}button{cursor:pointer}
+button:hover,button.on{border-color:#c9a24a}button.on{color:#e0bc68}:focus-visible{outline:2px solid #c9a24a;outline-offset:1px}
+input{width:100%;margin-bottom:8px}#list{height:calc(100vh - 190px);min-height:300px;overflow:auto;border:1px solid #2d2936}
+#list button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;border-bottom:1px solid #1e1a25;background:none}
+#list button.on{background:#1e1a25}#list small{color:#a49bb0;white-space:nowrap}#list small.new{color:#e0bc68}
+canvas{image-rendering:pixelated;display:block;background:#000}#stage{width:1056px;max-width:100%;border:1px solid #2d2936}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.row>span{color:#a49bb0;width:76px}
+#info{color:#b8b0c2;margin:4px 0 10px;min-height:44px}#sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#sheet button{padding:8px;text-align:center;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:150px}
+#sheet canvas{background:none;max-width:100%}[hidden]{display:none!important}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}#list{height:200px;min-height:0}}
+</style></head><body><div class="wrap">
+<aside><h1>Art Lab</h1><input id="q" placeholder="Search creatures" aria-label="Search creatures"><div class="row" id="filt" style="margin-top:0"></div><div id="list"></div></aside>
+<main><div class="row" id="views" style="margin-top:0"></div>
+<section id="one"><h2 id="name"></h2><div id="info"></div><canvas id="stage" width="1056" height="560"></canvas>
+<div class="row"><span>Pose</span><div class="row" id="pose" style="margin:0"></div></div>
+<div class="row"><span>Backdrop</span><div class="row" id="scene" style="margin:0"></div></div>
+<div class="row"><span>Look</span><div class="row" id="look" style="margin:0"></div></div></section>
+<section id="sheet" hidden></section></main></div>
+<script>/*DATA*/</script>
+<script>/*PAINTER*/</script>
+<script>/*SPRITES*/</script>
+<script>
+const $=id=>document.getElementById(id),cv=$('stage'),X=cv.getContext('2d'),W=1056,H=560,GY=440,FEET=505;
+const S={id:'hrolf',pose:'idle',scene:'snow',tint:true,sil:false,flash:false,filt:'new',view:'one'};
+const byId=Object.fromEntries(CURRENT.map(s=>[s.id,s])),share={};for(const s of CURRENT)share[s.kind]=(share[s.kind]||0)+1;
+const dec=(s,f)=>{const n=Math.max(...f.map(r=>r.length));return f.map(r=>Array.from({length:n},(_,i)=>!r[i]||r[i]==='.'?null:s.pal[r.charCodeAt(i)-256]));};
+const cache={};
+function bake(g,mode){const c=document.createElement('canvas');c.width=g[0].length;c.height=g.length;const x=c.getContext('2d');g.forEach((r,j)=>r.forEach((v,i)=>{if(v){x.fillStyle=mode==='sil'?'#07060a':mode==='white'?'#f4efe4':v;x.fillRect(i,j,1,1);}}));return c;}
+function get(id,which,pose,mode){const k=[id,which,pose,mode].join();if(cache[k])return cache[k];let g,cell=6,lift=0;
+ if(which==='new'){const n=NEWART[id];if(!n)return null;g=n.draw(pose);}else{const s=byId[id];if(!s)return null;g=dec(s,pose==='attack'&&s.attack||s.frames[0]);cell=s.cell;lift=s.lift;}
+ return cache[k]={c:bake(g,mode),cell,lift,w:g[0].length*cell,h:g.length*cell};}
+const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,Math.round(w/3)*3,Math.round(h/3)*3);};
+const grad=(...c)=>{const g=X.createLinearGradient(0,0,0,GY);c.forEach((v,i)=>g.addColorStop(i/(c.length-1),v));X.fillStyle=g;X.fillRect(0,0,W,GY);};
+const SCENES={
+ snow(){grad('#4e5a6a','#8a98a8','#b8c4d0');for(const [st,h0,col,cap] of [[210,250,'#6e7c8e','#dce4ee'],[150,160,'#465464','#c8d2de']])for(let i=-1;i<9;i++){const h=h0+((i*53+60)%5)*24;for(let k=0;k<h;k+=12){const w=st*(1-k/h)+12;R(i*st+(st-w)/2,GY-k-12,w,12,col);if(k>h-44)R(i*st+(st-w)/2,GY-k-12,w,6,cap);}}R(0,GY,W,H-GY,'#c8d2dc');R(0,GY,W,6,'#e6eef6');for(let i=0;i<16;i++)R((i*83)%W,GY+18+(i*29)%96,i%3*18+12,3,'#aab6c4');},
+ street(){grad('#3a4250','#8b8f98');for(const [col,st,h0] of [['#5a5f6a',132,230],['#2a2d35',150,170]])for(let i=0;i<9;i++){const h=h0+((i*37)%5)*18;R(i*st,GY-h,st-18,h,col);R(i*st+20,GY-h-24,15,24,col);}R(0,GY,W,H-GY,'#1e2026');R(0,GY,W,6,'#33363e');for(let r=0;r<4;r++)for(let i=0;i<30;i++)R(i*36+(r%2)*18,GY+18+r*26,30,3,'#272a31');},
+ marsh(){grad('#2e3a38','#6a7470');for(const [c,h0] of [['#4a5650',220],['#2a332e',290]])for(let i=0;i<14;i++){const h=h0-(i*37%5)*18,x=i*84+(h0>250?40:0);R(x+30,GY-h,12,h,c);for(let j=0;j<4;j++)R(x+12+j*6,GY-h+j*24,48-j*12,24,c);}R(0,GY,W,H-GY,'#262c22');R(0,GY,W,6,'#323a2c');},
+ ice(){grad('#06080e','#101a2a');for(let i=0;i<14;i++){const h=180+(i*41)%140;R(i*80,GY-h,56+(i*17)%30,h,i%2?'#14202e':'#18283a');R(i*80+6,GY-h,6,h,'#2a4a64');}R(0,GY,W,H-GY,'#1a2836');R(0,GY,W,6,'#4a7a9a');},
+ plain(){X.fillStyle='#3a3842';X.fillRect(0,0,W,H);R(0,GY,W,H-GY,'#2c2a34');}};
+const L=document.createElement('canvas');L.width=W;L.height=H;const LX=L.getContext('2d');
+function put(s,x,label){if(!s)return;const left=Math.round((x-s.w/2)/6)*6,top=FEET-s.h-s.lift*6;
+ X.fillStyle='rgba(0,0,0,.4)';X.beginPath();X.ellipse(x,FEET,s.w*.36,9,0,0,7);X.fill();
+ LX.clearRect(0,0,W,H);LX.imageSmoothingEnabled=false;LX.globalCompositeOperation='source-over';LX.drawImage(s.c,left,top,s.w,s.h);
+ if(S.tint&&!S.sil&&!S.flash){LX.globalCompositeOperation='source-atop';LX.fillStyle='rgba(40,50,70,.28)';LX.fillRect(0,0,W,H);const g=LX.createLinearGradient(W,0,0,H);g.addColorStop(0,'rgba(200,215,240,.18)');g.addColorStop(.6,'rgba(200,215,240,0)');LX.fillStyle=g;LX.fillRect(0,0,W,H);}
+ X.drawImage(L,0,0);if(label){X.font='17px Georgia,serif';X.textAlign='center';const w=X.measureText(label).width+20;X.fillStyle='rgba(11,10,15,.82)';X.fillRect(x-w/2,522,w,28);X.fillStyle='#e8e2d4';X.fillText(label,x,542);}}
+function drawStage(){X.imageSmoothingEnabled=false;SCENES[S.scene]();const m=S.sil?'sil':S.flash?'white':'',a=get(S.id,'cur',S.pose,m),b=get(S.id,'new',S.pose,m);
+ put(get('cultist','cur','idle',m),110,'Person, for scale');if(b){put(a,400,'In the game now');put(b,780,'New');}else put(a,580,'In the game now');}
+const btns=(el,opts,cur,fn)=>{$(el).replaceChildren(...opts.map(([k,n])=>{const b=document.createElement('button');b.textContent=n;const on=cur(k);b.className=on?'on':'';b.setAttribute('aria-pressed',!!on);b.onclick=()=>{fn(k);draw();};return b;}));};
+const shown=()=>CURRENT.filter(s=>(S.filt==='all'||S.filt==='new'&&NEWART[s.id]||S.filt==='boss'&&s.cat==='boss')&&s.n.toLowerCase().includes($('q').value.toLowerCase()));
+function pick(id){S.id=id;S.view='one';const n=NEWART[id];if(n&&n.scene)S.scene=n.scene;draw();}
+function draw(){const s=byId[S.id],n=NEWART[S.id];
+ btns('views',[['one','Compare'],['sheet','All sprites']],k=>S.view===k,k=>S.view=k);
+ btns('filt',[['new','Redrawn'],['boss','Bosses'],['all','All']],k=>S.filt===k,k=>S.filt=k);
+ btns('pose',[['idle','Idle'],['attack','Attack']],k=>S.pose===k,k=>S.pose=k);
+ btns('scene',[['snow','Snow'],['ice','Ice'],['street','Street'],['marsh','Marsh'],['plain','Plain']],k=>S.scene===k,k=>S.scene=k);
+ btns('look',[['tint','Game tint'],['sil','Silhouette'],['flash','Hit flash']],k=>S[k],k=>{S[k]=!S[k];if(k==='sil')S.flash=false;if(k==='flash')S.sil=false;});
+ const top=$('list').scrollTop;$('list').replaceChildren(...shown().map(v=>{const b=document.createElement('button');b.className=v.id===S.id?'on':'';const a=document.createElement('span'),c=document.createElement('small');a.textContent=v.n;c.textContent=NEWART[v.id]?'Redrawn':v.cat==='boss'?'Boss':v.seq<10?'Seq '+v.seq:'Mundane';if(NEWART[v.id])c.className='new';b.append(a,c);b.onclick=()=>pick(v.id);return b;}));$('list').scrollTop=top;
+ $('one').hidden=S.view!=='one';$('sheet').hidden=S.view!=='sheet';
+ if(S.view==='one'){$('name').textContent=s.n;$('info').textContent=(n?n.note:`Not redrawn yet. ${share[s.kind]>1?`Shares the "${s.kind}" body with ${share[s.kind]-1} others.`:'Has its own body.'}`)+(S.pose==='attack'&&!s.attack?' The current art has no attack pose.':'');drawStage();}
+ else $('sheet').replaceChildren(...shown().map(v=>{const b=document.createElement('button'),i=get(v.id,NEWART[v.id]?'new':'cur','idle',''),c=document.createElement('canvas'),z=i.cell/3;c.width=i.c.width*z;c.height=i.c.height*z;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(i.c,0,0,c.width,c.height);b.append(c,document.createTextNode(v.n));b.onclick=()=>pick(v.id);return b;}));}
+$('q').oninput=()=>{if($('q').value)S.filt='all';draw();};
+const h=location.hash.slice(1).split(',');if(byId[h[0]])S.id=h[0];if(h[1])S.pose=h[1];if(NEWART[S.id])S.scene=NEWART[S.id].scene;draw();
+</script></body></html>
