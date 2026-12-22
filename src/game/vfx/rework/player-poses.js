@@ -8,6 +8,7 @@ const RIGS={
  veil:{f:[-3.6,-4],b:[0,9.94]},raise:{f:[2.6,-9],b:[-2.6,-9],feet:[[-5,0],[2,0]]},pull:{hip:[-1,1],lean:-.14,f:[2,1.4],b:[4.4,2.4],bo:1,feet:[[-6,0],[3,0]]},
  curl:{f:[4.6,-5],b:[-4,-6.4],feet:[[-5,0],[2,0]]},cock:{hip:[-1.5,1.5],lean:-.12,f:[-4,-1],b:[4.6,2],bo:1,feet:[[-8,0],[4,0]]},brace:{hip:[0,2],lean:.05,f:[4.2,-2],b:[5.6,1],bo:1,feet:[[-9,0],[5,0]]},
  roar:{hip:[0,1.5],lean:-.1,f:[5.6,6],b:[-5.6,6],feet:[[-9,0],[5,0]]},draw:{hip:[-.5,1],lean:-.05,f:[9.7,-1.4],b:[1.2,-1.6],feet:[[-8,0],[4,0]]},sing:{lean:-.05,f:[7.4,-4],b:[-1.4,5],bo:1},
+ upper:{hip:[.5,0],lean:-.06,f:[2.6,-10],b:[-3.6,5],feet:[[-4,0],[3,5]]},stomp:{hip:[0,1.5],lean:.12,f:[5,3],b:[-6,3],feet:[[-7,0],[4,0]]},over:{lean:-.1,f:[-1,-9.8],b:[1.6,-9.6],bo:1,feet:[[-6,0],[4,0]]},low:{hip:[1.5,2.5],lean:.24,f:[8,5.4],b:[6.4,6.2],bo:1,feet:[[-9,0],[6,0]]},kneel:{hip:[0,4],lean:.06,f:[4.4,1],b:[3.4,2],bo:1,feet:[[-9,0],[3,0]]},heart:{f:[1.6,1.4],b:[0,9.94]},
  temple:{f:[-2.2,-4.6],b:[2.2,-4.6]},present:{lean:.03,f:[8.4,-4.6],b:[0,9.94]},bow:{lean:.3,f:[4,5],b:[5,5],bo:1}};
 const _poseRig=pose;pose=function(u){const r=_poseRig(u);if(u.rig){r.rig=u.rig;r.ox=(u.rig.hip||[0])[0]*PX;r.crouch=(u.rig.hip||[0,0])[1]*PX;}return r;};
 const GRABS={};

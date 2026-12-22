@@ -5,7 +5,13 @@ const FXPLAY={vision:{},cards:{at:[37,51,72]},airbullet:{at:[54]},flamejump:{at:
  oceansong:{all:1},boltarrow:{at:[126]},lightningstrike:{at:[38]},breakwater:{},observe:{},reassure:{},readmind:{all:1,at:[56]},soothe:{all:1},frenzy:{at:[58]},cue:{},hypnosis:{at:[84]},masssuggest:{all:1,at:[86]},dragonscales:{},psyinvis:{},dreamwalk:{},placate:{all:1},
  illusion2:{all:1},threads:{all:1,at:[74]},
  opendoor:{},slip:{},spark:{at:[50]},flash:{all:1,at:[40]},astro:{all:1},crystalball:{all:1},interfere:{},escapetrick:{},record:{},mirrorrec:{at:[88]},blink:{at:[62]},travdoor:{all:1},
- pilfer:{at:[42]},weakspot:{},deceive:{},silver:{at:[74]},decrypt:{},superobs:{all:1},stolenfire:{at:[112]},theftstr:{},stealpower:{at:[70]},stealintent:{},stealdream:{at:[104]}},RATE=1.2;let FXRUN=null;
+ pilfer:{at:[42]},weakspot:{},deceive:{},silver:{at:[74]},decrypt:{},superobs:{all:1},stolenfire:{at:[112]},theftstr:{},stealpower:{at:[70]},stealintent:{},stealdream:{at:[104]},
+ dooruppercut:{at:[56,112]},doorbarrage:{at:[56,63,70,77,82,87,92,97,124]},
+ trap:{},track:{},provoke:{all:1},mock:{at:[60]},fireball:{at:[68]},firewall:{all:1,at:[54]},firearmor:{},blazingspear:{at:[72]},fireravens:{all:1,at:[90]},conspiracy:{all:1},reap:{at:[78]},weakinv:{},
+ courage:{all:1},hymn:{all:1},lightburst:{all:1,at:[48]},holywater:{all:1},holyoath:{},sunlight:{at:[50]},sunhalo:{all:1},cleave:{at:[56]},notarize:{all:1},voidseal:{},holylight:{at:[84]},purehalo:{all:1},
+ nightwatch:{all:1},darkvision:{},lullaby:{all:1},verse:{all:1},dreaminv:{at:[92]},nightlimb:{at:[88]},nightmare:{all:1,at:[88]},requiem:{all:1,at:[84]},soulward:{all:1},midnightpoem:{all:1},bindspirit:{at:[54]},releasespirits:{all:1,at:[54,64,74,84,94,104]},
+ tgstrike:{at:[48]},tgbrace:{},pugcombo:{at:[40,54,76]},ironbody:{},wmastery:{at:[70]},disarm:{},dawnsword:{at:[76]},dawnarmor:{},protection:{all:1},giantstr:{at:[92]},
+ undeadlore:{},coldtouch:{at:[44]},spiritcall:{all:1,at:[66]},gravespade:{at:[70]},channel:{at:[70]},possess:{},langdead:{at:[68]},raisedead:{},underdoor:{all:1,at:[104]},deathmark:{}},RATE=1.2;let FXRUN=null;
 const _playVfxRework=playVfx;playVfx=function(kind,src,dst,a,tgs){const id=a&&a.id,cfg=FXPLAY[id];if(FXRUN&&performance.now()>FXRUN.end)FXRUN=null; // finished, just not cleared yet
  if(!cfg||a.vfx!==kind||!B||MODE!=='battle'||FXRUN||!src||!dst||src.flip||src.model||src.hound||!src.coat)return _playVfxRework(kind,src,dst,a,tgs);
  try{const T=(cfg.all?tgs.map(k=>U[k]).filter(u=>u!==src):src===dst?[]:[dst]).filter(u=>u&&!(u.gone>=1)),len=cfg.len||FXR.MOVES[id].len;src.anim=null;

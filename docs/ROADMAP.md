@@ -9,8 +9,11 @@
 - **Bounty board, expeditions, home in Backlund.**
 - **Door and Error reworked:** open Doors swallow half a blow and return it; Spoils pile up from thefts and feed Stolen Fire. All 23 moves have new effects.
 
+- **Batch two:** Red Priest, Sun, Darkness, Twilight Giant and Death have new effects for every move, and each has a sharper idea: fire feeds on Burning, songs store Daylight, sleepers are easy prey, Ward adds to the big swings, dug Graves give the dead back.
+- **Door:** Trapdoor Uppercut (Seq 6) and Hundred-Door Barrage (Seq 5).
+
 ## Next
-- New effects for the other 11 pathways.
+- New effects for the last 6 pathways: Demoness, Hermit, Paragon, Hanged Man, Black Emperor, Justiciar.
 - Weapon infusing (workshop at home).
 - Rituals below Sequence 5.
 - Case files, sealed artifacts, ally stories.
