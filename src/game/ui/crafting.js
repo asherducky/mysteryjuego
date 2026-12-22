@@ -62,7 +62,7 @@ function crDetail(r){if(!r)return '<div class="v33d"><p class="small">Pick a rec
  return `<div class="v33d"><div style="text-align:center;margin-bottom:6px">${r.icon(64)}</div>${r.cat==='armour'?'':`<h3>${r.n}</h3><div class="small">${r.cat==='potions'?r.sub:'Battle item'}</div>`}${top}
  ${r.known||r.locked?`<div style="margin-top:8px">${r.need.map(line).join('')}${r.cash?`<div class="crline">${IC('soli',32)}<div>Coin</div><b style="color:${can(r.cash)?'#8ff0a0':'#e8a49a'}">${cash(r.cash,12)}</b></div>`:''}</div>`:''}${mid}<div style="margin-top:12px">${btn}</div></div>`;}
 function pCraft(){const pots=knowsPot();if(!CR.cat||(CR.cat==='potions'&&!pots))CR.cat=pots?'potions':'supplies';
- const cats=[...(pots?[['potions','Potions']]:[]),['supplies','Supplies'],['armour','Armour']],rows=crRows(CR.cat);
+ const cats=[...(pots?[['potions','Potions']]:[]),['supplies','Supplies and charms'],['weapons','Weapons'],['armour','Armour'],['trinkets','Trinkets'],['infuse','Infusing'],['rites','Ritual magic']],rows=crRows(CR.cat);
  const show={all:()=>true,ready:r=>r.ready,party:r=>r.who.length>0,known:r=>r.known}[CR.show]||(()=>true);
  const sort={ready:(a,b)=>(b.ready-a.ready)||(b.known-a.known)||(!!b.who.length-!!a.who.length)||a.miss-b.miss||b.seq-a.seq,sequence:(a,b)=>b.seq-a.seq||a.n.localeCompare(b.n),name:(a,b)=>a.n.localeCompare(b.n)}[CR.sort];
  const L=rows.filter(show).sort(sort),sel=L.find(r=>r.id===CR.sel[CR.cat])||L[0];
