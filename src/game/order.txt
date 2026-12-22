@@ -109,12 +109,14 @@ pathways/giant-death-justiciar.js
 combat/giant-death-justiciar.js
 vfx/giant-death-justiciar.js
 regions/amantha.js
+pathways/last-six.js
 core/balance-caps.js
 data/arsenal.js
 art/gatekeeper.js
 core/scaling-gear.js
 pathways/tyrant-tank.js
 pathways/roles-passives.js
+combat/last-six.js
 art/redraw/painter.js
 art/redraw/wolves.js
 art/redraw/bears.js
@@ -126,6 +128,7 @@ art/redraw/giants.js
 art/redraw/sea.js
 art/redraw/growths.js
 art/redraw/people.js
+art/redraw/last-six.js
 core/advancement.js
 regions/bounties.js
 regions/expeditions.js
@@ -170,6 +173,12 @@ vfx/rework/paragon.js
 vfx/rework/hanged.js
 vfx/rework/emperor.js
 vfx/rework/justiciar.js
+vfx/rework/moon.js
+vfx/rework/mother.js
+vfx/rework/chained.js
+vfx/rework/abyss.js
+vfx/rework/tower.js
+vfx/rework/wheel.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
 vfx/weapon-showcase.js

@@ -7,7 +7,7 @@ subprocess.run(['node','export-current.js','players'],check=True)
 rd=lambda f:open(f,encoding='utf-8').read()
 FX='../game/vfx/rework/'
 # move files in the order they were made; the last pathway is shown first
-FILES=[('fool','fool.js'),('fool','fool-more.js'),('tyrant','tyrant.js'),('vis','visionary.js'),('door','door.js'),('error','error.js'),('red','red.js'),('sun','sun.js'),('dark','dark.js'),('giant','giant.js'),('death','death.js'),('dem','demoness.js'),('hermit','hermit.js'),('para','paragon.js'),('hang','hanged.js'),('emp','emperor.js'),('just','justiciar.js')]
+FILES=[('fool','fool.js'),('fool','fool-more.js'),('tyrant','tyrant.js'),('vis','visionary.js'),('door','door.js'),('error','error.js'),('red','red.js'),('sun','sun.js'),('dark','dark.js'),('giant','giant.js'),('death','death.js'),('dem','demoness.js'),('hermit','hermit.js'),('para','paragon.js'),('hang','hanged.js'),('emp','emperor.js'),('just','justiciar.js'),('moon','moon.js'),('mother','mother.js'),('chain','chained.js'),('abyss','abyss.js'),('tower','tower.js'),('wheel','wheel.js')]
 foes={}
 for s in json.loads(rd('current.json')):
     if s['id'] in ('cultist','stonegiant'):
