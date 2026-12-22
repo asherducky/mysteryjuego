@@ -1,6 +1,8 @@
 // ======================= DEBUG PANEL =======================
 let DBG=false;
-function toggleDebug(){DBG=!DBG;drawDebug();}
+// players never see this: it only opens when the address ends in #debug
+const canDebug=()=>typeof location!=='undefined'&&location.hash==='#debug';
+function toggleDebug(){if(!canDebug())return;DBG=!DBG;drawDebug();}
 function drawDebug(){let d=$('dbg');if(!d){d=document.createElement('div');d.id='dbg';document.body.appendChild(d);}
  if(!DBG||!G){d.style.display='none';return;}d.style.display='block';
  const btn=(t,f)=>`<button onclick="${f};dbgDone()">${t}</button>`;
