@@ -1,5 +1,5 @@
 // ======================= bounty posters: take one, search where they were last seen, corner them =======================
-const btyNeed=b=>b.s>=8?2:3,HOLD=2;
+const btyNeed=b=>(b.s>=8?2:3)-(stDone('rook')?1:0),HOLD=2;
 const btyHeld=()=>bounties().filter(b=>b.held&&!b.done);
 // a poster you hold stays yours past midnight
 const _bountiesTr=bounties;bounties=function(){const k=dayKey(),old=G.bty&&G.bty.day!==k?(G.bty.list||[]).filter(b=>b.held&&!b.done):null,L=_bountiesTr();if(old&&old.length&&!old.every(b=>L.includes(b))){L.unshift(...old.filter(b=>!L.some(x=>x.n===b.n)));L.splice(6);save();}return L;};

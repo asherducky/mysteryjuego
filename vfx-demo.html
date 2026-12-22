@@ -2093,7 +2093,7 @@ function page(tab){if(tab)TAB=tab;if(B&&!B.over)B.over='left';setMode('page');fo
  const qReady=Object.keys(G.q).filter(id=>G.q[id].st==='active'&&qDone(id)).length;
  $('nav').innerHTML=TAB==='create'?`<span class="brand">MYSTERY JUEGO</span>`:`<span class="brand">MYSTERY JUEGO</span>${tabs.map(([k,n])=>`<span class="tab ${TAB===k||(k==='people'&&TAB==='contact')?'on':''}" onclick="page('${k}')">${n}${k==='quests'&&qReady?` <span style="color:#8ff0a0">●</span>`:''}</span>`).join('')}
  <span class="right"><span>${REGIONS[G.region].n}</span><span class="money">${cash(G.money)}</span><button onclick="page('settings')">Settings</button><button onclick="toggleDebug()" title="Debug panel (\`)">⚙</button><button onclick="save();titleScreen()">Menu</button></span>`;
- const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,craft:pCraft,potion:pCraft,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,raid:pRaid,tracker:pTracker}[TAB]||pExplore;
+ const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,craft:pCraft,potion:pCraft,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,raid:pRaid,tracker:pTracker,story:pStory}[TAB]||pExplore;
  AFTER.length=0;$('page').innerHTML=F();AFTER.forEach(f=>f());if(DBG)drawDebug();}
 // ---------- explore ----------
 let WARN=null;
@@ -8743,7 +8743,7 @@ pExplore=function(){const R=REGIONS[G.region],ps=partySeq();const locs=R.locs.ma
 const goFight=id=>startFight(id);
 goOut=function(id){if(goAsk(id))return;const l=REGIONS[G.region].locs.find(x=>x.id===id);if(l.dz!=null&&l.dz<partySeq()){WARN=id;page();return;}goFight(id);};
 // ======================= bounty posters: take one, search where they were last seen, corner them =======================
-const btyNeed=b=>b.s>=8?2:3,HOLD=2;
+const btyNeed=b=>(b.s>=8?2:3)-(stDone('rook')?1:0),HOLD=2;
 const btyHeld=()=>bounties().filter(b=>b.held&&!b.done);
 // a poster you hold stays yours past midnight
 const _bountiesTr=bounties;bounties=function(){const k=dayKey(),old=G.bty&&G.bty.day!==k?(G.bty.list||[]).filter(b=>b.held&&!b.done):null,L=_bountiesTr();if(old&&old.length&&!old.every(b=>L.includes(b))){L.unshift(...old.filter(b=>!L.some(x=>x.n===b.n)));L.splice(6);save();}return L;};
@@ -8808,7 +8808,7 @@ const _victoryEl=victory;victory=function(){const e=B&&B.loc&&B.loc.elite;if(!e)
 // ======================= the tracker: exact numbers on ingredients, a lure, a nose for wanted people =======================
 const TRKN={tingen:['Mabel Orr','keeps two hounds and no opinions','#5a4a34'],backlund:['Corrigan','tracks for the police on weekdays','#3a3e4a'],sea:['Salt Nell','reads currents the way others read print','#3a5a5a'],bayam:['Ikaro','grew up in the jungle and still sleeps there','#5a6a3a'],pritz:['Dunstan Reeve','was a naval scout until he saw something','#3a4a6a'],amantha:['Hroald','has buried nine apprentices, all on this mountain','#6a6a74']};
 const TPRICE={9:.4,8:4,7:12,6:30,5:60};
-const trkCost=k=>Math.round((TPRICE[MATSEQ[k]]||1)*PND),trkKnown=k=>!!((G.trk||{})[k]);
+const trkCost=k=>Math.round((TPRICE[MATSEQ[k]]||1)*PND*(stDone('kettle')?.5:1)),trkKnown=k=>!!((G.trk||{})[k]);
 // the chance that one fight in this place gives at least one of k, from this creature
 function trkOdds(l,mob,p){const w=Object.entries(l.wmob||{}).find(([w,m])=>m===mob);if(w)return {w:w[0],p};const pool=l.pool||[],share=q=>q.length?q.filter(x=>x===mob).length/q.length:0,fit=pool.filter(x=>!MOBS[x]||l.dz==null||MOBS[x].seq>=l.dz),s=l.boss&&l.boss.includes(mob)?1:(fit.length>1&&l.dz?.75*share(fit)+.25*share(pool):share(pool)),n=l.boss?1:(l.cnt[0]+l.cnt[1])/2;return {p:1-Math.pow(1-s*p,n)};}
 function trkWhere(k){const out=[];for(const [id,M] of Object.entries(MOBS)){const d=(M.drop||[]).find(x=>x[0]===k);if(!d||M.nolist)continue;for(const [rk,R] of Object.entries(REGIONS)){if(R.hidden)continue;for(const l of R.locs)if((l.pool||[]).includes(id)||(l.boss||[]).includes(id)||Object.values(l.wmob||{}).includes(id)){const o=trkOdds(l,id,d[1]),wc=o.w?((R.weather[o.w]||0)+(o.w==='fog'&&l.foggy?14:0))/100:1;out.push({id,rk,l,drop:d[1],w:o.w,wc,p:o.p*wc,n:Math.max(1,Math.round(1/Math.max(.004,o.p*wc)))});}}}return out.sort((a,b)=>b.p-a.p);}
@@ -8833,6 +8833,8 @@ function pTracker(){const T=TRKN[G.region];if(!T)return pTown();const L=trkList(
  <div class="crwrap" style="grid-template-columns:330px minmax(0,1fr)"><div>${L.map(x=>`<div class="crrow ${x===k?'on':''}" style="grid-template-columns:36px 1fr auto" onclick="TRKS='${x}';page()">${matIcon(x,30)}<div class="nm">${MATS[x].n}</div><span class="small" style="color:${trkKnown(x)?'#8ff0a0':''}">${trkKnown(x)?'known':cash(trkCost(x))}</span></div>`).join('')||`<p class="small">${TRKF==='need'?'You have a formula to follow first, or nothing missing.':'Nothing you have heard of.'}</p>`}</div>
  <div class="v33d">${!k?'<p class="small">Pick an ingredient.</p>':`<div style="display:flex;gap:12px;align-items:center">${matIcon(k,48)}<div><h3 style="margin:0">${MATS[k].n}</h3><span class="small">You have ${G.mats[k]||0}</span></div></div>
  ${kn?`${W.map(row).join('')||'<p class="small">Nothing alive carries this. Try the markets and gatherings.</p>'}`:`<p class="small" style="margin:12px 0">${matWhere(k)}</p><p>"I can do better than that. Every creature that carries it, where it dens, what weather brings it out, how hard it hits, and how long you'll be at it."</p><button class="gold" onclick="trkBuy('${k}')">Pay ${cash(trkCost(k))}</button>`}`}</div></div>`;}
+// Sequence 5 recipes were added after the ingredient list was built: give their ingredients a Sequence too
+for(const [f,r] of Object.entries(RECIPE))if(f.endsWith('5'))for(const k of [...Object.keys(r.main),r.extra])if(MATS[k]&&!MATSEQ[k])MATSEQ[k]=5;
 // ======================= charms, trinkets, weapons at the bench; infusing; ritual magic =======================
 // ---- the shape of a charm: a silver slip with a mark on it ----
 ICONS.slip=p=>({c:[Cp([8,4],[8,12],3.6,3.6,'#c8ccd8',{lit:.12})],lines:[[8,1,8,3,'#8a8e9a']],dots:[[8,5,p.a],[7,6,p.a],[9,6,p.a],[8,7,p.a],[8,8,p.a],[6,9,p.a],[10,9,p.a],[8,10,p.a],[8,11,p.a],[5,4,HI]]});
@@ -8897,8 +8899,7 @@ const RITE={
  sun:{n:'Eternal Blazing Sun',t:'The Undying Light, Embodiment of Order',p:'sun',need:{candle:2,holywater:1},d:'+25% damage against spirits and the dead',c:'#f0b030'},
  steam:{n:'God of Steam and Machinery',t:'Embodiment of Essence, Guardian of Craftsmen',p:'para',need:{candle:2,fang:1},d:'+6 Accuracy, and 6% less physical damage taken',c:'#c08a50'},
  lore:{n:'God of Knowledge and Wisdom',t:'Embodiment of Reason, Lord of the All-Knowing',p:'hermit',need:{candle:2,ink:1},d:'+25% digestion from fights',c:'#60c0d0'},
- earth:{n:'Earth Mother',t:'Origin of All Life, Mother of All Things',p:'mother',need:{candle:2,chestnut:1},d:'+10% HP',c:'#7ab050'},
- fool:{n:'The Fool',t:'The Fool that doesn\'t belong to this era, the mysterious ruler above the gray fog, the King of Yellow and Black who wields good luck',p:'fool',need:{candle:4},d:'+30% money, and ingredients drop more often',c:'#a0a0c0',req:()=>!!G.flags.tarot,reqd:'A name you have not been told'}};
+ earth:{n:'Earth Mother',t:'Origin of All Life, Mother of All Things',p:'mother',need:{candle:2,chestnut:1},d:'+10% HP',c:'#7ab050'}};
 const riteOn=k=>!!(G&&G.rite&&G.rite.id===k&&G.rite.n>0),riteBad=()=>!!(G&&G.rite&&G.rite.id==='bad'&&G.rite.n>0);
 let RITEM=null;
 const riteMs=()=>G.party.filter(m=>!m.merc&&m.path);
@@ -8911,7 +8912,7 @@ const _calcRite=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcRite(
 const _digestRite=digest;digest=function(m,a){return _digestRite(m,riteOn('lore')?Math.round(a*12.5)/10:a);};
 const _newRoundRite=newRound;newRound=function(){if(B&&riteOn('night')&&!B.rn)for(const P of Object.values(B.P))if(P.fx.panic&&!P.rn1){P.rn1=1;delete P.fx.panic;num(P.m.id,'Concealed','#b090f0');}return _newRoundRite.apply(this,arguments);};
 const riteTick=()=>{if(G&&G.rite&&--G.rite.n<=0){const b=G.rite.id==='bad';G.rite=null;setTimeout(()=>toast(b?'The whispering stops.':'The blessing has faded.'),2200);}};
-const _victoryRite=victory;victory=function(){const f=riteOn('fool'),m0=G.money;if(f&&B)for(const e of Object.values(B.E))for(const [k,c] of MOBS[e.id].drop||[])if(Math.random()<c*.3)B.loot.mats[k]=(B.loot.mats[k]||0)+1;riteTick();const r=_victoryRite.apply(this,arguments);if(f&&G.money>m0)G.money+=(G.money-m0)*.3;return r;};
+const _victoryRite=victory;victory=function(){riteTick();return _victoryRite.apply(this,arguments);};
 const _defeatRite=defeat;defeat=function(){riteTick();return _defeatRite.apply(this,arguments);};
 // ======================= the Crafting page: new tabs =======================
 const _crRowsM=crRows;crRows=function(cat){
@@ -8932,6 +8933,57 @@ const _crDetM=crDetail;crDetail=function(r){if(!r&&CR.cat==='infuse')return '<di
  else h=`<div style="margin:6px 0">${itemTip(r.id)}</div>${r.need.map(line).join('')}${coin}<div style="margin-top:12px"><button class="${r.ready?'gold':''}" ${r.ready?'':'disabled'} onclick="craftGear('${r.cat}','${r.id}')">Make</button></div>`;
  return `<div class="v33d"><div style="text-align:center;margin-bottom:6px">${r.icon(64)}</div>${h}</div>`;};
 const _pCraftM=pCraft;pCraft=function(){const h=_pCraftM();return h.replace(/<\/p>/,`</p>${G.rite?`<p class="small" style="color:${G.rite.id==='bad'?'#e8a49a':RITE[G.rite.id].c}">${G.rite.id==='bad'?'Something is whispering: −10% Mind':`Blessing of ${RITE[G.rite.id].n}: ${RITE[G.rite.id].d}`} · ${G.rite.n} fight${G.rite.n===1?'':'s'} left</p>`:''}`);};pPotion=pCraft;
+// ======================= ally stories: Rook, Kettle and Captain Mercer. Three short scenes each, at trust 3 =======================
+// node: {t text, o:[{t choice, to, stat:[key,needed], no:where a failed check goes, fight:{boss,n,bg}, end:which ending}]}
+const STORY={
+ rook:{n:'The Smell of Rain',r:'tingen',s:8,bg:'marsh',perk:'Bounties need one clue fewer.',nodes:{
+  start:{t:'Rook doesn\'t touch his drink. "My brother drank his potion four years ago. Hunter. Same bottle as mine, same night. I held it down. He didn\'t." He turns the glass a quarter turn. "I\'ve smelled him three times since. He\'s in the outskirts again. I\'d like not to be the only one there."',o:[{t:'"Then you won\'t be."',to:'trail'},{t:'"What are you going to do when you find him?"',to:'ask'}]},
+  ask:{t:'"What I do for everybody else\'s brother." He finally drinks. "People pay me to say it was quick. I\'d like to find out if I\'ve been lying."',o:[{t:'Go with him',to:'trail'}]},
+  trail:{t:'The marsh at dusk. Rook stops every few yards and breathes in, and each time his face closes a little more. The trail splits at a drowned fence: heavy prints toward the old mill, and a smell, he says, going the other way. "He was always clever. Before."',o:[{t:'Follow the prints',stat:['phy',14],to:'mill',no:'late'},{t:'Trust Rook\'s nose',stat:['mnd',14],to:'camp',no:'late'}]},
+  late:{t:'You lose the light, then the path. When you find the mill it has already been slept in, and he is awake and waiting on the stairs.',o:[{t:'Up the stairs',fight:{boss:['rogue8'],path:'red',n:'Rook\'s Brother',bg:'marsh'},to:'after'}]},
+  mill:{t:'The mill door hangs open. Inside, somebody has scratched the same word into every beam. ROOK. ROOK. ROOK. "That isn\'t a threat," he says, very quietly. "He\'s trying to remember it."',o:[{t:'Step inside',fight:{boss:['rogue8'],path:'red',n:'Rook\'s Brother',bg:'marsh',hp:.85},to:'after'}]},
+  camp:{t:'A cold camp behind the reeds. A tin cup, two chairs. One of them has been kept dry. Rook sits in it without thinking, and then understands what he has done.',o:[{t:'Wait with him until his brother comes back',fight:{boss:['rogue8'],path:'red',n:'Rook\'s Brother',bg:'marsh',hp:.75},to:'after'}]},
+  after:{t:'He is on his knees in the black water, burning without heat. For a moment the eyes are only a man\'s eyes. He looks at Rook and says, politely, "Do I know you?"',o:[{t:'Let Rook answer',to:'end1'},{t:'End it before he has to',to:'end2'}]},
+  end1:{t:'"Yes," Rook says. "You taught me to whistle." They talk for almost a minute. Then Rook does his job. On the walk back he whistles the whole way, badly, and doesn\'t stop until the city lights.',end:'He knew him, at the end.'},
+  end2:{t:'It is quick. Rook stands there a long time. "Thank you," he says, and then, "I\'d have liked to answer him." He never says it again, and he never blames you for it either.',end:'It was quick. He wasn\'t lying.'}}},
+ kettle:{n:'A New Name',r:'bayam',s:7,bg:'bayport',perk:'The tracker\'s knowledge and lures cost half.',nodes:{
+  start:{t:'Kettle has a ticket. He shows it to you twice, folded into a square so small the ink has cracked. "Backlund. Saturday. I bought it with a secret." He is trying to look pleased. "Only I\'ve sold the same secret to three crews. And one of them can read."',o:[{t:'"What was the secret?"',to:'secret'},{t:'"Who is coming?"',to:'who'}]},
+  secret:{t:'"Where the others hide their money." He waits for you to laugh. You don\'t. "It seemed cleverer on Tuesday."',o:[{t:'"Who is coming for you?"',to:'who'}]},
+  who:{t:'A Beyonder off the Black Ledger, called the Clerk, who cuts one finger for every shilling owed. He\'s been asking for a boy at each jetty in turn, very courteously. He\'ll reach this one by nightfall.',o:[{t:'Hide Kettle in the cargo and face the Clerk alone',to:'pier'},{t:'Talk the crews into blaming each other',stat:['mnd',20],to:'talk',no:'pier'}]},
+  talk:{t:'It takes four taverns and one lie, told four ways. By ten o\'clock two crews are fighting in the street about money neither of them has lost. The Clerk arrives at the jetty with half his men and a split lip.',o:[{t:'Meet him',fight:{boss:['pirate8'],n:'The Clerk',bg:'bayport',hp:1.5},to:'after'}]},
+  pier:{t:'The Clerk sets a small brass scale on a bollard before he says good evening. "I am told you are holding something of ours. About so high." He measures the air with a clean white glove.',o:[{t:'"You were told wrong."',fight:{boss:['pirate8'],n:'The Clerk',bg:'bayport',hp:2},to:'after'}]},
+  after:{t:'The ship sounds its horn. Kettle climbs out from between the crates with straw in his hair and the ticket in his teeth. The purser has a form and a pen. "Name?" the purser says. Kettle looks at you, and for once he has nothing to sell.',o:[{t:'Give him a name: Thomas',to:'end1'},{t:'"It should be yours. Take your time."',to:'end2'}]},
+  end1:{t:'"Thomas," he says, trying it. "Thomas. That\'s somebody with a coat." He isn\'t gone long. Two weeks later there is a voice at your elbow in Bayam. "Backlund smells. I\'ve got people there now, though. Good ones." He has bought the coat.',end:'Thomas has a coat now.'},
+  end2:{t:'He takes so long the purser puts the pen down. "Kettle," he says at last. "It\'s Kettle. I just wanted to have picked it." The ship sails without him. He sells the ticket before it has cleared the harbour, for twice what it cost.',end:'He picked it himself.'}}},
+ mercer:{n:'The Patience',r:'sea',s:7,bg:'waters',perk:'Travel by sea is free: the Patience carries you.',nodes:{
+  start:{t:'Captain Mercer has the logbook open at a page with no writing on it. "Eleven years. Never lost one of mine to the sea. I tell every new hand that." She turns the book round. There is a name under the blot, if you know to look. "I tell them that so I don\'t have to tell them this."',o:[{t:'Read the name',to:'name'},{t:'Wait for her to say it',to:'name2'}]},
+  name:{t:'Elias Mercer. Cabin boy. Her son\'s hand is on the first page of the log too: a drawing of the ship with far too many sails. "He went over in the fog off Gargas," she says. "He could swim."',o:[{t:'"You think he\'s still there."',to:'sail'}]},
+  name2:{t:'It takes her the length of a pipe. "Elias. He was nine. He went over in the fog off Gargas." She closes the book carefully, as if it might be asleep. "He could swim. That is the part I can\'t put down."',o:[{t:'"You think he\'s still there."',to:'sail'}]},
+  sail:{t:'"I think something has been climbing my anchor chain in the fog for eleven years, and it only ever takes the bread." She puts on her coat. That night the Patience sits with her lamps out over the place, and the chain begins, link by link, to move.',o:[{t:'Hold a lamp over the side',stat:['spi',14],to:'lamp',no:'dark'},{t:'Stand ready with steel',to:'dark'}]},
+  lamp:{t:'Small hands, blue as slate. A face the sea has been careful with. Behind him, wound through the chain and through him, is the thing that has been doing the climbing. It lets go of the boy to look at your light.',o:[{t:'Now, while it isn\'t holding him',fight:{boss:['elderlavos'],n:'What Holds the Chain',bg:'waters',hp:1.2},to:'after'}]},
+  dark:{t:'It comes over the rail all at once, more arms than the lamplight can count. In the middle of them, held up like a lantern on a pole, there is a boy.',o:[{t:'Cut him loose',fight:{boss:['elderlavos'],n:'What Holds the Chain',bg:'waters',hp:1.5},to:'after'}]},
+  after:{t:'The water goes flat. He sits on the deck, dripping, nine years old, not breathing and not seeming to mind. "Is it still my watch?" he asks. Captain Mercer kneels down. She looks up at you once, and it is a question.',o:[{t:'Shake your head: his watch is over',to:'end1'},{t:'Say nothing. It is hers to answer',to:'end2'}]},
+  end1:{t:'"No, love. You\'re relieved." He salutes. He does it properly, the way she must have taught him, and then there is only seawater on the boards. She writes the name in the log again, in clean ink, with the date.',end:'He was relieved of his watch.'},
+  end2:{t:'She thinks about it for as long as it takes the fog to lift. Then she gives him a heel of bread, sits beside him, and they stand the last hour of the watch together. At sunrise she is alone. "He finished it," she tells the crew. "Put that down."',end:'They stood the last hour together.'}}}};
+const stOf=k=>(G.st2||(G.st2={}))[k],stDone=k=>!!(G&&G.st2&&G.st2[k]&&G.st2[k].done);
+let STK=null;
+const stReady=k=>STORY[k]&&G.met[k]&&trustOf(k)>=3&&(!isBeyonder()?false:partySeq()<=STORY[k].s+1);
+function stOpen(k){if(!stReady(k)||G.region!==STORY[k].r)return;if(!stOf(k))G.st2[k]={at:'start'};STK=k;save();page('story');}
+function stGo(i){const k=STK,S=STORY[k],s=stOf(k),o=s&&!s.done&&S.nodes[s.at].o&&S.nodes[s.at].o[i];if(!o)return;
+ if(o.stat){const v=statsOf(me())[o.stat[0]],ch=Math.max(.2,Math.min(.95,.5+(v-o.stat[1])*.04));s.at=Math.random()<ch?o.to:o.no;}
+ else if(o.fight){const f=o.fight;G.stf={k,to:o.to};save();startFight({id:'story',n:f.n,d:'',boss:f.boss,roguePath:f.path,scene:'street',bg:f.bg,dz:S.s,story:k});if(B&&B.E.e0){const E=B.E.e0;E.n=f.n;E.boss=1;const q=f.hp||1;E.hp=E.max=Math.round(E.max*q*1.4);E.mind=E.mmax=Math.round(E.mmax*q*1.3);render();}return;}
+ else s.at=o.to;
+ if(S.nodes[s.at].end){s.done=1;s.end=S.nodes[s.at].end;addTrust(k,6);G.log.unshift(`${CONTACTS[k].n}: ${s.end}`);G.log=G.log.slice(0,12);for(const m of G.party)if(!m.merc)grow(m,'mnd',.6);toast(`<b>${S.n}</b> · ${S.perk}`);}
+ save();page('story');}
+const _victorySt=victory;victory=function(){const k=B&&B.loc&&B.loc.story,r=_victorySt.apply(this,arguments);if(k&&G.stf&&G.stf.k===k){stOf(k).at=G.stf.to;G.stf=null;save();STK=k;setTimeout(()=>page('story'),1100);}return r;};
+function pStory(){const k=STK,S=STORY[k],s=S&&stOf(k);if(!s)return pPeople();const N=S.nodes[s.at];AFTER.push(()=>{areaCard(S.bg,'stbg',14,96);drawPortrait('stp',k,1);});
+ return `<div style="max-width:880px;margin:0 auto"><canvas id="stbg" style="width:100%;aspect-ratio:264/96;display:block;image-rendering:pixelated;border:1px solid var(--line)"></canvas><div style="display:flex;gap:18px;margin-top:-54px;padding:0 18px;position:relative;align-items:flex-end"><canvas id="stp" width="144" height="176" style="width:108px;height:132px;border:1px solid var(--gold);background:#2a2d35;image-rendering:pixelated;flex:none"></canvas><div style="padding-bottom:4px"><h2 style="margin:0">${S.n}</h2><span class="small">${CONTACTS[k].n}</span></div></div>
+ <p style="font-size:17px;line-height:1.65;margin:20px 18px">${N.t}</p><div style="display:grid;gap:8px;margin:0 18px">${(N.o||[]).map((o,i)=>`<div class="box click" onclick="stGo(${i})"><b>${o.t}</b>${o.stat?` <span class="small">· ${IC(o.stat[0],13)} ${STATS[o.stat[0]]}, you have ${Math.floor(statsOf(me())[o.stat[0]])} (good at ${o.stat[1]}+)</span>`:o.fight?' <span class="small" style="color:#e8a49a">· a fight</span>':''}</div>`).join('')}
+ ${N.end?`<p style="color:#8ff0a0">${S.perk}</p>`:''}<div><button onclick="CON='${k}';page('contact')">${N.end?'Back':'Leave it for now'}</button></div></div></div>`;}
+const _pContactSt=pContact;pContact=function(){const h=_pContactSt(),S=STORY[CON];if(!S||!G.met[CON])return h;const s=stOf(CON),rd=stReady(CON),here=G.region===S.r;
+ return h+`<div class="box" style="margin-top:12px;border-color:${s&&s.done?'var(--line)':'var(--gold)'}"><div class="item"><span><b>${S.n}</b><br><span class="small">${s&&s.done?`${s.end} ${S.perk}`:rd?here?'There is something they want to tell you.':`Meet them in ${REGIONS[S.r].n}.`:`Something they aren't ready to talk about yet. Trust 3, and someone in your party at Sequence ${S.s+1} or stronger.`}</span></span>${!(s&&s.done)&&rd&&here?`<button class="gold" onclick="stOpen('${CON}')">${s?'Go on':'Listen'}</button>`:''}</div></div>`;};
+// what they do for you afterwards
+const _travelSt=travel;travel=function(k){const sea=['sea','bayam','pritz'];if(!stDone('mercer')||!(sea.includes(k)&&sea.includes(G.region)))return _travelSt(k);const r=route(G.region,k);if(!r)return _travelSt(k);const m=G.money;G.money+=r.cost;_travelSt(k);G.money=m;save();};
 // The player's own character (coat, hat, hair, skin, dress) in any pose, as plain pixels for the reworked effects.
 // Positions are in art pixels (6px). f, b: front and back hand from its shoulder. feet: [left edge, lift]. hip: [shift, drop].
 const RIGS={

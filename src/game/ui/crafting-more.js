@@ -62,8 +62,7 @@ const RITE={
  sun:{n:'Eternal Blazing Sun',t:'The Undying Light, Embodiment of Order',p:'sun',need:{candle:2,holywater:1},d:'+25% damage against spirits and the dead',c:'#f0b030'},
  steam:{n:'God of Steam and Machinery',t:'Embodiment of Essence, Guardian of Craftsmen',p:'para',need:{candle:2,fang:1},d:'+6 Accuracy, and 6% less physical damage taken',c:'#c08a50'},
  lore:{n:'God of Knowledge and Wisdom',t:'Embodiment of Reason, Lord of the All-Knowing',p:'hermit',need:{candle:2,ink:1},d:'+25% digestion from fights',c:'#60c0d0'},
- earth:{n:'Earth Mother',t:'Origin of All Life, Mother of All Things',p:'mother',need:{candle:2,chestnut:1},d:'+10% HP',c:'#7ab050'},
- fool:{n:'The Fool',t:'The Fool that doesn\'t belong to this era, the mysterious ruler above the gray fog, the King of Yellow and Black who wields good luck',p:'fool',need:{candle:4},d:'+30% money, and ingredients drop more often',c:'#a0a0c0',req:()=>!!G.flags.tarot,reqd:'A name you have not been told'}};
+ earth:{n:'Earth Mother',t:'Origin of All Life, Mother of All Things',p:'mother',need:{candle:2,chestnut:1},d:'+10% HP',c:'#7ab050'}};
 const riteOn=k=>!!(G&&G.rite&&G.rite.id===k&&G.rite.n>0),riteBad=()=>!!(G&&G.rite&&G.rite.id==='bad'&&G.rite.n>0);
 let RITEM=null;
 const riteMs=()=>G.party.filter(m=>!m.merc&&m.path);
@@ -76,7 +75,7 @@ const _calcRite=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcRite(
 const _digestRite=digest;digest=function(m,a){return _digestRite(m,riteOn('lore')?Math.round(a*12.5)/10:a);};
 const _newRoundRite=newRound;newRound=function(){if(B&&riteOn('night')&&!B.rn)for(const P of Object.values(B.P))if(P.fx.panic&&!P.rn1){P.rn1=1;delete P.fx.panic;num(P.m.id,'Concealed','#b090f0');}return _newRoundRite.apply(this,arguments);};
 const riteTick=()=>{if(G&&G.rite&&--G.rite.n<=0){const b=G.rite.id==='bad';G.rite=null;setTimeout(()=>toast(b?'The whispering stops.':'The blessing has faded.'),2200);}};
-const _victoryRite=victory;victory=function(){const f=riteOn('fool'),m0=G.money;if(f&&B)for(const e of Object.values(B.E))for(const [k,c] of MOBS[e.id].drop||[])if(Math.random()<c*.3)B.loot.mats[k]=(B.loot.mats[k]||0)+1;riteTick();const r=_victoryRite.apply(this,arguments);if(f&&G.money>m0)G.money+=(G.money-m0)*.3;return r;};
+const _victoryRite=victory;victory=function(){riteTick();return _victoryRite.apply(this,arguments);};
 const _defeatRite=defeat;defeat=function(){riteTick();return _defeatRite.apply(this,arguments);};
 // ======================= the Crafting page: new tabs =======================
 const _crRowsM=crRows;crRows=function(cat){
