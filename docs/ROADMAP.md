@@ -11,7 +11,7 @@
 
 - **Batch two:** Red Priest, Sun, Darkness, Twilight Giant and Death have new effects for every move, and each has a sharper idea: fire feeds on Burning, songs store Daylight, sleepers are easy prey, Ward adds to the big swings, dug Graves give the dead back.
 - **Door:** Trapdoor Uppercut (Seq 6) and Hundred-Door Barrage (Seq 5).
-- **Batch three:** Demoness, Hermit, Paragon, Hanged Man, Black Emperor and Justiciar have new effects for every move, and one idea each: strikes from hiding, Insight for never repeating a spell, a turret that fires along, power from missing HP, taxing Weakened foes for Ward, harsher sentences inside your Jurisdiction. All 15 pathways are now reworked.
+- **Batch three:** Demoness, Hermit, Paragon, Hanged Man, Black Emperor and Justiciar have new effects for every move, and one idea each: strikes from hiding, Insight for never repeating a spell, a turret that fires along, power from missing HP, taxing Weakened foes for Ward, harsher sentences inside your Jurisdiction. All 16 pathways are now reworked.
 - **Reap and Nightmare Limbs** redone. Nightmare Limbs and Bloodline Curse are 3 real hits, Barbarous Blow is 2.
 - **Art Lab:** a Weapons tab plays all 36 weapons, basic attack and special.
 
