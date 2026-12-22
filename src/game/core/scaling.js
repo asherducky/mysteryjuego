@@ -5,7 +5,7 @@ const SCALE={
  10:{hp:[10,15],   foe:12,  atk:2.8, boss:42,   batk:1.25,pow:.60},
  9: {hp:[20,35],   foe:28,  atk:6,   boss:230,  batk:1.6, pow:.62},
  8: {hp:[50,70],   foe:62,  atk:15,  boss:390,  batk:1.35,pow:1.12},
- 7: {hp:[120,160], foe:145, atk:42,  boss:1250, batk:1.25,pow:1.6},
+ 7: {hp:[120,160], foe:145, atk:42,  boss:1050, batk:1.25,pow:1.6},
  6: {hp:[300,400], foe:400, atk:135, boss:2900, batk:.7,pow:2.6},
  5: {hp:[700,1000],foe:1000,atk:360, boss:6000, batk:.45,pow:4.6},
  4: {hp:[1800,2600],foe:2300,atk:760,boss:15000,batk:.5,pow:9}};

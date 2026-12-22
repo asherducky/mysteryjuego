@@ -19,6 +19,8 @@ const _digestV17=digest;
 // guarantee quest targets show up where they live, and bigger parties draw bigger fights
 const _startFightV17=startFight;startFight=function(l){const R=REGIONS[G.region],loc=typeof l==='object'?l:R.locs.find(x=>x.id===l);let keep=null,keepC=null;
  if(loc&&loc.pool&&!loc.boss){keep=loc.pool;const want=Object.entries(G.q||{}).filter(([id,q])=>q.st==='active'&&QUESTS[id]&&QUESTS[id].need.kind==='kill'&&loc.pool.includes(QUESTS[id].need.mob)).map(([id])=>QUESTS[id].need.mob);
+  // creatures a Sequence stronger than the place are a rare meeting, not half the pool
+  if(loc.dz&&Math.random()<.75){const fit=loc.pool.filter(x=>want.includes(x)||!MOBS[x]||MOBS[x].seq>=loc.dz);if(fit.length>1)loc.pool=fit;}
   if(want.length)loc.pool=[...loc.pool,...want,...want];
   const n=actP().length;if(n>=3&&loc.cnt){keepC=loc.cnt;loc.cnt=[Math.min(3,loc.cnt[0]+1),3];}}
  try{return _startFightV17(l);}finally{if(keep)loc.pool=keep;if(keepC)loc.cnt=keepC;}};

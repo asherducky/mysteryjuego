@@ -53,7 +53,7 @@ async function play(name,cmds){
    else if(w==='page'){ev(`page(${JSON.stringify(arg)})`);sec(3);await flushT();show();}
    else if(w==='click'){const l=S.links[+arg-1];if(!l){console.log('  no such link; look first');continue;}
     if(/startFight/.test(l)){console.log('  use: fight '+(/startFight\('([^']+)'/.exec(l)||[])[1]);continue;}
-    ev(l);sec(2);await flushT();if(ev('!!(B&&!B.over)')){const r=await fight(g,'sensible');S[r.win?'wins':'loss']++;sec(r.turns*TURN);console.log(`  fight: ${r.res} in ${r.rounds} rounds`);await flushT();}show();}
+    ev(`(function(event){${l}}).call(document.createElement('div'),{stopPropagation(){},preventDefault(){},target:document.createElement('div'),currentTarget:document.createElement('div')})`);sec(2);await flushT();if(ev('!!(B&&!B.over)')){const r=await fight(g,'sensible');S[r.win?'wins':'loss']++;sec(r.turns*TURN);console.log(`  fight: ${r.res} in ${r.rounds} rounds`);await flushT();}show();}
    else if(w==='js'){const r=ev(arg);if(r!==undefined)console.log('  '+(typeof r==='string'?r:JSON.stringify(r)||'').slice(0,3000));sec(2);await flushT();}
    else if(w==='places')console.log(ev(`REGIONS[G.region].locs.map(l=>{const s=locState(l);return '  '+l.id+' · '+l.n+' · danger '+(l.dz===10?'mundane':'Seq '+l.dz)+(l.boss?' · BOSS':'')+' · '+s;}).join('\\n')+'\\n  Regions: '+Object.keys(REGIONS).join(' ')`));
    else if(w==='fight'){const [loc,n,sty]=a,N=+n||1;let W=0,L=0,R=0;for(let i=0;i<N;i++){const s=ev(`(()=>{const l=REGIONS[G.region].locs.find(l=>l.id===${JSON.stringify(loc)});return !l?'none':locState(l);})()`);if(s!=='open'){console.log('  that place is '+s);break;}

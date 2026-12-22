@@ -47,7 +47,7 @@ const S6={
   main:{shepherdcrystal:['Rotten Shepherd Spirit Crystal','crystal','#80a080','rotshepherd'],sleeperskull:['Exotic Deep-Sleeper Skull','organ','#c8c0b0','deepsleeper']},extra:['shepherdpus','Rotten Shepherd Pus','vial','#8aa060','rotshepherd']},
  door:{d:'Scribe: record any Beyonder power you\'ve seen, and spend the record later.',caps:{phy:13,end:15,mnd:24,spi:30,spd:22},
   sk:{record:{n:'Record',sp:8,tg:'foe',tag:'Random · Another Pathway',d:'Spend a recorded power from another pathway. You never know which page opens',custom:'record',vfx:'record'},
-   mirrorrec:{n:'Transcribe',sp:7,tg:'foe',tag:'Heavy · Its Own Power',d:'Write its own attack down, and read it back at double strength',custom:'mirror',vfx:'mirrorrec'}},
+   mirrorrec:{n:'Transcribe',sp:7,tg:'foe',tag:'Heavy · Its Own Power',d:'Write its own attack down, and read it back harder than it was written',custom:'mirror',vfx:'mirrorrec'}},
   acts:[['Record: use Record 6 times','skill:record',6],['Transcribe 3 foes','skill:mirrorrec',3]],
   main:{asmannbrain:['Complete Brain of an Asmann','organ','#c0a0c0','asmann'],wraithcurse:['Ancient Wraith Cursed Artifact','crystal','#6a6a8a','ancientwraith']},extra:['oldpages','Diary Pages Over 22 Years Old','plant','#d8c8a0',null]},
  error:{d:'Prometheus: steal Beyonder powers themselves, for a little while.',caps:{phy:17,end:17,mnd:24,spi:26,spd:28},
@@ -143,7 +143,7 @@ for(const [f,mob] of Object.entries(FM6))if(FACS[f]&&MOBS[mob])FACS[f].m.push({n
 const _customV12=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k];
  if(a.custom==='record'){const pool=PK.filter(x=>x!=='door').flatMap(x=>PATHS[x].sk[2]||[]).filter(x=>SKILLS[x]&&SKILLS[x].hit&&SKILLS[x].tg==='foe');const id=rand(pool),R=SKILLS[id];
   num(k,'Record: '+R.n,'#a0c8ff');const v=playVfx('record',src,dst,a,[tg]);await wait(v.ms);Object.assign(a,{hit:{...R.hit,base:Math.round(R.hit.base*1.15)},st:R.st,also:R.also,vfx:R.vfx,custom:null});return null;}
- if(a.custom==='mirror'){const E=B.E[tg],mv=MOVES[E.q[0]]||MOVES.strike,el=mv.el||'phys';const c=calc(Math.round(E.atk*(mv.m||1)*1.1),el,'',tg,k);
+ if(a.custom==='mirror'){const E=B.E[tg],mv=MOVES[E.q[0]]||MOVES.strike,el=mv.el||'phys';const c=calc(E.atk*Math.min(1.6,mv.m||1)*1.3/(B.P[k].pow||1),el,'',tg,k);
   const v=playVfx('mirrorrec',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,el==='mind'?{m:c.v*2,sub:mv.n}:{h:c.v*2,el:'phys',sub:mv.n});});await wait(v.ms);return 'done';}
  if(a.custom==='prometh'){const E=B.E[tg],took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));for(const s of took){p.fx[s]=E.fx[s];delete E.fx[s];}
   if(took.length)setTimeout(()=>num(k,'Stole '+took.map(s=>STATUS[s].n).join(', '),'#ff8040'),900);return null;}

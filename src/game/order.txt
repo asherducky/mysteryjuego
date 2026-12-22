@@ -139,6 +139,7 @@ pathways/batch-two.js
 pathways/batch-three.js
 ui/crafting.js
 art/icons-materials.js
+regions/first-potion.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js

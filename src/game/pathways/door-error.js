@@ -11,7 +11,7 @@ Object.assign(SKILLS,{
  interfere:{...SKILLS.interfere,d:'You reach between its spirit and its body, and turn the dial. Strips its buffs · Blinded 2'},
  escapetrick:{...SKILLS.escapetrick,sp:5,tag:'Evade · Ward · Door',d:'You left some time ago. Dodge the next attack · Ward 6 · Door +1',custom:'escapetrick'},
  record:{...SKILLS.record,tag:'Copy an Ally · Another Pathway',d:'Reads out the last attack power an ally used, 15% stronger. If nobody has shown you one, a page at random'},
- mirrorrec:{...SKILLS.mirrorrec,d:'You write its next move down before it makes it, and read it back at double strength'},
+ mirrorrec:{...SKILLS.mirrorrec,d:'You write its next move down before it makes it, and read it back harder than it was written'},
  blink:{...SKILLS.blink,tag:'Heavy Physical · Pierce',d:'Three steps, none of them in between. Ignores Guard and dodge · +25% for each Door standing open · dodge the next attack'},
  travdoor:{...SKILLS.travdoor,tag:'Party Evade · 3 Doors',d:'The Spirit World is a shortcut, if you know who to nod to. The party dodges the next attack · opens all 3 Doors · running away can\'t fail while one stands'},
  pilfer:{...SKILLS.pilfer,tag:'Light Physical · Steal',d:'They check their pocket much later. Steals a few soli · Spoils +1',custom:'pilfer'},

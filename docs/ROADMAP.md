@@ -15,11 +15,42 @@
 - **Reap and Nightmare Limbs** redone. Nightmare Limbs and Bloodline Curse are 3 real hits, Barbarous Blow is 2.
 - **Art Lab:** a Weapons tab plays all 36 weapons, basic attack and special.
 
-## Next
-- **New HP and damage scaling, tested by bots** (proposed): see `docs/PLAN-scaling-bots.md`.
-- Weapon infusing (workshop at home).
-- Rituals below Sequence 5.
-- Case files, sealed artifacts, ally stories.
+## New numbers, crafting, icons (Dec 22, 2026)
+- **One number table** (`src/game/core/scaling.js`): your HP, foe HP, foe damage and boss HP for every Sequence. Low end = just drunk the potion, high end = digested and trained.
+- **Armour** keeps flat HP and stats. You can buy, craft or find each piece from a set Sequence up. Three new pieces for Seq 6 and 5. **Accessories** give percentages.
+- **Bandages, salts, HP costs, Wards and heals** grow with you.
+- **Crafting page** replaces the Potions page: potions, supplies and armour, sorted and filtered, with have/need for every ingredient and where to find it. Four supplies you can only craft: Spirit Tonic, Clearing Draught, Fire Oil, Silver Dust.
+- **Potions** are drunk from a person's Inventory, or from the Items tab in a fight.
+- **Icons:** about 70 new drawings, so a heart, a tongue and a brain no longer look the same. Potions and Characteristics carry their pathway's mark; the bottle shape shows the Sequence.
+- **Fast play script** (`tools/play.js`, see `tools/README.md`): plays the real game with no screen, milliseconds a fight.
+
+## Future content
+Order is a suggestion; each block can be its own update.
+
+### Soon
+- [ ] **Weapon infusing** at the home workshop: put a Characteristic or a rare material into a weapon for one extra effect.
+- [ ] **Rituals below Sequence 5:** small ones at Seq 7 and 6 (a place, a weather, an offering) for a head start on digestion.
+- [ ] **More to craft:** charms with one use per fight, and mystical items made from a Characteristic, always with a drawback.
+- [ ] **Elites:** a tougher version of a known foe with one extra trait and a better drop.
+
+### More to do than climbing Sequences
+- [ ] **Case files:** 3 to 5 step investigations in Tingen and Backlund. Clues from people and places, more than one ending.
+- [ ] **Sealed Artifacts:** guard duty at Chanis Gate. Each has a rule you have to work out before it kills you.
+- [ ] **Ally stories:** a short chain for each named ally, ending in a unique passive or item.
+- [ ] **The Tarot gathering:** weekly meeting above the gray fog. Trade formulas, ask for help, take a member's request.
+- [ ] **Church and secret society ranks** that change the city: patrols, prices, who hunts you.
+- [ ] **Sea voyages:** a ship, a crew, islands that change each trip.
+
+### Sequence 4: Saints
+- [ ] All 16 pathways: 2 skills, one passive and an advancement ritual each. HP about 1,800 to 2,600 (a first guess).
+- [ ] **Mythical Creature form:** a strong partial form that costs Mind every round.
+- [ ] Saint-level bosses with two forms, and a region built for them.
+- [ ] Anchors: people who believe in you keep your Mind steady.
+
+### Later
+- [ ] The remaining pathways (Moon, Mother, Chained, Abyss, White Tower, Wheel of Fortune).
+- [ ] Sequence 3 and up, uniqueness, and the Forsaken Land of the Gods.
+- [ ] Lineage: what you leave behind for the next character.
 
 Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-body.html src/battle.js index.html`
 (art and effects live in `art-demo.html`; game, UI and battle live in `src/`).

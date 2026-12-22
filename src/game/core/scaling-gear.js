@@ -13,3 +13,6 @@ const _itemDescSc=itemDesc;itemDesc=function(id){const i=ITEMS[id],P=v=>(v>0?'+'
 const fixText=(d,f)=>String(d).replace(/\+(\d+) (HP|Mind)\b/g,(m,n,w)=>`+${Math.max(1,Math.round(n*f))} ${w}`).replace(/\bWard (\d+)\b/g,(m,n)=>`Ward ${Math.max(1,Math.round(n*f))}`);
 const _actorSkillsSc=actorSkills;actorSkills=function(){const p=B.P[B.actor],r=_actorSkillsSc();return p?r.map(a=>a.d&&/^use_/.test(a.id)===false?{...a,d:fixText(a.d,fixOf(p))}:a):r;};
 const _pAbilSc=pAbil;pAbil=function(){const h=_pAbilSc(),m=G.party.find(x=>x.id===AB);return m?fixText(h,fixOf(derived(m))):h;};
+
+// ---- hits raised after the bots' first pass: these pathways finished fights slowest ----
+for(const [id,b] of Object.entries({relic:21,starcurse:23,nitro:11,shadowsummon:19,shadowcurse:15,bloodthorns:13,fleshbomb:18,dawnsword:32,stolenfire:19,silver:14,psylash:12,torture:14}))if(SKILLS[id]&&SKILLS[id].hit)SKILLS[id].hit.base=b;

@@ -1577,7 +1577,7 @@ function victory(){
  save();
  winNote(lines);
 }
-function defeat(){const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();
+function defeat(){const lost=Math.max(0,Math.min(Math.round(G.money*(G.party.every(m=>m.merc||!m.path)?.1:.25)*12)/12,G.money-1));G.money-=lost;save();
  lossNote(lost);}
 
 // ----- battle HUD -----
@@ -2725,7 +2725,7 @@ const SCALE={
  10:{hp:[10,15],   foe:12,  atk:2.8, boss:42,   batk:1.25,pow:.60},
  9: {hp:[20,35],   foe:28,  atk:6,   boss:230,  batk:1.6, pow:.62},
  8: {hp:[50,70],   foe:62,  atk:15,  boss:390,  batk:1.35,pow:1.12},
- 7: {hp:[120,160], foe:145, atk:42,  boss:1250, batk:1.25,pow:1.6},
+ 7: {hp:[120,160], foe:145, atk:42,  boss:1050, batk:1.25,pow:1.6},
  6: {hp:[300,400], foe:400, atk:135, boss:2900, batk:.7,pow:2.6},
  5: {hp:[700,1000],foe:1000,atk:360, boss:6000, batk:.45,pow:4.6},
  4: {hp:[1800,2600],foe:2300,atk:760,boss:15000,batk:.5,pow:9}};
@@ -3479,7 +3479,7 @@ const S6={
   main:{shepherdcrystal:['Rotten Shepherd Spirit Crystal','crystal','#80a080','rotshepherd'],sleeperskull:['Exotic Deep-Sleeper Skull','organ','#c8c0b0','deepsleeper']},extra:['shepherdpus','Rotten Shepherd Pus','vial','#8aa060','rotshepherd']},
  door:{d:'Scribe: record any Beyonder power you\'ve seen, and spend the record later.',caps:{phy:13,end:15,mnd:24,spi:30,spd:22},
   sk:{record:{n:'Record',sp:8,tg:'foe',tag:'Random · Another Pathway',d:'Spend a recorded power from another pathway. You never know which page opens',custom:'record',vfx:'record'},
-   mirrorrec:{n:'Transcribe',sp:7,tg:'foe',tag:'Heavy · Its Own Power',d:'Write its own attack down, and read it back at double strength',custom:'mirror',vfx:'mirrorrec'}},
+   mirrorrec:{n:'Transcribe',sp:7,tg:'foe',tag:'Heavy · Its Own Power',d:'Write its own attack down, and read it back harder than it was written',custom:'mirror',vfx:'mirrorrec'}},
   acts:[['Record: use Record 6 times','skill:record',6],['Transcribe 3 foes','skill:mirrorrec',3]],
   main:{asmannbrain:['Complete Brain of an Asmann','organ','#c0a0c0','asmann'],wraithcurse:['Ancient Wraith Cursed Artifact','crystal','#6a6a8a','ancientwraith']},extra:['oldpages','Diary Pages Over 22 Years Old','plant','#d8c8a0',null]},
  error:{d:'Prometheus: steal Beyonder powers themselves, for a little while.',caps:{phy:17,end:17,mnd:24,spi:26,spd:28},
@@ -3575,7 +3575,7 @@ for(const [f,mob] of Object.entries(FM6))if(FACS[f]&&MOBS[mob])FACS[f].m.push({n
 const _customV12=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k];
  if(a.custom==='record'){const pool=PK.filter(x=>x!=='door').flatMap(x=>PATHS[x].sk[2]||[]).filter(x=>SKILLS[x]&&SKILLS[x].hit&&SKILLS[x].tg==='foe');const id=rand(pool),R=SKILLS[id];
   num(k,'Record: '+R.n,'#a0c8ff');const v=playVfx('record',src,dst,a,[tg]);await wait(v.ms);Object.assign(a,{hit:{...R.hit,base:Math.round(R.hit.base*1.15)},st:R.st,also:R.also,vfx:R.vfx,custom:null});return null;}
- if(a.custom==='mirror'){const E=B.E[tg],mv=MOVES[E.q[0]]||MOVES.strike,el=mv.el||'phys';const c=calc(Math.round(E.atk*(mv.m||1)*1.1),el,'',tg,k);
+ if(a.custom==='mirror'){const E=B.E[tg],mv=MOVES[E.q[0]]||MOVES.strike,el=mv.el||'phys';const c=calc(E.atk*Math.min(1.6,mv.m||1)*1.3/(B.P[k].pow||1),el,'',tg,k);
   const v=playVfx('mirrorrec',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,el==='mind'?{m:c.v*2,sub:mv.n}:{h:c.v*2,el:'phys',sub:mv.n});});await wait(v.ms);return 'done';}
  if(a.custom==='prometh'){const E=B.E[tg],took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));for(const s of took){p.fx[s]=E.fx[s];delete E.fx[s];}
   if(took.length)setTimeout(()=>num(k,'Stole '+took.map(s=>STATUS[s].n).join(', '),'#ff8040'),900);return null;}
@@ -4222,6 +4222,8 @@ const _digestV17=digest;
 // guarantee quest targets show up where they live, and bigger parties draw bigger fights
 const _startFightV17=startFight;startFight=function(l){const R=REGIONS[G.region],loc=typeof l==='object'?l:R.locs.find(x=>x.id===l);let keep=null,keepC=null;
  if(loc&&loc.pool&&!loc.boss){keep=loc.pool;const want=Object.entries(G.q||{}).filter(([id,q])=>q.st==='active'&&QUESTS[id]&&QUESTS[id].need.kind==='kill'&&loc.pool.includes(QUESTS[id].need.mob)).map(([id])=>QUESTS[id].need.mob);
+  // creatures a Sequence stronger than the place are a rare meeting, not half the pool
+  if(loc.dz&&Math.random()<.75){const fit=loc.pool.filter(x=>want.includes(x)||!MOBS[x]||MOBS[x].seq>=loc.dz);if(fit.length>1)loc.pool=fit;}
   if(want.length)loc.pool=[...loc.pool,...want,...want];
   const n=actP().length;if(n>=3&&loc.cnt){keepC=loc.cnt;loc.cnt=[Math.min(3,loc.cnt[0]+1),3];}}
  try{return _startFightV17(l);}finally{if(keep)loc.pool=keep;if(keepC)loc.cnt=keepC;}};
@@ -5069,16 +5071,18 @@ const hvar=(k,sp=.12)=>1+((hashS(k)%1000)/1000-.5)*2*sp;  // stable ±spread per
 for(const k in FMUL)FMUL[k]=1;for(const k in MMUL)MMUL[k]=1;
 const isMyst=id=>{const it=ITEMS[id];return it&&(it.slot==='art'||(it.r||0)>=2);};
 const charSeq=k=>{const m=/^c_[a-z]+(\d)$/.exec(k);return m?+m[1]:null;};
+// Until someone in the party is a Beyonder, sellers ask far less for a first formula and its ingredients.
+const firstCut=s=>G&&G.party&&s===9&&G.party.every(m=>m.merc||!m.path)?.18:1;
 function priceOf(id){
  if(ITEMS[id]){if(isMyst(id))return Math.round(APRICE[Math.max(1,ITEMS[id].r||1)]*PND*hvar(id));return null;}
  const cs=charSeq(id);if(cs)return Math.round((CPRICE[cs]||CPRICE[5])*PND*hvar(id,.08));
- if(MATS[id]&&!MATS[id].cons&&MATSEQ[id]&&id!=='water')return Math.round((IPRICE[MATSEQ[id]]||IPRICE[5])*PND*hvar(id));
+ if(MATS[id]&&!MATS[id].cons&&MATSEQ[id]&&id!=='water')return Math.round((IPRICE[MATSEQ[id]]||IPRICE[5])*firstCut(MATSEQ[id])*PND*hvar(id));
  return null;}
 for(const id in ITEMS)if(isMyst(id))ITEMS[id].price=priceOf(id);
 for(const k in MATS){const cs=charSeq(k);if(cs)MATS[k].sell=Math.round(priceOf(k)*.8);}
 const _buyTile34=buyTile;buyTile=function(id,p,...a){const q=priceOf(id);return _buyTile34(id,q!=null?q:p,...a);};
 // formulas: the wiki table, a little different per seller
-const _formulaRow34=formulaRow;formulaRow=function(f,p){const s=+f.slice(-1);return _formulaRow34(f,Math.round((FPRICE[s]||FPRICE[5])*PND*hvar(f+(VEN||CON||''),.07)));};
+const _formulaRow34=formulaRow;formulaRow=function(f,p){const s=+f.slice(-1);return _formulaRow34(f,Math.round((FPRICE[s]||FPRICE[5])*firstCut(s)*PND*hvar(f+(VEN||CON||''),.07)));};
 // a formula you effectively have (you or an ally drank it) counts as known
 function syncFormulas(){if(!G||!G.party)return;G.formulas=G.formulas||{};for(const m of G.party)if(!m.merc&&m.path&&m.seq<10)for(let s=9;s>=m.seq;s--)if(RECIPE[m.path+s])G.formulas[m.path+s]=1;}
 
@@ -6460,6 +6464,9 @@ const _itemDescSc=itemDesc;itemDesc=function(id){const i=ITEMS[id],P=v=>(v>0?'+'
 const fixText=(d,f)=>String(d).replace(/\+(\d+) (HP|Mind)\b/g,(m,n,w)=>`+${Math.max(1,Math.round(n*f))} ${w}`).replace(/\bWard (\d+)\b/g,(m,n)=>`Ward ${Math.max(1,Math.round(n*f))}`);
 const _actorSkillsSc=actorSkills;actorSkills=function(){const p=B.P[B.actor],r=_actorSkillsSc();return p?r.map(a=>a.d&&/^use_/.test(a.id)===false?{...a,d:fixText(a.d,fixOf(p))}:a):r;};
 const _pAbilSc=pAbil;pAbil=function(){const h=_pAbilSc(),m=G.party.find(x=>x.id===AB);return m?fixText(h,fixOf(derived(m))):h;};
+
+// ---- hits raised after the bots' first pass: these pathways finished fights slowest ----
+for(const [id,b] of Object.entries({relic:21,starcurse:23,nitro:11,shadowsummon:19,shadowcurse:15,bloodthorns:13,fleshbomb:18,dawnsword:32,stolenfire:19,silver:14,psylash:12,torture:14}))if(SKILLS[id]&&SKILLS[id].hit)SKILLS[id].hit.base=b;
 // ===== v59: the Tyrant pathway as the party's tank: more endurance, taunts at every Sequence, Grudge (blows taken, paid back by Raging Blow) =====
 for(const c of PATHS.tyrant.caps){c.end=Math.round(c.end*1.25);c.spd=Math.round(c.spd*.88);c.spi=Math.round(c.spi*.92);}
 const _derived59=derived;derived=function(m){const d=_derived59(m);d.defP=Math.min(.6,d.defP);if(m.path==='tyrant'&&!m.merc)d.hp=Math.round(d.hp*1.15);return d;};
@@ -8000,7 +8007,7 @@ Object.assign(SKILLS,{
  interfere:{...SKILLS.interfere,d:'You reach between its spirit and its body, and turn the dial. Strips its buffs · Blinded 2'},
  escapetrick:{...SKILLS.escapetrick,sp:5,tag:'Evade · Ward · Door',d:'You left some time ago. Dodge the next attack · Ward 6 · Door +1',custom:'escapetrick'},
  record:{...SKILLS.record,tag:'Copy an Ally · Another Pathway',d:'Reads out the last attack power an ally used, 15% stronger. If nobody has shown you one, a page at random'},
- mirrorrec:{...SKILLS.mirrorrec,d:'You write its next move down before it makes it, and read it back at double strength'},
+ mirrorrec:{...SKILLS.mirrorrec,d:'You write its next move down before it makes it, and read it back harder than it was written'},
  blink:{...SKILLS.blink,tag:'Heavy Physical · Pierce',d:'Three steps, none of them in between. Ignores Guard and dodge · +25% for each Door standing open · dodge the next attack'},
  travdoor:{...SKILLS.travdoor,tag:'Party Evade · 3 Doors',d:'The Spirit World is a shortcut, if you know who to nod to. The party dodges the next attack · opens all 3 Doors · running away can\'t fail while one stands'},
  pilfer:{...SKILLS.pilfer,tag:'Light Physical · Steal',d:'They check their pocket much later. Steals a few soli · Spoils +1',custom:'pilfer'},
@@ -8408,6 +8415,18 @@ for(const p of PK){const e=PATHS[p].eye,deep=shade(e,-.12),ink=lumOf(e)>150?'#1a
  for(const s of [9,8,7,6,5]){ICONS['potion_'+p+s]=()=>{const d=BOTTLE[s](deep);return {...d,dots:[...markDots(p,6,8,ink),[4,8,HI],[4,9,HI]]};};
   const k='c_'+p+s;ICONS[k]=()=>({c:[Cp([8,8],[8,3.2],5.6,2.2,shade(e,.05),{lit:.15}),Cp([8,8.5],[8,13],5.4,2,shade(e,-.12))],lines:s<=6?[[2,8,5,4,shade(e,.3)],[14,8,11,4,shade(e,.3)]]:[],dots:[...markDots(p,6,6,ink),[6,3,HI],[5,4,HI],...(s<=7?[[8,14,GOLD],[7,14,GOLD],[9,14,GOLD]]:[]),...(s<=5?[[8,1,GOLD],[1,8,GOLD],[15,8,GOLD]]:[])]});
   if(MATS[k])MATS[k].ic=[k,e];}}
+// ======================= no dead ends on the way to a first potion =======================
+// Gem Worms and Darkness Bats also turn up in Tingen, so Apprentice and Secrets Suppliant don't need the Backlund Sewers.
+for(const m of ['darkbat','gemworm']){const l=LOC('tingen','cemetery');if(l&&MOBS[m]&&!l.pool.includes(m))l.pool.push(m);}
+// A group that teaches a Sequence 9 formula hands over its hardest ingredient, once.
+const matHard=k=>{let best=99;for(const R of Object.values(REGIONS))for(const l of R.locs)if(!l.boss)for(const m of l.pool||[])if(MOBS[m])for(const d of MOBS[m].drop||[])if(d[0]===k)best=Math.min(best,(R===REGIONS.tingen?0:3)+(10-l.dz)*2+(10-MOBS[m].seq)+1/d[1]);return best;};
+const _turnInFp=facTurnIn;facTurnIn=function(){const had=new Set(PK.filter(p=>G.formulas[p+9]));_turnInFp();
+ for(const p of PK)if(G.formulas[p+9]&&!had.has(p)){const k=Object.keys(RECIPE[p+9].main).filter(k=>!G.mats[k]).sort((a,b)=>matHard(b)-matHard(a))[0];
+  if(k){addMat(k);save();toast(`They also hand you a ${MATS[k].n}. The rest is up to you.`);}}};
+// leaving a group is for good, so it takes a second click
+let leaveAsk=0;const _leaveFp=leaveFac;leaveFac=function(){if(!G.fac)return;if(Date.now()-leaveAsk>6000){leaveAsk=Date.now();toast(`Leave the ${FACS[G.fac.id].n}? They won't take you back. Press Leave again to be sure.`);return;}leaveAsk=0;_leaveFp();};
+// ordinary street fights pay enough to save up for a first potion
+for(const M of Object.values(MOBS))if(M.seq===10&&!M.boss&&!M.raw)M.gold=Math.round(((M.gold||0)*1.6+.5)*12)/12;
 // The player's own character (coat, hat, hair, skin, dress) in any pose, as plain pixels for the reworked effects.
 // Positions are in art pixels (6px). f, b: front and back hand from its shoulder. feet: [left edge, lift]. hip: [shift, drop].
 const RIGS={

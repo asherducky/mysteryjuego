@@ -10,16 +10,18 @@ const hvar=(k,sp=.12)=>1+((hashS(k)%1000)/1000-.5)*2*sp;  // stable ±spread per
 for(const k in FMUL)FMUL[k]=1;for(const k in MMUL)MMUL[k]=1;
 const isMyst=id=>{const it=ITEMS[id];return it&&(it.slot==='art'||(it.r||0)>=2);};
 const charSeq=k=>{const m=/^c_[a-z]+(\d)$/.exec(k);return m?+m[1]:null;};
+// Until someone in the party is a Beyonder, sellers ask far less for a first formula and its ingredients.
+const firstCut=s=>G&&G.party&&s===9&&G.party.every(m=>m.merc||!m.path)?.18:1;
 function priceOf(id){
  if(ITEMS[id]){if(isMyst(id))return Math.round(APRICE[Math.max(1,ITEMS[id].r||1)]*PND*hvar(id));return null;}
  const cs=charSeq(id);if(cs)return Math.round((CPRICE[cs]||CPRICE[5])*PND*hvar(id,.08));
- if(MATS[id]&&!MATS[id].cons&&MATSEQ[id]&&id!=='water')return Math.round((IPRICE[MATSEQ[id]]||IPRICE[5])*PND*hvar(id));
+ if(MATS[id]&&!MATS[id].cons&&MATSEQ[id]&&id!=='water')return Math.round((IPRICE[MATSEQ[id]]||IPRICE[5])*firstCut(MATSEQ[id])*PND*hvar(id));
  return null;}
 for(const id in ITEMS)if(isMyst(id))ITEMS[id].price=priceOf(id);
 for(const k in MATS){const cs=charSeq(k);if(cs)MATS[k].sell=Math.round(priceOf(k)*.8);}
 const _buyTile34=buyTile;buyTile=function(id,p,...a){const q=priceOf(id);return _buyTile34(id,q!=null?q:p,...a);};
 // formulas: the wiki table, a little different per seller
-const _formulaRow34=formulaRow;formulaRow=function(f,p){const s=+f.slice(-1);return _formulaRow34(f,Math.round((FPRICE[s]||FPRICE[5])*PND*hvar(f+(VEN||CON||''),.07)));};
+const _formulaRow34=formulaRow;formulaRow=function(f,p){const s=+f.slice(-1);return _formulaRow34(f,Math.round((FPRICE[s]||FPRICE[5])*firstCut(s)*PND*hvar(f+(VEN||CON||''),.07)));};
 // a formula you effectively have (you or an ally drank it) counts as known
 function syncFormulas(){if(!G||!G.party)return;G.formulas=G.formulas||{};for(const m of G.party)if(!m.merc&&m.path&&m.seq<10)for(let s=9;s>=m.seq;s--)if(RECIPE[m.path+s])G.formulas[m.path+s]=1;}
 

@@ -105,6 +105,6 @@ function victory(){
  save();
  winNote(lines);
 }
-function defeat(){const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();
+function defeat(){const lost=Math.max(0,Math.min(Math.round(G.money*(G.party.every(m=>m.merc||!m.path)?.1:.25)*12)/12,G.money-1));G.money-=lost;save();
  lossNote(lost);}
 

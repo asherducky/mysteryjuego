@@ -1,6 +1,34 @@
 # Plan: new scaling, and bots that play the game
 
-Status: proposed, nothing built yet.
+Status: built (Dec 22, 2026). The sections below "What was built" are the original plan.
+
+## What was built
+- The table lives in `src/game/core/scaling.js`. Armour kept flat HP and stats and is gated by Sequence instead of becoming a percentage; accessories give percentages.
+- Final numbers, sensible bot. HP is a typical pathway with armour on. Ordinary fight: one foe of your own Sequence. Boss: a digested party of 3. Small samples, so read them as roughly right.
+
+| | HP fresh / full | Ordinary fight, fresh | Digested | One Sequence up | Boss win rate |
+|---|---|---|---|---|---|
+| Mundane | 10 / 18 | 75% | 100% | varies (few fights) | - |
+| Seq 9 | 24 / 33 | 81% | 98% | 19% | - |
+| Seq 8 | 71 / 85 | 99% | 100% | 20% | 69% in 13 rounds |
+| Seq 7 | 172 / 205 | 99% | 100% | 25% | 95% in 11 |
+| Seq 6 | 392 / 462 | 100% | 100% | 38% | 78% in 13 |
+| Seq 5 | 890 / 1,099 | 100% | 100% | - | 54% in 13 |
+
+- Real places send 2 or 3 foes at once, so going alone there is far harder than this table: about 15% fresh and 50 to 70% digested at Seq 7 to 5, measured before the last fixes.
+- Careless play (random moves) wins 28% of Seq 6 boss fights.
+
+### What the three players found, and what changed
+- **The first potion was a wall.** The careful player was still mundane after 154 minutes; the rushing one reached Seq 9 at 198. Now: first formula and ingredients cost about a fifth until someone is a Beyonder, street fights pay more, a group that teaches a Seq 9 formula also gives its hardest ingredient, Darkness Bats and Gem Worms appear in Tingen, and defeat takes 10% (never your last pound).
+- **Door killed Seq 6 foes in one move.** Transcribe counted your Sequence power twice. Fixed.
+- **Slow pathways** (Paragon, Hanged Man, Justiciar, Twilight Giant, Error) hit harder.
+- **Seq 5 beasts in Seq 6 places** are now a rare meeting.
+- **Leaving a group** asks twice.
+
+### Still to watch
+- Seq 7 bosses may now be a little easy.
+- Nobody has yet played naturally from mundane to Seq 7 on the new numbers.
+
 
 ## Where the numbers are now
 Measured in the game: middle value over all 16 pathways, stats at 70% of their cap, no armour, one ordinary foe of the same Sequence. This is a quick sample, not a full balance test.
