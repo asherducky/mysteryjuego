@@ -36,7 +36,36 @@
 ## Future content
 Order is a suggestion; each block can be its own update.
 
-### Next: taming
+### Next: town and UI cleanup
+Found by looking through every Backlund town page on Dec 22, 2026. Do this before taming, which adds a stable to town.
+
+**Wrong text (small, do first)**
+- [ ] Training Hall says "+3% digestion" on every mentor, but training gives none. Remove it, and fix the Digestion tooltip that says training digests. (`src/game/ui/training.js`)
+- [ ] In Backlund the Training Hall page is titled "Apothecary". It takes the 4th building in the list, and Backlund has an extra shop before it. Find the building by id instead. (`training.js` line 5)
+- [ ] The Index says a birth trait adds 10%; it really adds 20%. (`src/game/ui/index.js`, `pages.js`)
+- [ ] The Tracker's empty message reads badly: "You have a formula to follow first, or nothing missing."
+
+**Squished town**
+- [ ] **Wider street that scrolls.** Backlund fits 10 places into one screen. Give each building its full width and a gap, and let the street slide with a drag, the wheel or arrows. Small towns still fit on one screen. (`townPlan` in `src/game/art/places/town.js` shrinks everything to fit)
+- [ ] **Two streets in Backlund.** Main street: bar, clothier, gunsmith, apothecary, jeweller, notice board. Back street: training, home, tracker, side alley.
+- [ ] **Remove the Places list.** It repeats every building in the picture and makes the page almost two screens tall. Show the one-line description when you point at a building. Keep a small "List view" switch for phones and keyboards.
+- [ ] **Tabs under the street:** People, and Pass the time, instead of long stacked boxes. People as portrait cards, those with a quest first.
+- [ ] Name signs on one line, all at the same height. "Ready" tags sit just above their own building instead of floating in the sky.
+
+**Inside the buildings**
+- [ ] **One shared layout for every place:** title and Back to town on one line, room picture, who is speaking, then content. The button now moves around with the length of the text.
+- [ ] **Redraw the rooms.** They are still the old blocky art, and the clothier, gunsmith and jeweller share one room and one shopkeeper. Each gets its own room in the style of the new street. The tracker and bank have no room at all.
+- [ ] **Bigger shop items.** Prices are tiny and get cut off or sit on top of the icon (worst at the Apothecary and on prices over 100). Use cards with icon, name, main stat and a readable price underneath.
+- [ ] **Empty space:** shops use a thin strip and leave most of the page blank. Show the chosen item's details beside the list.
+- [ ] **The bar repeats the people list** from the town page. Make it about rumours and hiring, with people as portraits.
+- [ ] Money shows twice on most pages (top bar and under the title). Keep the top bar.
+- [ ] Prices show empty coins ("0 pounds 14 soli 0 pence") in training and posters. Hide the zeroes everywhere.
+
+**Small screens**
+- [ ] The page never tells phones its size, so they shrink the whole desktop page. Add the viewport tag, then fix what breaks. (`src/battle-body.html`)
+- [ ] The top menu runs off the right edge in narrow windows, hiding Settings and Menu.
+
+### After that: taming
 Any non-boss animal (about 98 of them) can be weakened in a fight, tamed, named, and put in a party slot. A town stable holds the ones you leave behind. Bosses, elites, people, undead and spirits can't be tamed.
 - [ ] **Growth:** a beast has the same five stats and grows by fighting, up to a cap set by its Sequence. No digestion, no potions, no gear.
 - [ ] **Moves:** it keeps its own moves and art. Its strength comes from the stat cap, because allies have whole pathways and a beast's kit is plainer.
