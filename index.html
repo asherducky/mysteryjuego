@@ -6348,7 +6348,7 @@ WPN('knuckles','Brass Knuckles',5,96,'blunt','punch',8,0,{shots:2,hf:.62},X_('Up
 // ---- blades ----
 WPN('knife','Hunting Knife',5,96,'blade','slash',5,0,{},X_('Hamstring','Bleed','A low cut behind the knee. Bleeding 3',{ch:'low',wmul:.9,cd:2,st:{k:'bleed',v:3}}));
 WPN('punchdag','Punch Daggers',5,92,'blade','punch',34,1,{shots:3,hf:.45},X_('Pincushion','5 Hits','Five short stabs, all in the same place',{ch:'flurry',shots:5,hf:.42,acc:90}));
-WPN('silverdagger','Silver Dagger',7,95,'blade','thrust',34,1,{mindHit:3,holy:1.4},X_('Pin the Shadow','Mind · Bind Spirits','Nail its shadow to the ground. Half Mind damage; spirits and undead lose a turn',{ch:'pin',wmul:.8,mindMul:3,after:'pin'}));
+WPN('silverdagger','Silver Dagger',7,95,'blade','thrust',34,1,{mindHit:5,holy:1.4},X_('Pin the Shadow','Mind · Bind Spirits','Nail its shadow to the ground. Half Mind damage; spirits and undead lose a turn',{ch:'pin',wmul:.8,mindMul:3,after:'pin'}));
 WPN('swordcane','Sword Cane',8,92,'blade','thrust',28,1,{},X_('Draw and Cut','Heavy','The blade leaves the cane already moving',{ch:'draw',wmul:1.9,cd:2}));
 WPN('rapier','Duelling Rapier',9,98,'blade','thrust',52,1,{spd:1},X_('Riposte','Stance · Counter','The next blow against you is turned aside, and answered',{ch:'stance',tg:'self',after:'riposte'}));
 WPN('cutlass','Sailor\'s Cutlass',10,88,'blade','slash',38,0,{},X_('Boarding Rush','2 Hits','Shoulder first, then the blade twice',{ch:'cross',shots:2,hf:.85}));
@@ -6357,26 +6357,26 @@ WPN('cleaver','Butcher\'s Cleaver',10,84,'blade','chop',16,0,{},X_('Carve','×2 
 WPN('hatchet','Boarding Axe',12,84,'blade','chop',44,0,{},X_('Split the Guard','Break Ward','Strips Ward and Guard before it lands',{ch:'chop',wmul:1.5,before:'split'}));
 WPN('harpoon','Whaling Harpoon',14,82,'blade','thrust',60,1,{},X_('Reel In','Expose','Throw, hook, haul. Exposed 2, and it acts last this round',{ch:'reel',wmul:1.3,after:'last',st:{k:'exposed',v:2}}));
 WPN('scythe','Reaping Scythe',15,84,'blade','slash',0,2,{},X_('Harvest','×2 Below 40% HP','Corn is cut when it is ready',{ch:'harvest',wmul:1.2,mod:'harvest'}));
-WPN('greatsword','Feysac Greatsword',21,80,'blade','chop',0,2,{spd:-2},X_('Overhead Cleave','Huge · Exposes You','Everything into one swing. You are Exposed 1',{ch:'cleave',wmul:2.1,cd:4,after:'open'}));
-WPN('axe','Axe of Hurricane',14,87,'blade','axe',0,2,{note:'+2 Speed · 15% numb · 5% lightning (50% in a storm)'},X_('Hurricane Throw','2 Hits · All','The axe goes round the room and comes back to your hand',{ch:'throw',tg:'foes',shots:2,hf:.55,acc:90,cd:4}));
+WPN('greatsword','Feysac Greatsword',18,80,'blade','chop',0,2,{spd:-2},X_('Overhead Cleave','Huge · Exposes You','Everything into one swing. You are Exposed 1',{ch:'cleave',wmul:1.9,cd:4,after:'open'}));
+WPN('axe','Axe of Hurricane',14,87,'blade','axe',0,2,{note:'+2 Speed · 15% numb · 5% lightning (50% in a storm)'},X_('Hurricane Throw','2 Hits · All','The axe goes round the room and comes back to your hand',{ch:'throw',tg:'foes',shots:2,hf:.45,acc:90,cd:4}));
 // ---- guns ----
 WPN('derringer','Pocket Derringer',9,88,'gun','gun',30,0,{},X_('Up the Sleeve','Sure Hit','It was in your hand the whole time. Cannot miss',{ch:'quick',wmul:1.9,acc:999,cd:4}));
 WPN('revolver','Revolver',6,82,'gun','gun',24,0,{shots:2,hf:.66},X_('Fan the Hammer','6 Shots','Empty the cylinder. Wild, but a lot of lead',{ch:'fan',shots:6,hf:.42,acc:66,cd:4}));
 WPN('heavyrev','Heavy Revolver',9,78,'gun','gun',60,1,{shots:2,hf:.68},X_('Through and Through','Pierce · 2 Foes','A round heavy enough to need two people to stop it',{ch:'pierce',tg:'foes',max:2,wmul:1.25}));
-WPN('shotgun','Hunting Shotgun',14,80,'gun','gun',58,1,{pel:6,tot:1.15},X_('Both Barrels','12 Pellets · All','Twelve pellets shared among whoever is in front of you',{ch:'blast',tg:'foes',pel:12,tot:2,acc:78,cd:4}));
-WPN('rifle','Bolt-Action Rifle',18,90,'gun','gun',95,1,{spd:-1},X_('Called Shot','Huge','Breathe out. Wait. Now',{ch:'snipe',wmul:2.1,acc:105,cd:4}));
+WPN('shotgun','Hunting Shotgun',14,80,'gun','gun',58,1,{pel:6,tot:1.15},X_('Both Barrels','12 Pellets · All','Twelve pellets shared among whoever is in front of you',{ch:'blast',tg:'foes',pel:12,tot:1.7,acc:78,cd:4}));
+WPN('rifle','Bolt-Action Rifle',12,90,'gun','gun',95,1,{spd:-1},X_('Called Shot','Huge','Breathe out. Wait. Now',{ch:'snipe',wmul:2,acc:105,cd:4}));
 WPN('crossbow','Repeating Crossbow',7,86,'gun','bolt',72,1,{shots:3,hf:.46},X_('Barbed Bolts','3 Bolts · Bleed','Barbs go in easier than they come out. Bleeding 3',{ch:'fan',shots:3,hf:.6,st:{k:'bleed',v:3}}));
-WPN('repeater','Steam Repeater',10,74,'gun','gun',0,2,{shots:5,hf:.36,spd:-2,lore:'Backlund engineering. It hisses between bursts.'},X_('Empty the Drum','10 Shots · All','Hold the trigger until it stops',{ch:'spray',tg:'foes',shots:10,hf:.32,share:1,acc:70,cd:4}));
-WPN('knell','Death Knell',14,86,'gun','gun',0,3,{pel:8,tot:1.7},X_('Slaughter','16 Pellets · Costs HP','The gun wants this more than you do. −8% HP',{ch:'blast',pel:16,tot:3.2,acc:84,cd:4,before:'blood'}));
+WPN('repeater','Steam Repeater',10,74,'gun','gun',0,2,{shots:5,hf:.24,spd:-2,lore:'Backlund engineering. It hisses between bursts.'},X_('Empty the Drum','10 Shots · All','Hold the trigger until it stops',{ch:'spray',tg:'foes',shots:10,hf:.25,share:1,acc:70,cd:4}));
+WPN('knell','Death Knell',14,86,'gun','gun',0,3,{pel:8,tot:1.2},X_('Slaughter','16 Pellets · Costs HP','The gun wants this more than you do. −8% HP',{ch:'blast',pel:16,tot:2.3,acc:84,cd:4,before:'blood'}));
 // ---- weapons that strike the mind ----
-WPN('fork','Silver Tuning Fork',6,95,'focus','wave',30,1,{el:'mind'},X_('Dissonance','All · Mind','One wrong note, held until something gives',{ch:'waves',tg:'foes',el:'mind',wmul:.85}));
-WPN('ritualknife','Ritual Knife',6,93,'blade','slash',55,1,{mindHit:4},X_('Cut the Thread','Mind','Not the body. The thing holding it up',{ch:'thread',el:'mind',wmul:2.2}));
-WPN('lantern','Medium\'s Lantern',9,95,'focus','wave',0,2,{el:'mind',lore:'The flame leans toward the dead.'},X_('Show Them','Mind · Reveal','Lift the shutter and let them see what stands behind you. Revealed 3',{ch:'lamp',el:'mind',wmul:1.7,st:{k:'revealed',v:3}}));
+WPN('fork','Silver Tuning Fork',9,95,'focus','wave',30,1,{el:'mind'},X_('Dissonance','All · Mind','One wrong note, held until something gives',{ch:'waves',tg:'foes',el:'mind',wmul:.85}));
+WPN('ritualknife','Ritual Knife',6,93,'blade','slash',55,1,{mindHit:7},X_('Cut the Thread','Mind','Not the body. The thing holding it up',{ch:'thread',el:'mind',wmul:2.2}));
+WPN('lantern','Medium\'s Lantern',12,95,'focus','wave',0,2,{el:'mind',lore:'The flame leans toward the dead.'},X_('Show Them','Mind · Reveal','Lift the shutter and let them see what stands behind you. Revealed 3',{ch:'lamp',el:'mind',wmul:1.7,st:{k:'revealed',v:3}}));
 WPN('violin','Dirge Violin',12,94,'focus','wave',0,2,{el:'mind',spd:1,lore:'Strung with something that was never a cat.'},X_('Danse Macabre','All · Mind · Weaken','Nobody dances to it twice. Weakened 1',{ch:'waves',tg:'foes',el:'mind',wmul:.8,cd:4,st:{k:'weak',v:1}}));
 WPN('dreamcutter','Dream-Cutter',13,89,'blade','slash',0,3,{mindHit:9,lore:'It has never been sharpened. It has never needed to be.',draw:'You sleep badly: −6 max HP.',hp:-6,glow:'#c0a0ff'},X_('Waking Cut','HP and Mind','Cuts the sleeper and the dream together',{ch:'cross',shots:2,hf:.8,mindMul:1.4,cd:3}));
-WPN('skull','Whispering Skull',17,96,'focus','wave',0,3,{el:'mind',lore:'It knows a great many names.',draw:'It talks at night: −8 max Mind.',mind:-8,glow:'#a0e0c0'},X_('It Knows Your Name','Mind · Daze','It says the name. 50% the foe loses a turn',{ch:'name',el:'mind',wmul:1.7,cd:4,st:{k:'panic',v:1,ch:.5,lab:'Named'}}));
+WPN('skull','Whispering Skull',15,96,'focus','wave',0,3,{el:'mind',lore:'It knows a great many names.',draw:'It talks at night: −8 max Mind.',mind:-8,glow:'#a0e0c0'},X_('It Knows Your Name','Mind · Daze','It says the name. 50% the foe loses a turn',{ch:'name',el:'mind',wmul:1.7,cd:4,st:{k:'panic',v:1,ch:.5,lab:'Named'}}));
 // ---- mystical damage to the body ----
-WPN('grimoire','Annotated Grimoire',8,96,'focus','bolt2',60,1,{el:'spirit'},X_('Read Aloud','Spirit','The margin notes are the dangerous part',{ch:'pages',el:'spirit',shots:4,hf:.5}));
+WPN('grimoire','Annotated Grimoire',12,96,'focus','bolt2',60,1,{el:'spirit'},X_('Read Aloud','Spirit','The margin notes are the dangerous part',{ch:'pages',el:'spirit',shots:4,hf:.5}));
 WPN('sunmace','Sun-Blessed Mace',14,86,'blunt','smash',0,2,{el:'spirit',holy:1.4,lore:'Warm to the touch, even in Amantha.'},X_('Consecrate','Spirit · Heal Party','Light comes up out of the ground. Your party heals 8%',{ch:'pillar',el:'spirit',wmul:1.4,cd:4,after:'bless'}));
 WPN('stormrod','Stormglass Rod',14,93,'focus','arc',0,2,{el:'spirit',lore:'A storm in a glass, and the glass is cracked.'},X_('Arc','Chain · All','Hits one foe, then jumps to the rest for half',{ch:'chain',tg:'foes',el:'spirit',wmul:1.3,chain:1}));
 delete ITEMS.knell.shots;

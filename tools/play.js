@@ -31,6 +31,15 @@ async function table(style='sensible',n=16){
   if(paths.length>1){const v=paths.map(p=>[p,[...res[p].f,...res[p].e,...res[p].u]]).map(([p,a])=>[p,a.filter(x=>x.win).length/a.length,med(a.map(x=>x.rounds))]).sort((a,b)=>b[1]-a[1]);console.log('       '+v.map(([p,x,q])=>`${p} ${pct(x)}·${q}r`).join('  '));}}
  process.exit();}
 
+// every weapon in the same hands: no pathway skills, only the basic attack and the special. Share of an ordinary foe's life taken per turn.
+async function weapons(n=24){const g=boot(),{ev}=g;ev('newSlot(3);finishCreator()');const W=ev("Object.keys(ITEMS).filter(i=>ITEMS[i].slot==='weapon')");
+ const seqs=(process.env.SEQ||'10,8,6,5').split(',').map(Number),who=(process.env.WHO||'giant,hermit').split(','),out=[];
+ for(const w of W){const row={w,r:ev(`ITEMS['${w}'].r||0`),c:[]};for(const s of seqs)for(const p of s===10?['x']:who){let d=0,t=0,win=0,at=0,au=0,odd='';for(const k in LEARN)delete LEARN[k];
+   for(let i=0;i<n;i++){ev(`(()=>{const m=me();G.party=[m];G.act=null;m.path=null;m.seq=0;m.wm={'${w}':50};m.art=null;m.acc=null;m.pas=[];if(${s}<10){dbgSeq(m,'${p}',${s});m.dig=60;}m.slots=[];m.slotPos=null;m.wm={'${w}':50};m.weapon='${w}';m.body='wool';const c=capsOf(m);for(const k in STATS)m.st[k]=c[k]*.92;G.region='tingen';BOT.P=Object.keys(MOBS).filter(k=>MOBS[k].seq===${s}&&!MOBS[k].boss&&!MOBS[k].raw&&!MOBS[k].raid);const cnt=${i%2?1:2};startFight({id:'t',n:'t',d:'',boss:Array.from({length:cnt},()=>rand(BOT.P)),scene:'street',dz:${s},bty:1});})()`);
+    const r=await fight(g,'sensible');d+=r.dealt;t+=r.turns;win+=r.win?1:0;if(r.crash)odd=r.crash;}
+   const L=Object.entries(LEARN),x=id=>{const e=L.find(([k])=>k.endsWith(':'+id));return e?Math.round(e[1].v*100):0;},sp=L.find(([k])=>/:sp_/.test(k));row.c.push([Math.round(d/t*100),x('atk'),sp?Math.round(sp[1].v*100):0,Math.round(win/n*100),odd]);}out.push(row);}
+ console.log('weapon'.padEnd(14)+seqs.flatMap(s=>s===10?['mundane']:who.map(p=>p+s)).map(x=>x.padEnd(20)).join('')+'  (per turn % · basic/special · wins)');
+ out.sort((a,b)=>b.c.reduce((x,c)=>x+c[0],0)-a.c.reduce((x,c)=>x+c[0],0));for(const o of out)console.log((o.w+' r'+o.r).padEnd(14)+o.c.map(c=>`${c[0]} · ${c[1]}/${c[2]} · ${c[3]}%${c[4]?'!':''}`.padEnd(20)).join(''));process.exit();}
 async function play(name,cmds){
  const dir=path.join(__dirname,'saves'),file=path.join(dir,name.replace(/\W/g,'')+'.json');fs.mkdirSync(dir,{recursive:true});
  const g=boot(),{ev,until,clock,els,box}=g;let S={t:clock.t,play:0,wins:0,loss:0,links:[],marks:[],log:{}};
@@ -69,4 +78,4 @@ async function play(name,cmds){
   milestone();}
  S.t=clock.t;S.G=JSON.parse(ev('JSON.stringify(G)'));for(const v of ['TAB','VEN','CON','TM'])S[v]=ev(v);S.learn=LEARN;fs.writeFileSync(file,JSON.stringify(S));process.exit();}
 
-if(mode==='table')table(rest[0],+rest[1]||16);else if(mode==='play')play(rest[0]||'game',rest.slice(1));else console.log(fs.readFileSync(__filename,'utf8').split('\n').slice(0,5).join('\n'));
+if(mode==='table')table(rest[0],+rest[1]||16);else if(mode==='weapons')weapons(+rest[0]||24);else if(mode==='play')play(rest[0]||'game',rest.slice(1));else console.log(fs.readFileSync(__filename,'utf8').split('\n').slice(0,5).join('\n'));
