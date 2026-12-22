@@ -62,7 +62,7 @@ Object.assign(MOBS,{
   {boss:1,human:1,gold:400,drop:[['c_giant6',1],['silverpaw',.6],['dawnbreast',.6]]}),
  gatekeeper:MB('The Gatekeeper',5,1100,800,27,13,['turnkey','tolldead','spirithands','strike','spirithands'],P_('#4a4a52','#9ab8b0',{hat:'hood',robe:1,long:1,big:1,skin:'#a8b0a8',hair:'#2a2a2a'}),
   {boss:1,human:1,gold:700,drop:[['c_death5',1],['thousandcore',.6],['wandererskull',.6]]})});
-SKILLS.lockkey={n:'Turn the Key',sp:4,tg:'foe',tag:'Seal · 2 Turns',d:'Lock it where it stands: it loses its next 2 turns. Costs 8 Mind',st:{k:'panic',v:2,lab:'Locked'},selfMind:8,vfx:'lockkey',art:1};
+SKILLS.lockkey={n:'Turn the Key',sp:4,tg:'foe',tag:'Seal · 2 Turns',d:'Lock it where it stands: it loses its next 2 turns. Costs 12% of your Mind',st:{k:'panic',v:2,lab:'Locked'},selfMind:12,vfx:'lockkey',art:1};
 ITEMS.keyring={slot:'art',n:'Ring of Iron Keys',ic:['coin',{a:'#6a6a70',b:'#2a2a30',c:'#c0c8d0',d:'#9ab8b0'}],mind:6,move:'lockkey',price:0,r:4,myst:1,draw:'Turn the Key costs 8 Mind.',lore:'Every key fits a door that is no longer there. One of them is warm.',glow:'#9ab8b0'};
 const _enemyAct55=enemyAct;enemyAct=async function(k){const e=B.E[k];if(!e||e.fx.frenzy||e.fx.panic)return _enemyAct55(k);
  if(e.id==='hrolf'&&!e.usedLL&&e.hp<e.max*.3&&e.q[0]!=='lastlight2'){e.usedLL=1;e.q.unshift('lastlight');}

@@ -72,7 +72,7 @@ const _customB2=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  return _customB2(a,k,tg,src,dst,tgs);};
 const _performB2=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.P[k],id=a&&a.id;if(!p)return _performB2(a,tg);
  if(BLESS.has(id)){p.fx.daylight=Math.min(5,(p.fx.daylight||0)+1);num(k,`Daylight ×${p.fx.daylight}`,STATUS.daylight.c);}
- if(id==='holylight'){const n=p._dl=p.fx.daylight||0;delete p.fx.daylight;if(n)at(1300,()=>{if(!B||B.over)return;for(const x of aliveP()){const Q=B.P[x],g=Math.round(4*n*(p.pow||1));Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'daylight');}});}
+ if(id==='holylight'){const n=p._dl=p.fx.daylight||0;delete p.fx.daylight;if(n)at(1300,()=>{if(!B||B.over)return;for(const x of aliveP()){const Q=B.P[x],g=Math.round(4*n*fixOf(p));Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'daylight');}});}
  const dig={gravespade:[1,1050],langdead:[1,1050],deathmark:[2,900]}[id];if(dig&&B.E[tg])at(dig[1],()=>digGrave(tg,dig[0]));
  return _performB2(a,tg);};
 // whoever dies in a grave you dug gets up again for you

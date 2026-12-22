@@ -48,9 +48,9 @@ async function perform(a,tg){
  if(a.id==='atk'){p.used.atk=1;await basicAttack(ITEMS[a.w],src,dst,k,tg);}
  else{
   if(a.id!=='guard'&&a.id!=='patch'&&!a.art)p.used.skill=(p.used.skill||0)+1;actEv(p.m,'skill:'+a.id);
-  if(a.selfHp){p.hp=Math.max(0,p.hp-a.selfHp);num(k,'-'+a.selfHp,EL.phys,'artifact');if(p.hp<=0){U[k].dying=1;num(k,'Torn apart','#ff3060');}}
-  if(a.selfMind){p.mind=Math.max(1,p.mind-a.selfMind);num(k,'-'+a.selfMind,EL.mind,'artifact');}
-  if(a.partyMind)for(const q of aliveP()){const Q=B.P[q];Q.mind=Math.max(1,Q.mind-a.partyMind);}
+  if(a.selfHp){const c=Math.max(1,Math.round(p.max*a.selfHp/100));p.hp=Math.max(0,p.hp-c);num(k,'-'+c,EL.phys,'artifact');if(p.hp<=0){U[k].dying=1;num(k,'Torn apart','#ff3060');}}
+  if(a.selfMind){const c=Math.max(1,Math.round(p.mmax*a.selfMind/100));p.mind=Math.max(1,p.mind-c);num(k,'-'+c,EL.mind,'artifact');}
+  if(a.partyMind)for(const q of aliveP()){const Q=B.P[q];Q.mind=Math.max(1,Q.mind-Math.max(1,Math.round(Q.mmax*a.partyMind/100)));}
   const tgs=a.tg==='foes'?aliveE():a.tg==='party'?aliveP():[tg];
   const cr=a.custom?await customMove(a,k,tg,src,dst,tgs):null;if(cr==='end')return;
   if(cr==='done'){}else if(a.special==='trap'){const E=B.E[tg],d=E.seq-p.seq,ch=d>0?1:d===0?.5:.25;E.fx.trap=calc(10,'phys','trap',tg,k,'phy').v;E.trapCh=ch;
@@ -63,8 +63,8 @@ async function perform(a,tg){
    await wait(v.ms);
    tgs.forEach((t,i)=>{if(hits&&v.q&&i>0)hits[i].forEach(hv=>applyHit(t,hv));
     const S=ST(t);if(!S||S.gone||S.hp<=0)return;if(hits&&hits[i]&&hits[i].every(hv=>hv.txt))return;
-    for(const st of [a.st,a.also].filter(Boolean)){if(st.ch&&Math.random()>st.ch){num(t,'Resisted','#9a96a4');continue;}S.fx[st.k]=Math.max(S.fx[st.k]||0,st.v);num(t,st.lab||STATUS[st.k].n,STATUS[st.k].c);if(st.k==='panic'&&isFoe(t))fxZzz(U[t]);}
-    if(a.heal){{const hp_=Math.round((a.heal.hp||0)*((B.P[k]||{}).pow||1)),mn_=Math.round((a.heal.mind||0)*((B.P[k]||{}).pow||1));if(hp_){S.hp=Math.min(S.max,S.hp+hp_);num(t,'+'+hp_,EL.heal,'HP');}if(mn_){S.mind=Math.min(S.mmax,S.mind+mn_);num(t,'+'+mn_,EL.mind,'Mind');}}}});
+    for(const st of [a.st,a.also].filter(Boolean)){if(st.ch&&Math.random()>st.ch){num(t,'Resisted','#9a96a4');continue;}S.fx[st.k]=Math.max(S.fx[st.k]||0,st.k==='ward'?Math.round(st.v*fixOf(B.P[k])):st.v);num(t,st.lab||STATUS[st.k].n,STATUS[st.k].c);if(st.k==='panic'&&isFoe(t))fxZzz(U[t]);}
+    if(a.heal){{const hp_=Math.round((a.heal.hp||0)*fixOf(B.P[k])),mn_=Math.round((a.heal.mind||0)*fixOf(B.P[k]));if(hp_){S.hp=Math.min(S.max,S.hp+hp_);num(t,'+'+hp_,EL.heal,'HP');}if(mn_){S.mind=Math.min(S.mmax,S.mind+mn_);num(t,'+'+mn_,EL.mind,'Mind');}}}});
    if(a.money&&hits&&hits[0].some(x=>x.h)){const g=Math.round((1+Math.random()*3)*12)/12;B.loot.money+=g;num(k,'+'+cashT(g),'#e0c870');}
   }
  }
@@ -77,7 +77,7 @@ async function enemyAct(k){
   if(Math.random()<ch){shakeT=8;fx2({k:'beartrap',x:src.x,y:src.y-PX,life:40,snap:0});for(let i=0;i<16;i++)P({kind:'mote',x:src.x,y:src.y-20,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,g:.15,life:35,col:'#c8a070'});
    applyHit(k,{h:d,el:'phys',sub:'trap'});num(k,'Trapped!','#d8b070');G.party.forEach(m=>actEv(m,'trapped'));await wait(900);return;}
   num(k,'Sees through the trap','#9a96a4');await wait(600);}
- if(M.self){e.fx.ward=(e.fx.ward||0)+8;P({kind:'ring',x:src.x,y:src.y,life:30,col:'#c4ecff'});num(k,'Ward','#c4ecff');await wait(700);return;}
+ if(M.self){e.fx.ward=(e.fx.ward||0)+Math.max(1,Math.round(e.max*(e.boss?.05:.14)));P({kind:'ring',x:src.x,y:src.y,life:30,col:'#c4ecff'});num(k,'Ward','#c4ecff');await wait(700);return;}
  const taunter=aliveP().find(x=>B.P[x].fx.taunt);
  const targets=M.all?aliveP():[taunter||(typeof pickTarget==='function'?pickTarget():rand(aliveP()))];if(!targets[0])return;
  const vals=targets.map(tk=>{const tp=B.P[tk];if(tp.fx.sense&&!M.all&&!M.pierce){delete tp.fx.sense;actEv(tp.m,'dodge');return {txt:'Dodged!'};}

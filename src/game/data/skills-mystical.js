@@ -4,7 +4,7 @@ Object.assign(SKILLS,{
  travel:{n:'Travel',sp:0,tg:'self',tag:'Escape',d:'Step through the spirit world and leave the fight. No loot, no penalty',custom:'travel',vfx:'travel',art:1},
  wine:{n:'Drink Deep',sp:0,tg:'self',tag:'Restore',d:'+8 Spirit, +10 Mind. A second drink: −40% Speed',custom:'wine',vfx:'wine',art:1},
  keyphase:{n:'Through the Wall',sp:2,tg:'self',tag:'Evade',d:'Pass into the wall: dodge the next attack',st:{k:'sense',v:1},vfx:'keyphase',art:1},
- purify:{n:'Purify',sp:4,tg:'foes',tag:'Medium Spirit · All',d:'Costs 4 Mind. Double damage to undead',hit:{el:'spirit',base:9,acc:100},selfMind:4,custom:'holy',vfx:'purify',art:1},
+ purify:{n:'Purify',sp:4,tg:'foes',tag:'Medium Spirit · All',d:'Costs 7% of your Mind. Double damage to undead',hit:{el:'spirit',base:9,acc:100},selfMind:7,custom:'holy',vfx:'purify',art:1},
  misfortune:{n:'Misfortune',sp:3,tg:'foes',tag:'Unlucky · All',d:'Foes −25% hit for 2 rounds. You are Unlucky for 1',st:{k:'unlucky',v:2},custom:'misfortune',vfx:'misfortune',art:1},
  pacify:{n:'Pacify',sp:3,tg:'foe',tag:'Daze',d:'70% it loses its next turn. 30% you do too',st:{k:'panic',v:1,ch:.7,lab:'Pacified'},custom:'pacify',vfx:'pacify',art:1},
  bugle:{n:'Sleep Melody',sp:4,tg:'foes',tag:'Sleep · All',d:'40% for each foe to fall asleep',st:{k:'panic',v:1,ch:.4,lab:'Asleep'},vfx:'bugle',art:1},

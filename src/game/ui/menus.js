@@ -37,13 +37,13 @@ function mobPrev(cid,k,box){const c=$(cid);if(!c)return;const M=MOBS[k];if(!M||!
 let IXSEL={},IXS={foes:'name',mats:'name',items:'rarity'},IXF={foes:'all',mats:'all',items:'all'},IXR='all';
 const SEQSORT=m=>m.seq==null?10:m.seq;
 function ixDetail(kind,k){
- if(kind==='foes'){const m=MOBS[k];const w=mobWhere(k);const won=G.kills[k]||0;
+ if(kind==='foes'){const m=MOBS[k],nb=foeNums(m,null,actP().length);const w=mobWhere(k);const won=G.kills[k]||0;
   const drops=(m.drop||[]).map(([d,c])=>`${MATS[d]?MATS[d].n:d} ${Math.round(c*100)}%`).concat(m.rogue?['its pathway\'s Seq 9 Characteristic 50%']:[],m.char9?['a Seq 9 Characteristic 25%']:[],(m.art||[]).map(([a,c])=>`${ITEMS[a].n} ${Math.round(c*100)}%`));
   AFTER.push(()=>mobPrev('ixbig',k));
   const R=(a,b)=>`<div class="row"><span class="small">${a}</span><span>${b}</span></div>`;
   return `<div class="v33d"><canvas id="ixbig" width="160" height="160"></canvas><h3 style="color:#e8a49a">${m.n}</h3>
    <div class="small">${SEQN(m.seq)}${m.boss?' · Boss':''}${m.undead?' · Undead':''}${m.raid?' · Raid':''}${m.weather?` · ${m.weather.split(' ').map(x=>WEATHER[x].n).join('/')} only`:''}</div>
-   <div style="margin-top:8px">${R('HP',m.hp)}${R('Mind',m.mind)}${R('Breaks first in',(q=>q<.8?'Mind':q>1.15?'Body':'Either')(Math.pow(m.mind/m.hp,1.35)))}${R('Attack',m.atk)}${R('Speed',m.spd)}${m.dodge?R('Dodge',m.dodge+'%'):''}${R('Defeated',won)}</div>
+   <div style="margin-top:8px">${R('HP',nb.hp)}${R('Mind',nb.mind)}${R('Breaks first in',(q=>q<.8?'Mind':q>1.15?'Body':'Either')(Math.pow(m.mind/m.hp,1.35)))}${R('Attack',nb.atk)}${R('Speed',m.spd)}${m.dodge?R('Dodge',m.dodge+'%'):''}${R('Defeated',won)}</div>
    <p class="small" style="margin-top:8px"><span style="color:#c9a24a">Moves</span><br>${[...new Set(m.moves)].map(x=>MOVES[x]?MOVES[x].n:x).join(', ')}</p>
    <p class="small"><span style="color:#c9a24a">Drops</span><br>${drops.join('<br>')||'—'}<br>${cashT(m.gold)}</p>
    <p class="small"><span style="color:#c9a24a">Found in</span><br>${w.length?w.map(o=>`${o.l} <span style="color:#6a6474">· ${o.r}</span>`).join('<br>'):'Somewhere special'}</p></div>`;}
@@ -66,7 +66,7 @@ const _pIndex33=pIndex;pIndex=function(){
  if(cur==='foes'){const all=Object.keys(MOBS).filter(k=>!k.startsWith('duel_'));keys=all.filter(k=>G.seen[k]);unseen=all.length-keys.length;
   const regs=[...new Set(keys.flatMap(k=>mobWhere(k).map(o=>o.r)))];
   keys=keys.filter(k=>{const m=MOBS[k];if(IXF.foes==='boss'&&!m.boss)return false;if(IXF.foes==='undead'&&!m.undead)return false;if(IXF.foes==='beyonder'&&!(m.seq<10))return false;if(IXR!=='all'&&!mobWhere(k).some(o=>o.r===IXR))return false;return true;});
-  const so={name:(a,b)=>MOBS[a].n.localeCompare(MOBS[b].n),sequence:(a,b)=>SEQSORT(MOBS[b])-SEQSORT(MOBS[a])||MOBS[a].n.localeCompare(MOBS[b].n),defeated:(a,b)=>(G.kills[b]||0)-(G.kills[a]||0),danger:(a,b)=>(MOBS[b].hp*pw(MOBS[b].seq))-(MOBS[a].hp*pw(MOBS[a].seq))}[IXS.foes]||(()=>0);keys.sort(so);
+  const so={name:(a,b)=>MOBS[a].n.localeCompare(MOBS[b].n),sequence:(a,b)=>SEQSORT(MOBS[b])-SEQSORT(MOBS[a])||MOBS[a].n.localeCompare(MOBS[b].n),defeated:(a,b)=>(G.kills[b]||0)-(G.kills[a]||0),danger:(a,b)=>foeNums(MOBS[b]).hp-foeNums(MOBS[a]).hp}[IXS.foes]||(()=>0);keys.sort(so);
   bar=`<div class="v33bar"><span class="small">Sort</span>${['name','sequence','danger','defeated'].map(s=>v33chip(IXS.foes,s,s,'IXS.foes')).join('')}<span class="small" style="margin-left:10px">Show</span>${[['all','All'],['beyonder','Beyonders'],['boss','Bosses'],['undead','Undead']].map(([v,n])=>v33chip(IXF.foes,v,n,'IXF.foes')).join('')}</div>
    <div class="v33bar"><span class="small">Region</span>${v33chip(IXR,'all','Everywhere','IXR')}${regs.map(r=>`<span class="opt ${IXR===r?'on':''}" onclick="IXR=${esc(JSON.stringify(r))};page()">${r}</span>`).join('')}</div>`;
   AFTER.push(()=>keys.forEach(k=>mobPrev('ixm_'+k,k)));
@@ -149,7 +149,7 @@ function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor
  const rows=[[cell('atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
   m.merc?[0,1,2,3].map(i=>merc[i]?cell(merc[i],'—'):'—'):[0,1,2,3].map(i=>i<n?(sl[i]?cell(sl[i],'Empty slot'):'Empty slot'):'Locked'),
   [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':'Slot 6 · soon',art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
- const items=list.map((a,i)=>a.custom==='item'&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));
+ const items=list.map((a,i)=>(a.custom==='item'||a.id==='use_potion')&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));
  let rest=list.map((a,i)=>i).filter(i=>!used.has(i));
  if(V56ACT!==B.actor){V56ACT=B.actor;V56ITEMS=false;V56F=null;}
  if(V56ITEMS){rows.length=0;const all=[...items];for(let i=0;i<Math.max(1,Math.ceil((all.length+1)/4));i++)rows.push(all.slice(i*4,i*4+4));const last=rows[rows.length-1];while(last.length<3)last.push(rows.length===1&&!all.length&&!last.length?'No battle items':'');last.push({sp:'back'});rest=[];}
@@ -204,13 +204,13 @@ const _tileMat33=tileMat;tileMat=function(k,n,extra='',tipx=''){const t=_tileMat
 const _page33=page;page=function(...a){const prev=TAB;const r=_page33.apply(this,a);if((a[0]&&a[0]!==prev)||TAB!=='equip')invClose();else if(INVSEL)invDraw();return r;};
 
 // ---------- APOTHECARY: battle items as tiles, same as water ----------
-const _buyMat33=buyMat;buyMat=function(k,p){if(MATS[k]&&MATS[k].cons&&(G.mats[k]||0)>=3){toast('You can carry 3 of each battle item.');return;}return _buyMat33(k,p);};
+const _buyMat33=buyMat;buyMat=function(k,p){if(MATS[k]&&MATS[k].cons&&(G.mats[k]||0)>=CARRY){toast('You can carry 5 of each battle item.');return;}return _buyMat33(k,p);};
 const _pApoth33=pApoth;pApoth=function(){let h=_pApoth33();const i=h.indexOf('<div class="box" style="margin-top:12px"><b>For the road</b>');if(i<0)return h;
  const tail=h.slice(i);let depth=0,j=0;const re=/<div\b|<\/div>/g;let mm;while((mm=re.exec(tail))){if(mm[0]==='</div>'){depth--;if(depth===0){j=mm.index+6;break;}}else depth++;}
  h=h.slice(0,i)+h.slice(i+j);
- const tiles=CONS.map(c=>buyTile(c,MATS[c].price).replace('<span class="n">',`<span class="c" style="top:2px">${G.mats[c]||0}/3</span><span class="n">`)).join('');
+ const tiles=CONS.filter(c=>!MATS[c].craft).map(c=>buyTile(c,MATS[c].price).replace('<span class="n">',`<span class="c" style="top:2px">${G.mats[c]||0}/${CARRY}</span><span class="n">`)).join('');
  const s0=h.indexOf('<div class="inv">');if(s0<0)return h;const t2=h.slice(s0).replace(/data-tip="[^"]*"/g,m=>'x'.repeat(m.length));let d2=0,e2=-1;const r2=/<div\b|<\/div>/g;let m2;while((m2=r2.exec(t2))){if(m2[0]==='</div>'){d2--;if(d2===0){e2=s0+m2.index;break;}}else d2++;}if(e2<0)return h;
- return h.slice(0,s0)+'<div class="small" style="margin-bottom:4px">Potion base and battle items. Battle items are used from the fight menu; carry up to 3 of each.</div>'+h.slice(s0,e2)+tiles+h.slice(e2);};
+ return h.slice(0,s0)+'<div class="small" style="margin-bottom:4px">Potion base and battle items. Battle items are used from the fight menu; carry up to 5 of each.</div>'+h.slice(s0,e2)+tiles+h.slice(e2);};
 
 // ---------- PARTY: buttons below the stats; edit looks for allies ----------
 editLook=function(id){const m=(id&&G.party.find(x=>x.id===id))||me();CC={id:m.id,name:m.name,look:{...m.look},weapon:m.weapon};page('create');};
@@ -220,7 +220,7 @@ pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all
  const card=(m,i)=>{const d=derived(m),on=line.includes(m);
   const pw_=PW===m.id?`<div class="box" style="margin-top:8px;border-color:#e8a49a"><b>Part ways with ${m.name.split(' ')[0]}?</b><p class="small">Leave peacefully and they hand back your gear. Or fight them: win, and you take their Beyonder Characteristic and everything they wear. Lose, and they walk away with it all.</p>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button onclick="partWays('${m.id}')">Part peacefully</button><button class="gold" onclick="duel('${m.id}')">Fight them</button><button onclick="PW=null;page()">Cancel</button></div></div>`:'';
-  const top=m.merc?'':`<div class="v33btns"><button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button><button onclick="AB='${m.id}';page('abil')">Abilities</button>${knowsPot()?`<button class="${m.seq<=6?'':'gold'}" onclick="PM='${m.id}';page('potion')">Potions</button>`:''}</div>`;
+  const top=m.merc?'':`<div class="v33btns"><button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button><button onclick="AB='${m.id}';page('abil')">Abilities</button>${(G.pots||[]).some(p=>potFor(p.f,m))?`<button class="gold" onclick="EQM='${m.id}';INV='gear';page('equip')">Drink potion</button>`:''}</div>`;
   const bot=`<div class="v33btns" style="border-top:1px solid #2a2730;padding-top:8px"><button class="${on?'':'gold'}" onclick="toLine('${m.id}')">${on?'Bench':'Add to lineup'}</button>${m.merc?'':`<button onclick="editLook('${m.id}')">Edit looks</button>`}
    ${m.merc?`<button onclick="dismiss('${m.id}')">End contract</button>`:m.ally?`<button onclick="PW='${m.id}';page()">Part ways</button>`:''}</div>`;
   return `<div class="box" style="${on?'border-color:#c9a24a55':''}"><canvas id="pv${i}" width="160" height="230" style="width:120px;display:block;margin:0 auto 8px;background:#2a2d35;image-rendering:pixelated"></canvas>

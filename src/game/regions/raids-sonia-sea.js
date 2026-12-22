@@ -31,7 +31,7 @@ const _enemyActV18=enemyAct;enemyAct=async function(k){const e=B.E[k],mv=e.q[0];
  if(mv==='conceal'||mv==='scent'||mv==='kindword'){e.q.shift();e.q.push(rand(e.moves.filter(x=>x!==mv))||'strike');const src=U[k];
   if(mv==='conceal'){e.dodge=(e.dodge||0)+50;e.dodgeT=B.round+2;fx2({k:'fade',u:src,life:40});num(k,'Hides in the shadows','#8090a8');}
   if(mv==='scent'){const t=rand(aliveP());if(t){B.P[t].fx.exposed=Math.max(B.P[t].fx.exposed||0,3);num(t,'Hunted · Exposed','#ff6040');}fxAura(src,'#d02020',700);}
-  if(mv==='kindword'){e.hp=Math.min(e.max,e.hp+Math.round(e.max*.02));for(const t of aliveP()){const P=B.P[t];P.mind=Math.min(P.mmax,P.mind+4);}num(k,'"You\'re doing so well."','#e0e0ff');}
+  if(mv==='kindword'){e.hp=Math.min(e.max,e.hp+Math.round(e.max*.02));for(const t of aliveP()){const P=B.P[t];P.mind=Math.min(P.mmax,P.mind+Math.round(P.mmax*.06));}num(k,'"You\'re doing so well."','#e0e0ff');}
   await wait(900);return;}
  return _enemyActV18(k);};
 // ---- raids ----

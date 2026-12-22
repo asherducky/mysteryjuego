@@ -20,9 +20,9 @@ const _startFightV10=startFight;startFight=function(locId){if(!G.act)actP();retu
 let PW=null;
 function partWays(id){const m=G.party.find(x=>x.id===id);if(!m)return;G.party=G.party.filter(x=>x!==m);actP();
  for(const s of ['weapon','body','acc','art'])if(m[s]&&m[s]!=='wool')G.items.push(m[s]);PW=null;save();toast(`${m.name} leaves on good terms and hands back the gear you lent.`);page();}
-function duel(id){const m=G.party.find(x=>x.id===id);if(!m)return;const d=derived(m),s=statsOf(m),sq=seqOf(m),f=pw(sq),key='duel_'+m.id;
+function duel(id){const m=G.party.find(x=>x.id===id);if(!m)return;const d=derived(m),s=statsOf(m),sq=seqOf(m),key='duel_'+m.id;
  const w=ITEMS[m.weapon]||{};const mind=['curse','wail','ink'].filter(x=>MOVES[x]);
- MOBS[key]={n:m.name,seq:sq,hp:Math.round(d.hp/f),mind:Math.round(d.mind/f),atk:Math.round((5+s.phy*.7+s.spi*.35)*10)/10,spd:Math.round(d.spd/2+4),boss:1,gold:2,
+ MOBS[key]={n:m.name,seq:sq,raw:1,hp:Math.round(d.hp*1.6),mind:Math.round(d.mind*1.6),atk:scOf(sq).atk,spd:Math.round(d.spd/2+4),boss:1,gold:2,
   moves:['strike','strike',...(m.path&&mind.length?[mind[0]]:[])],look:(()=>{const u=partyUnit(m,0);delete u.x;delete u.y;delete u.key;return u;})(),
   drop:m.path?[['c_'+m.path+m.seq,1]]:[]};
  G.party=G.party.filter(x=>x!==m);actP();G.duel={m,key};PW=null;save();
@@ -45,7 +45,7 @@ pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all
   <p class="small">${IC('hp',13)} ${d.hp} &nbsp; ${IC('mind',13)} ${d.mind}${d.sp?` &nbsp; ${IC('sp',13)} ${d.sp}`:''}</p>${m.merc?'':statBlock(m)}
   <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="${on?'':'gold'}" onclick="toLine('${m.id}')">${on?'Bench':'Add to lineup'}</button>
   ${m.merc?`<button onclick="dismiss('${m.id}')">End contract</button>`:m.ally?`<button onclick="PW='${m.id}';page()">Part ways</button>`:`<button onclick="editLook()">Edit looks</button>`}
-  ${m.merc?'':`<button onclick="AB='${m.id}';page('abil')">Abilities</button>${knowsPot()?`<button class="${m.seq<=6?'':'gold'}" onclick="PM='${m.id}';page('potion')">Potions</button>`:''}<button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button>`}</div>${pw_}</div>`;};
+  ${m.merc?'':`<button onclick="AB='${m.id}';page('abil')">Abilities</button>${(G.pots||[]).some(p=>potFor(p.f,m))?`<button class="gold" onclick="EQM='${m.id}';INV='gear';page('equip')">Drink potion</button>`:''}<button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button>`}</div>${pw_}</div>`;};
  return `<h2>Party</h2><p class="small">Up to 3 fight at once; up to ${ROSTER} can travel with you. Beyonder allies come from deals at gatherings and stay for good. Mercenaries work on contracts counted in fights.</p>
  <h3>Lineup <span class="small">· ${line.length}/3</span></h3><div class="grid3">${line.map((m,i)=>card(m,i)).join('')}</div>
  ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}`;};

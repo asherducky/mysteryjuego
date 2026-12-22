@@ -31,9 +31,9 @@ const SKILLS={
  deceive:{n:'Deceive',sp:6,tg:'foe',tag:'Daze',d:'A convincing lie: 75% it loses its next turn',st:{k:'panic',v:1,ch:.75,lab:'Deceived'},vfx:'illusion'},
  silver:{n:'Silver Tongue',sp:5,tg:'foe',tag:'Medium Mind',d:'Words that cut deeper than knives',hit:{el:'mind',base:12,acc:95,sc:'spi'},vfx:'ribbon'},
  // artifact moves
- glare:{n:'Mirror Glare',sp:0,tg:'foes',tag:'Blind · All',d:'Costs 6 Mind. Foes −30% hit for 2 rounds',st:{k:'blind',v:2},selfMind:6,vfx:'glare',art:1},
+ glare:{n:'Mirror Glare',sp:0,tg:'foes',tag:'Blind · All',d:'Costs 10% of your Mind. Foes −30% hit for 2 rounds',st:{k:'blind',v:2},selfMind:10,vfx:'glare',art:1},
  strangle:{n:'Strangle',sp:4,tg:'foe',tag:'Medium Physical',d:'The noose finds a neck. 40% daze',hit:{el:'phys',base:9,acc:95},st:{k:'panic',v:1,ch:.4,lab:'Choked'},vfx:'noose',art:1},
- toll:{n:'Toll',sp:3,tg:'foes',tag:'Medium Mind · All',d:'Party loses 3 Mind',hit:{el:'mind',base:9,acc:100,sc:'spi'},partyMind:3,vfx:'toll',art:1},
+ toll:{n:'Toll',sp:3,tg:'foes',tag:'Medium Mind · All',d:'Party loses 5% Mind',hit:{el:'mind',base:9,acc:100,sc:'spi'},partyMind:5,vfx:'toll',art:1},
  lash:{n:'Chain Lash',sp:3,tg:'foe',tag:'Medium Physical',d:'A rusted chain whips out',hit:{el:'phys',base:10,acc:90},vfx:'chain',art:1},
- match:{n:'Strike a Match',sp:2,tg:'foe',tag:'Medium Spirit',d:'Costs 3 HP. A flame that should not exist',hit:{el:'spirit',base:12,acc:95},selfHp:3,vfx:'fire',art:1}
+ match:{n:'Strike a Match',sp:2,tg:'foe',tag:'Medium Spirit',d:'Costs 6% of your HP. A flame that should not exist',hit:{el:'spirit',base:12,acc:95},selfHp:6,vfx:'fire',art:1}
 };

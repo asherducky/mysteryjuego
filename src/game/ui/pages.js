@@ -14,11 +14,11 @@ function locState(l){if(!l.open&&!l.rev)return 'open';if(l.open&&l.open())return
 const showMap=()=>isBeyonder()||G.flags.map||G.region!=='tingen';
 // ---------- navigation ----------
 function page(tab){if(tab)TAB=tab;if(B&&!B.over)B.over='left';setMode('page');for(const k in U)delete U[k];v9fix();
- const tabs=[['explore','Explore'],...(showMap()?[['map','Map']]:[]),['party','Party'],['equip','Inventory'],['people','Connections'],['quests','Quests'],...(typeof RAIDS!=='undefined'&&Object.values(RAIDS).some(R=>G.flags[R.lead])?[['raid','Raids']]:[]),['index','Index']];
+ const tabs=[['explore','Explore'],...(showMap()?[['map','Map']]:[]),['party','Party'],['equip','Inventory'],['craft','Crafting'],['people','Connections'],['quests','Quests'],...(typeof RAIDS!=='undefined'&&Object.values(RAIDS).some(R=>G.flags[R.lead])?[['raid','Raids']]:[]),['index','Index']];
  const qReady=Object.keys(G.q).filter(id=>G.q[id].st==='active'&&qDone(id)).length;
  $('nav').innerHTML=TAB==='create'?`<span class="brand">MYSTERY JUEGO</span>`:`<span class="brand">MYSTERY JUEGO</span>${tabs.map(([k,n])=>`<span class="tab ${TAB===k||(k==='people'&&TAB==='contact')?'on':''}" onclick="page('${k}')">${n}${k==='quests'&&qReady?` <span style="color:#8ff0a0">●</span>`:''}</span>`).join('')}
  <span class="right"><span>${REGIONS[G.region].n}</span><span class="money">${cash(G.money)}</span><button onclick="page('settings')">Settings</button><button onclick="toggleDebug()" title="Debug panel (\`)">⚙</button><button onclick="save();titleScreen()">Menu</button></span>`;
- const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,potion:pPotion,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,raid:pRaid}[TAB]||pExplore;
+ const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,craft:pCraft,potion:pCraft,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,raid:pRaid}[TAB]||pExplore;
  AFTER.length=0;$('page').innerHTML=F();AFTER.forEach(f=>f());if(DBG)drawDebug();}
 // ---------- explore ----------
 let WARN=null;

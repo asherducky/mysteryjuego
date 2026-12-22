@@ -91,4 +91,4 @@ const _performB3=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.
  if(id==='overclock'&&p.fx.turret>0){p.fx.turret+=2;num(k,`Turret ${p.fx.turret} rounds`,STATUS.turret.c);}
  const cog=COGHIT.has(id)&&p.fx.turret>0,tax=TAXHIT.has(id)&&(a.tg==='foes'?aliveE():[tg]).some(t=>B.E[t]&&B.E[t].fx.weak),r=await _performB3(a,tg);if(!B||B.over)return r;
  if(cog){const t=B.E[tg]&&B.E[tg].hp>0?tg:aliveE()[0];if(t)applyHit(t,{h:p.turretD||8,el:'phys',sub:'turret joins in'});}
- if(tax&&p.hp>0){const w=Math.round(5*(p.pow||1));p.fx.ward=(p.fx.ward||0)+w;num(k,`Ward +${w}`,STATUS.ward.c);}return r;};
+ if(tax&&p.hp>0){const w=Math.round(5*fixOf(p));p.fx.ward=(p.fx.ward||0)+w;num(k,`Ward +${w}`,STATUS.ward.c);}return r;};

@@ -26,7 +26,7 @@ const NEWC={
    cr3:{t:2,after:'cr2',n:'Where he sleeps',d:'The trail ends in the old catacombs under Backlund. He keeps a nest there.',need:{kind:'win',loc:'b6',n:3},rw:{money:60,tp:3,flags:['raid_revenge']},note:'Opens the revenge raid. You will need Sequence 5 to survive it.'}}},
  hoyt:{r:'tingen',c:{n:'Mr. Wendell Hoyt',role:'Apothecary, Tingen',meet:'A thin apothecary with stained fingers who notices exactly which jars you look at.',req:()=>true,hint:''},
   p:{at:'apoth',look:{coat:'#3a4a3a',trim:'#c8c0b0',hat:'none',hair:'#6a5a4a',skin:'#e8ccb0',long:1},likes:['mbflower','star','illusion'],
-   bio:['He runs the apothecary and says very little.','Once he trusts you he shows you the drawer under the counter: he is a Beyonder, and he knows where ingredients come from.','Track a formula in the Potions menu, then ask him about it.'],svc:[]},
+   bio:['He runs the apothecary and says very little.','Once he trusts you he shows you the drawer under the counter: he is a Beyonder, and he knows where ingredients come from.','Track a formula on the Crafting page, then ask him about it.'],svc:[]},
   q:{hy1:{t:0,n:'Fresh specimens',d:'He wants Bewitching Larvae from the outskirts, for tinctures.',need:{kind:'kill',mob:'larva',n:3},rw:{money:8,tp:4}},
    hy2:{t:1,after:'hy1',n:'A bad batch',d:'Someone in the Misty Woods is selling poisoned "Beyonder" herbs under his name.',need:{kind:'win',loc:'woods',n:3},rw:{money:16,tp:4}}}},
  hollis:{r:'pritz',c:{n:'Miss Ada Hollis',role:'Shipping clerk, Pritz Harbor',meet:'She books passage on every ship leaving Pritz, and knows which captains come back.',req:()=>true,hint:''},
@@ -55,9 +55,8 @@ const _pApothV20=pApoth;pApoth=function(){if(G.region==='tingen'&&!G.met.hoyt){G
 // ingredient sources: only what Mr. Hoyt has told you
 const _matWhereV20=matWhere;matWhere=function(k){if(k==='water'||(G.mwk&&G.mwk[k]))return _matWhereV20(k);return '<span style="opacity:.6">Unknown. Track the formula and ask an apothecary.</span>';};
 function trackF(f){G.track=G.track===f?null:f;save();page();}
-const _pPotionV20=pPotion;pPotion=function(){let h=_pPotionV20();return h.replace(/onclick="drink\('([a-z]+\d)'\)">Drink<\/button>/g,(m0,f)=>`${m0} <button style="margin-top:10px" ${G.track===f?'class="gold"':''} onclick="trackF('${f}')">${G.track===f?'Tracked':'Track'}</button>`);};
 function askHoyt(){const f=G.track,r=RECIPE[f];if(!r||!can(2))return;G.money-=2;G.mwk=G.mwk||{};for(const k of [...Object.keys(r.main),r.extra,'c_'+f])G.mwk[k]=1;save();
- toast(`Mr. Hoyt writes on a slip of paper: where to find each ingredient of the ${PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]} potion. It's in your Potions menu now.`);page();}
+ toast(`Mr. Hoyt writes on a slip of paper: where to find each ingredient of the ${PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]} potion. It's on your Crafting page now.`);page();}
 const _pContactV20=pContact;pContact=function(){let h=_pContactV20();if(CON!=='hoyt')return h;const t=trustOf('hoyt'),f=G.track,r=f&&RECIPE[f];
  const nm=f?PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]:'';const told=r&&[...Object.keys(r.main),r.extra].every(k=>G.mwk&&G.mwk[k]);
  const box=t<1?`<div class="box" style="margin-top:12px"><b>Under the counter</b><p class="small">He doesn't trust you yet.</p></div>`

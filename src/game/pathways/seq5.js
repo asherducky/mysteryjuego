@@ -1,13 +1,11 @@
 // ======================= v53: Sequence 5, potions as items, advancement rituals (LotM wiki) =======================
 // ---- power and digestion ----
-PWR[5]=4.3;
-pw=function(s){return PWR[Math.max(5,Math.min(10,s|0))]||1;};
 const _digest53=digest;digest=(m,amt)=>_digest53(m,m&&m.seq===5?amt*.32:amt);
 // ---- new statuses (each one does something no other status does) ----
 Object.assign(STATUS,{
  weakpt:{g:'✕',c:'#ff9a3c',n:'Weak Point',d:'Each stack: +8% damage taken from your party. Up to 5.',u:'stacks'},
  songwar:{g:'♪',c:'#ff7050',n:'War Song',d:'Your party deals +20% damage while it plays.'},
- songcalm:{g:'♪',c:'#80d0ff',n:'Calm Song',d:'+6 Mind each round, −15% damage taken.'},
+ songcalm:{g:'♪',c:'#80d0ff',n:'Calm Song',d:'+8% Mind each round, −15% damage taken.'},
  songstorm:{g:'♪',c:'#c0e0ff',n:'Storm Song',d:'Lightning strikes a foe at the end of each round.'},
  spirits:{g:'❂',c:'#a0a8ff',n:'Bound Spirits',d:'Spirits orbit you. Release them to strike.',u:'spirits'},
  holyground:{g:'☀',c:'#ffe090',n:'Holy Ground',d:'Heals 6% max HP each round. Undead foes burn in it.',u:'rounds'},

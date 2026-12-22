@@ -72,7 +72,7 @@ Object.assign(SKILLS,{
  plantsnare:{n:'Plant Snare',sp:6,tg:'foe',tag:'Light Physical · Snare · Bleed',d:'Roots burst up and hold it: 60% it loses a turn, Bleeding 2',hit:{el:'phys',base:8,acc:100,sc:'spi'},st:{k:'panic',v:1,ch:.6,lab:'Snared'},also:{k:'bleed',v:2},vfx:'plantsnare'},
  lightning:{n:'Lightning',sp:8,tg:'foe',tag:'Heavy Spirit',d:'Symbol, word, and a bolt from a clear sky',hit:{el:'spirit',base:19,acc:100,sc:'spi'},vfx:'lightning'},
  shadowlurk:{n:'Shadow Lurking',sp:5,tg:'self',tag:'Unseen 2',d:'Sink into your own shadow: foes can\'t pick you while an ally stands',st:{k:'unseen',v:2},vfx:'shadowlurk'},
- fleshbomb:{n:'Flesh Bomb',sp:9,tg:'foes',tag:'Heavy Physical · All · Costs HP',d:'Tear off a piece of yourself and detonate it. Costs 8 HP',hit:{el:'phys',base:15,acc:95,sc:'spi'},selfHp:8,vfx:'fleshbomb'},
+ fleshbomb:{n:'Flesh Bomb',sp:9,tg:'foes',tag:'Heavy Physical · All · Costs HP',d:'Tear off a piece of yourself and detonate it. Costs 12% of your HP',hit:{el:'phys',base:15,acc:95,sc:'spi'},selfHp:12,vfx:'fleshbomb'},
  fleshcloak:{n:'Flesh Cloak',sp:6,tg:'self',tag:'Ward · Spiked',d:'A cloak of living flesh: Ward 16, attackers are bitten',st:{k:'ward',v:16},also:{k:'thorns',v:1},vfx:'fleshcloak'},
  distortion:{n:'Distortion',sp:8,tg:'foe',tag:'Medium Mind · Invert Buffs',d:'Bend its rules: each buff it has becomes a weakness',hit:{el:'mind',base:8,acc:100,sc:'spi'},custom:'distort',vfx:'distortion'},
  tidalwave:{n:'Water Control',sp:9,tg:'foes',tag:'Heavy Physical · All',d:'Lift the water out of the air and drop it on them',hit:{el:'phys',base:13,acc:95,sc:'spi'},vfx:'tidalwave'}});

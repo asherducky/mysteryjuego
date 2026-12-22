@@ -22,7 +22,7 @@ const _applyHit53=applyHit;applyHit=function(k,v){if(!B||!v)return _applyHit53(k
 const RULES={frenzy:['Turncoat Hour','Every foe may turn on its own side.'],double:['Bloody Accounts','All damage ×1.4, theirs and yours.'],drain:['Bankrupt Minds','Foes lose 10% Mind, your party gains it.'],free:['Free of Charge','Abilities cost no Spirit.']};
 function setRule(r,fav){B.rule=r;const [n,d]=RULES[r];banner(`Disorder: ${n}`,'#8ab0a0');setTimeout(()=>{if(B)toast(`<b>${n}</b>: ${d}`);},300);}
 const _v9Round53=v9Round;v9Round=function(){_v9Round53();if(!B||B.over)return;for(const p of Object.values(B.P))if(p.fx.foresight&&--p.fx.foresight<=0)delete p.fx.foresight;const P=aliveP().map(k=>[k,B.P[k]]),E=aliveE().map(k=>[k,B.E[k]]);
- if(P.some(([k,p])=>p.fx.songcalm))for(const [k,p] of P){p.mind=Math.min(p.mmax,p.mind+6);}
+ if(P.some(([k,p])=>p.fx.songcalm))for(const [k,p] of P){p.mind=Math.min(p.mmax,p.mind+Math.round(p.mmax*.08));}
  if(P.some(([k,p])=>p.fx.songstorm)&&E.length){const [ek,e]=rand(E),src=P.find(([k,p])=>p.fx.songstorm);const b=bodyOf(U[ek]);fx2({k:'beam',x0:b.x+(Math.random()-.5)*30,y0:0,x1:b.x,y1:b.y,col:'#e0f0ff',life:10});flash=.25;flashCol='200,220,255';
   setTimeout(()=>{if(B&&!B.over&&dz5(ek))applyHit(ek,{h:calc(9,'spirit','',ek,src[0]).v,el:'spirit',sub:'storm song',dot:1});},150);}
  const holy=P.find(([k,p])=>p.fx.holyground>0);
@@ -73,7 +73,7 @@ const _custom53=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  if(a.custom==='purehalo'){for(const x of aliveP())B.P[x].fx.holyground=3;const v=await fx('purehalo');num(k,'Holy Ground',STATUS.holyground.c);await wait(v.ms);return 'done';}
  if(a.custom==='spreadplague'){const v=await fx('spreadplague');await wait(v.impact[0]);for(const t of aliveE()){const S=B.E[t];S.fx.plague=Math.min(8,(S.fx.plague||0)+2);applyHit(t,{m:calc(5,'mind','',t,k).v,sub:'fever'});num(t,`Plague ×${S.fx.plague}`,STATUS.plague.c);}await wait(v.ms-v.impact[0]);return 'done';}
  if(a.custom==='agony'){const n=E.fx.plague||0;const v=await fx('agony');await wait(v.impact[0]);if(dz5(tg)){delete E.fx.plague;const c=calc(n?7*n:10,'spirit','',tg,k);applyHit(tg,{h:c.v,el:'spirit',m:n?Math.round(4*n*(p.pow||1)):0,sub:n?`agony ×${n}`:'agony'});}await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='chartstar'){p.fx.stars=Math.min(3,(p.fx.stars||0)+1);p.fx.ward=(p.fx.ward||0)+Math.round(5*(p.pow||1));const v=await fx('chartstar');num(k,`Stars ×${p.fx.stars}`,STATUS.stars.c);await wait(v.ms);return 'done';}
+ if(a.custom==='chartstar'){p.fx.stars=Math.min(3,(p.fx.stars||0)+1);p.fx.ward=(p.fx.ward||0)+Math.round(5*fixOf(p));const v=await fx('chartstar');num(k,`Stars ×${p.fx.stars}`,STATUS.stars.c);await wait(v.ms);return 'done';}
  if(a.custom==='starpillar'){const n=p.fx.stars||0;delete p.fx.stars;a._stars=n;const v=await fx('starpillar');await wait(v.impact[0]);
   for(const t of aliveE()){const c=calc(7*(1+n),'spirit','',t,k);applyHit(t,{h:c.v,el:'spirit',sub:n?`${n} stars`:'no stars'});if(n>=3&&dz5(t)&&Math.random()<.6){B.E[t].fx.panic=Math.max(B.E[t].fx.panic||0,1);num(t,'Starlight Cage',STATUS.panic.c);}}
   await wait(v.ms-v.impact[0]);return 'done';}

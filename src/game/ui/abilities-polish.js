@@ -1,7 +1,7 @@
 // ===== v36: ability card polish, Guard from Endurance, Flee from Speed =====
 (function(){const s=document.createElement('style');s.textContent=`.akgrid{gap:14px!important}.noanim .akc:not(.akdrop){animation:none}.akc.fixed{cursor:help}`;document.head.appendChild(s);})();
 // Guard: base 50%, better the more your Endurance beats the attacker's strength (25%–80%)
-const foeStr=k=>{const E=B&&B.E&&B.E[k];return E?E.atk/(pw(E.seq)||1)*.6:5;};
+const foeStr=k=>{const E=B&&B.E&&B.E[k];return E&&MOBS[E.id]&&!MOBS[E.id].raw?MOBS[E.id].atk*.6:5;};
 function guardPct(m,src){const end=statsOf(m).end||0;const str=src!=null?foeStr(src):6;return Math.max(.25,Math.min(.8,.5+(end-str)*.04));}
 const _calc36=calc;calc=function(base,el,kind,tg,src,scale){const r=_calc36(base,el,kind,tg,src,scale);const T=ST(tg);
  if(T&&T.fx&&T.fx.guard&&el==='phys'&&B.P[tg]){const g=guardPct(B.P[tg].m,src);r.v=Math.max(1,Math.round(r.v/.5*(1-g)));r.sub=(r.sub||'').replace('−50% guard',`−${Math.round(g*100)}% guard`);}return r;};

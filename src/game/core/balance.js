@@ -1,8 +1,6 @@
 // ======================= v10: balance, lineup, contracts, duels, discovery, save slots, Loen map, town =======================
-// ---------- sequence power: each Sequence multiplies HP, Mind and damage ----------
-const PWR={10:1,9:1.2,8:1.6,7:2.3,6:3.2};
-function pw(s){return PWR[Math.max(6,Math.min(10,s|0))]||1;}
-const _derivedV10=derived;derived=function(m){const d=_derivedV10(m),f=m.merc?1:pw(seqOf(m));d.hp=Math.round(d.hp*f);d.mind=Math.round(d.mind*f);d.pow=f;return d;};
+// ---------- sequence power: HP, Mind and damage come from the table in core/scaling.js ----------
+const _derivedV10=derived;derived=function(m){const d=_derivedV10(m),T=scOf(m.merc?10:seqOf(m));d.pow=T.pow;d.hpw=T.hp[1]/45;if(m.merc)return d;const b={hp:lifeOf(m,'end'),mind:lifeOf(m,'mnd')},g=gearLife(m,b);d.hp=Math.max(1,Math.round(b.hp+g.hp));d.mind=Math.max(1,Math.round(b.mind+g.mind));return d;};
 // hired muscle is ordinary people: no better than a fit human
 Object.assign(MERCS.thug.st,{phy:5,end:4,mnd:3,spi:0,spd:3});MERCS.thug.body='wool';
 Object.assign(MERCS.deckhand.st,{phy:5,end:4,mnd:4,spi:0,spd:5});
@@ -16,7 +14,6 @@ const _travelV10=travel;travel=function(k){if(k==='sea'&&partySeq()>8){toast('No
 // ---------- discovery: potions and Sequences stay hidden until you learn they exist ----------
 function knowsPot(){return !!G&&(G.party.some(m=>m.path)||Object.keys(G.formulas||{}).length>0||PK.some(k=>G.kp&&G.kp[k]));}
 const _seqLabelV10=seqLabel;seqLabel=function(m){if(!m.merc&&!m.path)return 'Mundane';return _seqLabelV10(m);};
-const _pPotionV10=pPotion;pPotion=function(){if(!knowsPot()){TAB='party';return pParty();}return _pPotionV10();};
 
 // ---------- encounter tracking for the Index ----------
 function markSeen(){if(!G||!B)return;G.sw=G.sw||{};G.sx=G.sx||{};G.sw[weather]=1;
@@ -25,7 +22,7 @@ const _nextTurnV10=nextTurn;nextTurn=function(){markSeen();return _nextTurnV10.a
 const _endRoundV10=endRound;endRound=function(){markSeen();return _endRoundV10.apply(this,arguments);};
 const _pIndexV10=pIndex;pIndex=function(){
  if(IDX!=='weather'&&IDX!=='status'){let h=_pIndexV10();
-  if(IDX==='stats'&&knowsPot())h=h.replace('<div class="box"><b>Money</b>',`<div class="box"><b>Sequence power</b><p class="small">Each Sequence multiplies HP, Mind and all damage: Mundane ×1 · Seq 9 ×${PWR[9]} · Seq 8 ×${PWR[8]} · Seq 7 ×${PWR[7]}. Strength adds more to physical hits, Spirit more to mystical ones.</p></div><div class="box"><b>Money</b>`);
+  if(IDX==='stats'&&knowsPot())h=h.replace('<div class="box"><b>Money</b>',`<div class="box"><b>Sequence power</b><p class="small">Your own HP before gear, from just advanced to digested and trained: ${[10,9,8,7,6,5].map(s=>`${s===10?'Mundane':'Seq '+s} ${SCALE[s].hp.join('–')}`).join(' · ')}. Endurance raises HP and Mental raises Mind within that range. Strength adds more to physical hits, Spirit more to mystical ones.</p></div><div class="box"><b>Money</b>`);
   if(IDX==='stats'&&!knowsPot())h=h.replace(/<div class="box"><b>Caps, digestion, birth traits<\/b>.*?<\/div>/,'<div class="box"><b>Limits</b><p class="small">Ordinary people are capped at 5 (Spirit 0). Training raises you to that cap and no further.</p></div>');
   return h;}
  const cur=IDX;IDX='__';let h=_pIndexV10();IDX=cur;h=h.replace(`class="opt " onclick="IDX='${cur}'`,`class="opt on" onclick="IDX='${cur}'`);

@@ -33,18 +33,18 @@ const STYLES={boxing:{n:'Loen Boxing',where:'tingen',cost:15,d:'Bare-knuckle bas
  marks:{n:'Marksmanship',where:'backlund',cost:35,d:'Range drills with an old army sergeant. Needs a firearm.',moves:['st_aim','st_cover']}};
 // ---- battle items (shared belt, 3 of each) ----
 Object.assign(MATS,{
- bandage:{n:'Bandages',price:3,cons:1,ic:['sachet',{a:'#e8e2d4',b:'#a8a294',c:'#ffffff'}],d:'Battle item: +14 HP'},
- salts:{n:'Smelling Salts',price:4,cons:1,ic:['sachet',{a:'#a0c8a0',b:'#507050',c:'#e0ffe0'}],d:'Battle item: +18 Mind'},
+ bandage:{n:'Bandages',price:3,cons:1,ic:['sachet',{a:'#e8e2d4',b:'#a8a294',c:'#ffffff'}],d:'Battle item: +35% HP'},
+ salts:{n:'Smelling Salts',price:4,cons:1,ic:['sachet',{a:'#a0c8a0',b:'#507050',c:'#e0ffe0'}],d:'Battle item: +40% Mind'},
  holywater:{n:'Holy Water',price:8,cons:1,ic:['pendant',{a:'#a0d0ff',b:'#4a7ab0',c:'#ffffff'}],d:'Battle item: spirit damage, ×2 to the dead and corrupted'},
- candle:{n:'Blessed Candle',price:10,cons:1,ic:['match',{a:'#e8e0c0',b:'#a09870',d:'#ffd060'}],d:'Battle item: party Ward 6 and +6 Mind'},
+ candle:{n:'Blessed Candle',price:10,cons:1,ic:['match',{a:'#e8e0c0',b:'#a09870',d:'#ffd060'}],d:'Battle item: party Ward and Mind, 12% each'},
  charmpaper:{n:'Evernight Charm Paper',price:12,cons:1,ic:['sachet',{a:'#2a2a4a',b:'#14142a',c:'#c0c0ff'}],d:'Battle item: 50% a foe loses its turn, ×2 vs spirits'},
  flash:{n:'Flash Powder',price:6,cons:1,ic:['sachet',{a:'#f0f0f0',b:'#a0a0a0',c:'#ffffa0'}],d:'Battle item: all foes Blinded 1'}});
 const CONS=['bandage','salts','holywater','candle','charmpaper','flash'];
 Object.assign(SKILLS,{
- use_bandage:{n:'Bandages',sp:0,tg:'self',tag:'Item · Heal',d:'+14 HP',custom:'item',it:'bandage'},
- use_salts:{n:'Smelling Salts',sp:0,tg:'self',tag:'Item · Mind',d:'+18 Mind',custom:'item',it:'salts'},
+ use_bandage:{n:'Bandages',sp:0,tg:'self',tag:'Item · Heal',d:'+35% HP',custom:'item',it:'bandage'},
+ use_salts:{n:'Smelling Salts',sp:0,tg:'self',tag:'Item · Mind',d:'+40% Mind',custom:'item',it:'salts'},
  use_holywater:{n:'Holy Water',sp:0,tg:'foe',tag:'Item · Holy',d:'Spirit damage, double to the dead',custom:'item',it:'holywater'},
- use_candle:{n:'Blessed Candle',sp:0,tg:'party',tag:'Item · Ward',d:'Party Ward 6, +6 Mind',custom:'item',it:'candle'},
+ use_candle:{n:'Blessed Candle',sp:0,tg:'party',tag:'Item · Ward',d:'Party Ward and Mind, 12% each',custom:'item',it:'candle'},
  use_charmpaper:{n:'Charm Paper',sp:0,tg:'foe',tag:'Item · Seal',d:'50% it loses its turn (always vs spirits)',custom:'item',it:'charmpaper'},
  use_flash:{n:'Flash Powder',sp:0,tg:'foes',tag:'Item · Blind',d:'All foes Blinded 1',custom:'item',it:'flash'}});
 const SPIRITY=id=>{const M=MOBS[id];return M&&(M.undead||/wraith|specter|ghost|shade|spirit|shadow|zombie|corpse|ghoul|skeleton|eye/i.test(id+' '+M.n));};
@@ -65,9 +65,9 @@ const _customV16=customMove;customMove=async function(a,k,tg,src,dst,tgs){const 
    const S=ST(t);if(a.st&&S&&S.hp>0&&!S.gone&&vals.some(v=>!v.txt)){if(a.st.ch&&Math.random()>a.st.ch)num(t,'Resisted','#9a96a4');else{S.fx[a.st.k]=Math.max(S.fx[a.st.k]||0,a.st.v);num(t,a.st.lab||STATUS[a.st.k].n,STATUS[a.st.k].c);}}}
   return 'done';}
  if(a.custom==='item'){const it=a.it;if(!(G.mats[it]>0)){num(k,'None left','#9a96a4');return 'done';}G.mats[it]--;save();const bs=bodyOf(src);
-  if(it==='bandage'){p.hp=Math.min(p.max,p.hp+14);num(k,'+14',EL.heal);fx2({k:'halo',x:bs.x,y:bs.y,col:'#e8e2d4',life:30});}
-  else if(it==='salts'){p.mind=Math.min(p.mmax,p.mind+18);num(k,'+18 Mind',EL.mind);fx2({k:'halo',x:bs.x,y:bs.y,col:'#a0e0a0',life:30});}
-  else if(it==='candle'){for(const q of aliveP()){const Q=B.P[q];Q.fx.ward=(Q.fx.ward||0)+6;Q.mind=Math.min(Q.mmax,Q.mind+6);const b=bodyOf(U[q]);fx2({k:'halo',x:b.x,y:b.y,col:'#ffe090',life:40});}num(k,'Blessed','#ffe090');}
+  if(it==='bandage'){const g=Math.max(5,Math.round(p.max*.35));p.hp=Math.min(p.max,p.hp+g);num(k,'+'+g,EL.heal);fx2({k:'halo',x:bs.x,y:bs.y,col:'#e8e2d4',life:30});}
+  else if(it==='salts'){const g=Math.max(5,Math.round(p.mmax*.4));p.mind=Math.min(p.mmax,p.mind+g);num(k,'+'+g+' Mind',EL.mind);fx2({k:'halo',x:bs.x,y:bs.y,col:'#a0e0a0',life:30});}
+  else if(it==='candle'){for(const q of aliveP()){const Q=B.P[q];Q.fx.ward=(Q.fx.ward||0)+Math.max(2,Math.round(Q.max*.12));Q.mind=Math.min(Q.mmax,Q.mind+Math.max(2,Math.round(Q.mmax*.12)));const b=bodyOf(U[q]);fx2({k:'halo',x:b.x,y:b.y,col:'#ffe090',life:40});}num(k,'Blessed','#ffe090');}
   else if(it==='flash'){flash=.5;flashCol='255,255,230';for(const e of aliveE()){const E=B.E[e];E.fx.blind=Math.max(E.fx.blind||0,1);}num(k,'Flash!','#ffffa0');}
   else if(it==='holywater'){const sp=SPIRITY(B.E[tg].id);const c=calc(10,'spirit','',tg,k);const v=sp?c.v*2:c.v;fx2({k:'orb',x0:bs.x,y0:bs.y-20,x1:bodyOf(dst).x,y1:bodyOf(dst).y,arc:60,r:3,at:.7,pal:['#ffffff','#a0d0ff','#4a7ab0'],life:24});await wait(420);
    applyHit(tg,{h:v,el:'spirit',sub:sp?'×2 holy':''});for(let i=0;i<10;i++)fx2({k:'ember',x:bodyOf(dst).x,y:bodyOf(dst).y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*2,life:26,col:i%2?'#ffffff':'#a0d0ff'});}
@@ -101,8 +101,8 @@ Object.assign(ITEMS,{
  turnbrooch:{slot:'acc',n:'Brooch of Turned Fortune',ic:['pendant',{a:'#40a060',b:'#1a5a30',c:'#c0ffd0'}],accB:10,spd:1,price:160,r:3,draw:'Wearing it, you lose small things: −10% fight money.',lore:'Luck has to come from somewhere.',glow:'#80e0a0'},
  quietear:{slot:'acc',n:'Earrings of Quiet',ic:['coin',{a:'#d8d8e0',b:'#8a8a94',c:'#ffffff'}],passive:'lucid',mind:-6,price:180,r:3,draw:'−6 max Mind.',lore:'Once a fight, when your mind would break, it goes quiet instead.',glow:'#e0e0ff'},
  ashlocket:{slot:'acc',n:'Locket of Ashes',ic:['pendant',{a:'#4a4040',b:'#2a2020',c:'#a09080'}],sp:-2,passive:'lastbreath',price:220,r:3,draw:'−2 max Spirit.',lore:'Once a fight, a killing blow leaves you at 1 HP. The ashes inside shift.',glow:'#c0a080'}});
-const consTile=(id,p)=>`<div class="item"><span>${IMG(MATS[id].ic[0],MATS[id].ic[1],18)} <b>${MATS[id].n}</b> <span class="small">· ${MATS[id].d} · carrying ${G.mats[id]||0}/3</span></span><button ${!can(p)||(G.mats[id]||0)>=3?'disabled':''} onclick="buyCons('${id}',${p})">Buy · ${cash(p)}</button></div>`;
-function buyCons(id,p){if(!can(p)||(G.mats[id]||0)>=3)return;G.money-=p;G.mats[id]=(G.mats[id]||0)+1;save();toast(`Bought ${MATS[id].n}.`);page();}
+const consTile=(id,p)=>`<div class="item"><span>${IMG(MATS[id].ic[0],MATS[id].ic[1],18)} <b>${MATS[id].n}</b> <span class="small">· ${MATS[id].d} · carrying ${G.mats[id]||0}/${CARRY}</span></span><button ${!can(p)||(G.mats[id]||0)>=CARRY?'disabled':''} onclick="buyCons('${id}',${p})">Buy · ${cash(p)}</button></div>`;
+function buyCons(id,p){if(!can(p)||(G.mats[id]||0)>=CARRY)return;G.money-=p;G.mats[id]=(G.mats[id]||0)+1;save();toast(`Bought ${MATS[id].n}.`);page();}
 const shopPage=(title,line,stock,scene)=>{AFTER.push(()=>drawRoom('vscene',scene||'shop'));return `<h2>${title}</h2><p class="small">${cash(G.money)} · click an item to look at it ${backT}</p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say">${line}</div>
  <div class="box" style="margin-top:10px"><div class="inv">${Object.entries(stock).map(([id,p])=>buyTile(id,p)).join('')}</div></div>`;};
@@ -110,7 +110,7 @@ const _pShopV16=pShop;pShop=function(){
  if(G.region==='tingen')return shopPage('Cutler & Gunsmith','<span style="color:#c9a24a;font-style:normal">Gunsmith:</span> "Canes for gentlemen, knives for the docks, and a revolver if you\'ve the papers."',WEAPONSHOP);
  if(G.region==='backlund')return shopPage('Clothier','<span style="color:#c9a24a;font-style:normal">Tailor:</span> "Backlund judges the coat before the man. Let\'s give it something to judge."',CLOTHIER);
  return _pShopV16();};
-const _pApothV16=pApoth;pApoth=function(){const h=_pApothV16();return h+`<div class="box" style="margin-top:12px"><b>For the road</b> <span class="small">· battle items. Use them from the fight menu. Carry up to 3 of each.</span>${CONS.map(c=>consTile(c,MATS[c].price)).join('')}</div>`;};
+const _pApothV16=pApoth;pApoth=function(){const h=_pApothV16();return h+`<div class="box" style="margin-top:12px"><b>For the road</b> <span class="small">· battle items. Use them from the fight menu. Carry up to 5 of each.</span>${CONS.filter(c=>!MATS[c].craft).map(c=>consTile(c,MATS[c].price)).join('')}</div>`;};
 // ---- the jeweller and his back room ----
 CONTACTS.ivo={n:'Mr. Ivo Calder',role:'Jeweller, Backlund',meet:'A soft-spoken jeweller who weighs every customer the way he weighs a stone.',req:()=>true,hint:'',offers:[]};
 PEOPLE.ivo={at:'jewel',look:{coat:'#2a2a34',trim:'#c9a24a',hat:'none',hair:'#5a5a5a',skin:'#e2c4a6',long:1},likes:['sapphire','star','goathorn'],

@@ -18,7 +18,7 @@ const _v9Round54=v9Round;v9Round=function(){_v9Round54();if(!B||B.over)return;
 const _custom54=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k],E=B.E[tg];
  if(a.custom==='tgweapon'){const W=ITEMS[p.m.weapon]||{dmg:4,kind:'blunt'};const v=playVfx('wmastery',src,dst,a,[tg]);await wait(v.impact[0]);
   if(E&&E.hp>0){const c=calc(Math.round((W.dmg||4)*2.2+6),'phys',W.kind,tg,k,'phy');applyHit(tg,{h:c.v,el:'phys',sub:(W.n||'weapon')+' '+c.sub});}await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='protection'){for(const x of aliveP()){const Q=B.P[x];Q.fx.guard=1;Q.fx.ward=(Q.fx.ward||0)+16;}p.fx.taunt=2;const v=playVfx('protection',src,dst,a,tgs);num(k,'Protection','#ffe0a0');await wait(v.ms);return 'done';}
+ if(a.custom==='protection'){for(const x of aliveP()){const Q=B.P[x];Q.fx.guard=1;Q.fx.ward=(Q.fx.ward||0)+Math.round(14*fixOf(p));}p.fx.taunt=2;const v=playVfx('protection',src,dst,a,tgs);num(k,'Protection','#ffe0a0');await wait(v.ms);return 'done';}
  if(a.custom==='raisedead'){p.fx.thrall=4;p.thrallD=calc(10,'phys','',aliveE()[0]||tg,k,'spi').v;const v=playVfx('raisedead',src,src,a,[k]);await wait(v.ms);num(k,'The dead rise',STATUS.thrall.c);return 'done';}
  if(a.custom==='underdoor'){const v=playVfx('underdoor',src,dst,a,tgs);await wait(v.impact[0]);
   for(const t of aliveE()){const S=B.E[t];const c=calc(16,'spirit','',t,k);applyHit(t,{h:c.v,el:'spirit',m:Math.round(c.v*.4),sub:'the door pulls'});

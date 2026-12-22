@@ -47,6 +47,7 @@ pathways/seq7-acting.js
 art/women.js
 vfx/seq7.js
 ui/settings.js
+core/scaling.js
 core/balance.js
 combat/lineup.js
 core/save-slots.js
@@ -108,9 +109,10 @@ pathways/giant-death-justiciar.js
 combat/giant-death-justiciar.js
 vfx/giant-death-justiciar.js
 regions/amantha.js
-core/balance-seq6.js
+core/balance-caps.js
 data/arsenal.js
 art/gatekeeper.js
+core/scaling-gear.js
 pathways/tyrant-tank.js
 pathways/roles-passives.js
 art/redraw/painter.js
@@ -135,6 +137,8 @@ vfx/arsenal.js
 pathways/door-error.js
 pathways/batch-two.js
 pathways/batch-three.js
+ui/crafting.js
+art/icons-materials.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js

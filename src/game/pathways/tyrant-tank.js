@@ -26,7 +26,7 @@ const _applyHit59=applyHit;applyHit=function(k,v){const h=v&&!v.dot&&v.h;const r
  if(T&&h&&a&&B.E[a]&&T.hp>0&&T.m.path==='tyrant'&&!T.m.merc&&T.m.seq<=8)T.fx.grudge=Math.min(5,(T.fx.grudge||0)+1);
  if(T&&T.fx.breakwater&&h&&a&&B.E[a]&&B.E[a].hp>0){const back=Math.max(1,Math.round(h*.35));setTimeout(()=>{if(B&&!B.over&&B.E[a]&&B.E[a].hp>0){_applyHit59(a,{h:back,el:'phys',sub:'water curtain',dot:1});const b=bodyOf(U[a]);fx2({k:'shock',x:b.x,y:b.y,col:'#60c0e0',r0:10,r1:60,life:16,w:3});}},250);}return r;};
 const _v9Round59=v9Round;v9Round=function(){_v9Round59();if(!B)return;for(const p of Object.values(B.P))if(p.fx.breakwater&&--p.fx.breakwater<=0)delete p.fx.breakwater;};
-const _custom59=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k],W_=n=>Math.round(n*(p.pow||1)),ward=(q,n)=>q.fx.ward=(q.fx.ward||0)+W_(n);
+const _custom59=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k],W_=n=>Math.round(n*fixOf(p)),ward=(q,n)=>q.fx.ward=(q.fx.ward||0)+W_(n);
  if(a.custom==='holddeck'){ward(p,10);return null;}
  if(a.custom==='wrath'){for(const s of ['panic','weak','blind'])delete p.fx[s];if(p.m.path==='tyrant')p.fx.grudge=Math.min(5,(p.fx.grudge||0)+2);return null;}
  if(a.custom==='ragingblow'){const n=p.fx.grudge||0;delete p.fx.grudge;const hits=mkHits({...a.hit,acc:n>=3?100:a.hit.acc},tg,k);if(n)for(const h of hits)if(h.h){h.h=Math.round(h.h*(1+.2*n));h.sub=(h.sub?h.sub+' ':'')+`+${20*n}% grudge`;}

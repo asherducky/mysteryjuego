@@ -35,11 +35,13 @@ const ICONS={
  shield:p=>({c:[Cp([8,4],[8,10],5.2,.8,p.a),Cp([3,3.5],[13,3.5],1.4,1.4,p.a)],lines:[[8,3,8,13,p.c],[4,6,12,6,p.c]]}),
  bolt:p=>({c:[Cp([10.5,1],[6,8],1.5,1.3,p.a),Cp([6,8],[10,8],1.3,1.3,p.a),Cp([10,8],[5.5,15],1.4,.5,p.a)]})
 };
+// shade() answers in rgb(), the painter's ramps want #rrggbb
+const hexOf=c=>{const m=/^rgb\((\d+),(\d+),(\d+)\)$/.exec(c);return m?'#'+m.slice(1).map(v=>(+v).toString(16).padStart(2,'0')).join(''):c;},hexCap=q=>q.col?{...q,col:hexOf(q.col)}:q;
 const ICACHE={};
 const palOf=c=>({a:c,b:shade(c,-.35),c:shade(c,.35),d:GOLD});
 function iconURL(shape,pal){const key=shape+JSON.stringify(pal);if(ICACHE[key])return ICACHE[key];
  const P=Object.assign(palOf(pal.a||'#7a7a84'),{d:GOLD,c:STEEL},pal);if(!pal.c&&pal.a)P.c=shade(pal.a,.35);
- try{const d=(ICONS[shape]||ICONS.orb)(P);return ICACHE[key]=gridCanvas(paintGrid(16,16,d.c,{outline:1,lines:d.lines,dots:d.dots})).toDataURL();}catch(e){artErr(e);return '';}}
+ try{const d=(ICONS[shape]||ICONS.orb)(P);return ICACHE[key]=gridCanvas(paintGrid(16,16,d.c.map(hexCap),{outline:1,lines:d.lines,dots:d.dots})).toDataURL();}catch(e){artErr(e);return '';}}
 const IMG=(shape,pal,sz=16,cls='')=>{sz=Math.max(16,Math.round(sz/16)*16);return `<img class="ico ${cls}" src="${iconURL(shape,pal)}" style="width:${sz}px;height:${sz}px">`;};
 const UI_IC={hp:['heart',palOf('#d04a40')],mind:['mind',palOf('#9a6ad8')],sp:['flame',{a:'#4a7ab8',c:'#9ac8f0',d:'#e8f4ff'}],
  phy:['fist',palOf('#c89a78')],end:['shield',palOf('#7a8aa0')],mnd:['mind',palOf('#9a6ad8')],spi:['flame',{a:'#4a7ab8',c:'#9ac8f0',d:'#e8f4ff'}],spd:['bolt',palOf('#e0c040')],
