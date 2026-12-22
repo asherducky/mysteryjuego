@@ -19,7 +19,7 @@ const _applyHitTr=applyHit;applyHit=function(k,v){const S=ST(k);if(S&&S.fx&&S.fx
 const _startFightFl=startFight;startFight=function(l){const r=_startFightFl(l);if(B&&G){G.inFight=1;save();}return r;};
 const _victoryFl=victory;victory=function(){if(G)G.inFight=0;return _victoryFl();};
 const _defeatFl=defeat;defeat=function(){if(G)G.inFight=0;return _defeatFl();};
-const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n);setTimeout(()=>{if(G&&G.inFight){G.inFight=0;const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();toast('You fled a fight by leaving. Lost '+cash(lost)+'.');page();}},300);return r;};
+const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n),fled=G&&G.inFight,was=G;if(fled)setTimeout(()=>{if(G===was){G.inFight=0;const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();toast('You fled a fight by leaving. Lost '+cash(lost)+'.');page();}},300);return r;};
 
 // ---- mercenaries are fragile hired hands ----
 const MERCHP={thug:12,deckhand:11,marksman:9,doctor:8};

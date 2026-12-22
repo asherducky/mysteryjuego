@@ -43,7 +43,7 @@ const _applyHitL6=applyHit;applyHit=function(k,v){if(!B||!v)return _applyHitL6(k
  const b=T?T.hp:0,r=_applyHitL6(k,v);
  if(!foe&&T&&by&&v.h&&!v.dot&&T.hp>0){if(T.fx.zombie)by.fx.weak=Math.max(by.fx.weak||0,1);if(T.m.path==='chain')T.fx.binds=Math.min(5,(T.fx.binds||0)+1);if(hasPv(k,'wh5'))T.fx.luck=Math.min(5,(T.fx.luck||0)+1);
   if(hasPv(k,'ab7')&&!CNT6&&Math.random()<.35)setTimeout(()=>{if(!B||B.over||!B.E[atk]||B.E[atk].hp<=0)return;CNT6=1;try{applyHit(atk,{h:calc(9,'phys','',atk,k,'phy').v,el:'phys',sub:'grudge',dot:1});}finally{CNT6=0;}},260);}
- if(foe&&T){const hurt=Math.max(0,b-T.hp);T._t6=(T._t6||0)+hurt;const a=B.actor,P=B.P[a];if(P&&hurt&&!v.dot&&!atk){
+ if(foe&&T){const hurt=Math.max(0,b-T.hp);T._t6=(T._t6||0)+hurt;const a=B.actor,P=B.P[a];if(P&&hurt&&!v.dot&&(CURSK||!atk)){
    if(CURSK==='bloodclaw'){const g=Math.max(1,Math.round(hurt*.5));P.hp=Math.min(P.max,P.hp+g);num(a,'+'+g,EL.heal,'drain');}
    if(CURSK==='serialkill'&&T.hp<=0){P.fx.rage=Math.max(P.fx.rage||0,3);P.sp=Math.min(P.msp,P.sp+Math.round(P.msp*.25));num(a,'Crossed off','#f08030');}
    if(T.hp>0&&hasPv(a,'mt9')&&Math.random()<.25)T.fx.weak=Math.max(T.fx.weak||0,1);if(T.hp>0&&hasPv(a,'to7')&&Math.random()<.35)addFx(k,'weakpt',1,5);}}

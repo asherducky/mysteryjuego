@@ -4062,7 +4062,7 @@ const _applyHitTr=applyHit;applyHit=function(k,v){const S=ST(k);if(S&&S.fx&&S.fx
 const _startFightFl=startFight;startFight=function(l){const r=_startFightFl(l);if(B&&G){G.inFight=1;save();}return r;};
 const _victoryFl=victory;victory=function(){if(G)G.inFight=0;return _victoryFl();};
 const _defeatFl=defeat;defeat=function(){if(G)G.inFight=0;return _defeatFl();};
-const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n);setTimeout(()=>{if(G&&G.inFight){G.inFight=0;const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();toast('You fled a fight by leaving. Lost '+cash(lost)+'.');page();}},300);return r;};
+const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n),fled=G&&G.inFight,was=G;if(fled)setTimeout(()=>{if(G===was){G.inFight=0;const lost=Math.round(G.money*.25*12)/12;G.money-=lost;save();toast('You fled a fight by leaving. Lost '+cash(lost)+'.');page();}},300);return r;};
 
 // ---- mercenaries are fragile hired hands ----
 const MERCHP={thug:12,deckhand:11,marksman:9,doctor:8};
@@ -6546,7 +6546,7 @@ PEOPLE.utravsky={at:'bar',look:{coat:'#6a5030',trim:'#d8c070',hat:'none',hair:'#
  bio:['A half-giant, and the only priest in the only Harvest Church in Backlund. The congregation varies.','He was a pirate once. He doesn\'t hide it. He says the Earth took him back anyway, which is what earth does.','He has read more medicine than most hospitals, and he would be glad of a student.'],
  svc:[{t:1,kind:'formula',f:'mother9',price:28},{t:2,kind:'formula',f:'mother8',price:75},{t:3,kind:'formula',f:'mother7',price:180},{t:4,kind:'formula',f:'mother6',price:470},{t:5,kind:'formula',f:'mother5',price:1400}]};
 CONTACTS.emlyn={n:'Emlyn White',role:'Sanguine, Backlund',meet:'Red eyes, very good collar. He is a volunteer at the church, he says. He says "volunteer" the way others say "hostage".',req:()=>!!G.met.utravsky&&(G.wr.backlund||0)>=4,hint:'Someone pale has been mopping the Harvest Church floor. (Meet Father Utravsky, then win 4 fights in Backlund.)'};
-PEOPLE.emlyn={at:'bar',look:{coat:'#2a1c28',trim:'#c83848',hat:'top',hair:'#1a1418',skin:'#ece0dc',long:1,eye:'#ff3040'},likes:['bloodheart','puppet','osmanthus'],
+PEOPLE.emlyn={at:'bar',look:{coat:'#2a1c28',trim:'#c83848',hat:'top',hair:'#1a1418',skin:'#ece0dc',long:1,eye:'#ff3040'},likes:['bloodheart','onyx','osmanthus'],
  bio:['A Sanguine of good family, a gifted apothecary, and at present a church volunteer.','He owns a great many dolls. He will tell you they are figurines. He will tell you what they cost.','He will teach a human, provided it is understood that he is doing it out of boredom.'],
  svc:[{t:1,kind:'formula',f:'moon9',price:30},{t:2,kind:'formula',f:'moon8',price:80},{t:3,kind:'formula',f:'moon7',price:190},{t:4,kind:'formula',f:'moon6',price:480},{t:5,kind:'formula',f:'moon5',price:1400}]};
 CONTACTS.wendeth={n:'Old Wendeth',role:'Life School of Thought, Pritz Harbor',meet:'He says your name before you do, then apologises, because he has said it to six other people this morning.',req:()=>(G.wr.pritz||0)>=2,hint:'An old man at Pritz never loses at dice, and never plays. (Win 2 fights around Pritz Harbor.)'};
@@ -6984,7 +6984,7 @@ const _applyHitL6=applyHit;applyHit=function(k,v){if(!B||!v)return _applyHitL6(k
  const b=T?T.hp:0,r=_applyHitL6(k,v);
  if(!foe&&T&&by&&v.h&&!v.dot&&T.hp>0){if(T.fx.zombie)by.fx.weak=Math.max(by.fx.weak||0,1);if(T.m.path==='chain')T.fx.binds=Math.min(5,(T.fx.binds||0)+1);if(hasPv(k,'wh5'))T.fx.luck=Math.min(5,(T.fx.luck||0)+1);
   if(hasPv(k,'ab7')&&!CNT6&&Math.random()<.35)setTimeout(()=>{if(!B||B.over||!B.E[atk]||B.E[atk].hp<=0)return;CNT6=1;try{applyHit(atk,{h:calc(9,'phys','',atk,k,'phy').v,el:'phys',sub:'grudge',dot:1});}finally{CNT6=0;}},260);}
- if(foe&&T){const hurt=Math.max(0,b-T.hp);T._t6=(T._t6||0)+hurt;const a=B.actor,P=B.P[a];if(P&&hurt&&!v.dot&&!atk){
+ if(foe&&T){const hurt=Math.max(0,b-T.hp);T._t6=(T._t6||0)+hurt;const a=B.actor,P=B.P[a];if(P&&hurt&&!v.dot&&(CURSK||!atk)){
    if(CURSK==='bloodclaw'){const g=Math.max(1,Math.round(hurt*.5));P.hp=Math.min(P.max,P.hp+g);num(a,'+'+g,EL.heal,'drain');}
    if(CURSK==='serialkill'&&T.hp<=0){P.fx.rage=Math.max(P.fx.rage||0,3);P.sp=Math.min(P.msp,P.sp+Math.round(P.msp*.25));num(a,'Crossed off','#f08030');}
    if(T.hp>0&&hasPv(a,'mt9')&&Math.random()<.25)T.fx.weak=Math.max(T.fx.weak||0,1);if(T.hp>0&&hasPv(a,'to7')&&Math.random()<.35)addFx(k,'weakpt',1,5);}}

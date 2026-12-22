@@ -15,6 +15,15 @@
 - **Reap and Nightmare Limbs** redone. Nightmare Limbs and Bloodline Curse are 3 real hits, Barbarous Blow is 2.
 - **Art Lab:** a Weapons tab plays all 36 weapons, basic attack and special.
 
+## Town, elites, six pathways (Dec 22, 2026)
+- **All 22 pathways are in, Seq 9 to 5.** New: Moon, Mother, Chained, Abyss, White Tower, Wheel of Fortune. 60 moves, 18 passives, 52 creatures, wiki formulas, trials and Seq 5 rituals. Teachers: Emlyn White and Father Utravsky (Backlund), Old Wendeth (Pritz).
+- **Town menu and area backdrops** redone.
+- **Bounty posters:** take one, search where they were last seen, bring them down for the reward.
+- **Elites:** a tougher version of a known foe with one extra trait and a better drop.
+- **Tracker:** tells you more about where an ingredient comes from than the Apothecary does.
+- **More to craft,** weapon infusing, and rituals below Sequence 5.
+- **Weapon balance:** the strongest guns and the greatsword were brought down.
+
 ## New numbers, crafting, icons (Dec 22, 2026)
 - **One number table** (`src/game/core/scaling.js`): your HP, foe HP, foe damage and boss HP for every Sequence. Low end = just drunk the potion, high end = digested and trained.
 - **Armour** keeps flat HP and stats. You can buy, craft or find each piece from a set Sequence up. Three new pieces for Seq 6 and 5. **Accessories** give percentages.
@@ -27,30 +36,32 @@
 ## Future content
 Order is a suggestion; each block can be its own update.
 
-### Soon
-- [ ] **Weapon infusing** at the home workshop: put a Characteristic or a rare material into a weapon for one extra effect.
-- [ ] **Rituals below Sequence 5:** small ones at Seq 7 and 6 (a place, a weather, an offering) for a head start on digestion.
-- [ ] **More to craft:** charms with one use per fight, and mystical items made from a Characteristic, always with a drawback.
-- [ ] **Elites:** a tougher version of a known foe with one extra trait and a better drop.
+### Next: taming
+Any non-boss animal (about 98 of them) can be weakened in a fight, tamed, named, and put in a party slot. A town stable holds the ones you leave behind. Bosses, elites, people, undead and spirits can't be tamed.
+- [ ] **Growth:** a beast has the same five stats and grows by fighting, up to a cap set by its Sequence. No digestion, no potions, no gear.
+- [ ] **Moves:** it keeps its own moves and art. Its strength comes from the stat cap, because allies have whole pathways and a beast's kit is plainer.
+- [ ] **If it falls** it is hurt and has to rest; it isn't lost.
+- [ ] **Who can do it:** Moon is best (from Seq 8, Beast Tamer): high odds, beasts up to its own Sequence, two in a fight. Mother is second (from Seq 6, Biologist): one Sequence weaker. Everyone else: low odds, needs bait, one Sequence weaker.
+- [ ] **Reasons for Moon to bring beasts instead of allies:** buffs that only work on beasts, orders (guard me, attack that one), sharing HP or blood with one, and a Full Moon that strengthens them. Moon's Beast Taming becomes the taming move, and still calls a short-lived beast when nothing can be tamed.
+- [ ] Balance check: a beast must not make mercenaries and allies pointless.
 
 ### More to do than climbing Sequences
-- [ ] **Case files:** 3 to 5 step investigations in Tingen and Backlund. Clues from people and places, more than one ending.
-- [ ] **Sealed Artifacts:** guard duty at Chanis Gate. Each has a rule you have to work out before it kills you.
-- [ ] **Ally stories:** a short chain for each named ally, ending in a unique passive or item.
-- [ ] **The Tarot gathering:** weekly meeting above the gray fog. Trade formulas, ask for help, take a member's request.
+- [x] **Ally stories:** Rook, Kettle and Captain Mercer. A few people only, on purpose.
 - [ ] **Church and secret society ranks** that change the city: patrols, prices, who hunts you.
 - [ ] **Sea voyages:** a ship, a crew, islands that change each trip.
 
 ### Sequence 4: Saints
-- [ ] All 16 pathways: 2 skills, one passive and an advancement ritual each. HP about 1,800 to 2,600 (a first guess).
+- [ ] All 22 pathways: 2 skills, one passive and an advancement ritual each. HP about 1,800 to 2,600 (a first guess).
 - [ ] **Mythical Creature form:** a strong partial form that costs Mind every round.
 - [ ] Saint-level bosses with two forms, and a region built for them.
 - [ ] Anchors: people who believe in you keep your Mind steady.
 
 ### Later
-- [ ] The remaining pathways (Moon, Mother, Chained, Abyss, White Tower, Wheel of Fortune).
 - [ ] Sequence 3 and up, uniqueness, and the Forsaken Land of the Gods.
 - [ ] Lineage: what you leave behind for the next character.
+
+### Dropped
+Case files, the Tarot gathering, and guarding sealed artifacts. Not being built.
 
 Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-body.html src/battle.js index.html`
 (art and effects live in `art-demo.html`; game, UI and battle live in `src/`).
