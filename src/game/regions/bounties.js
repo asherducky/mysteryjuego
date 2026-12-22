@@ -14,20 +14,21 @@ const BCRIME=['Three tenants vanished from one stairwell.','Robbed a Church cour
 const BPAY={9:60,8:130,7:260,6:700,5:1500};           // pounds
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const BSPOT=new Set();   // places already used on today's board
 function bountySpots(s){const seen=Object.keys(REGIONS).filter(r=>r===G.region||(G.wr&&G.wr[r]));const L=[];for(const r of seen)for(const l of REGIONS[r].locs)if(!l.boss&&l.dz!=null&&l.dz<10&&locState(l)==='open')L.push([r,l,Math.abs(l.dz-s)]);
- if(!L.length)return [G.region,REGIONS[G.region].locs[0]];const b=Math.min(...L.map(x=>x[2]));return rand(L.filter(x=>x[2]<=b+1));}
+ if(!L.length)return [G.region,REGIONS[G.region].locs[0]];const b=Math.min(...L.map(x=>x[2]));const C=L.filter(x=>x[2]<=b+1),F=C.filter(x=>!BSPOT.has(x[1].id)),W=F.length?F:L.filter(x=>x[2]<=b+2&&!BSPOT.has(x[1].id)),o=rand(W.length?W:C);BSPOT.add(o[1].id);return o;}
 function makeBounty(f,i){const p=f.replace(/\d/g,''),s=+f.slice(-1),[r,l]=bountySpots(s);return {id:dayKey()+'_'+i,f,p,s,e:rand(BEPI[p]),r,l:l.id};}
 function bounties(){const k=dayKey();if(G.bty&&G.bty.day===k)return G.bty.list;
- const ps=Math.min(9,Math.max(5,partySeq())),need=partyNeeds(),fs=[];if(need.length)fs.push(rand(need));if(!isBeyonder())fs.push(rand(PK)+9);
+ BSPOT.clear();const ps=Math.min(9,Math.max(5,partySeq())),need=partyNeeds(),fs=[];if(need.length)fs.push(rand(need));if(!isBeyonder())fs.push(rand(PK)+9);
  let g=0;while(fs.length<5&&g++<60){const s=Math.max(5,Math.min(9,ps+(fs.length%3)-1)),un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!fs.includes(f)),nw=un.filter(f=>!G.formulas[f]);if(un.length)fs.push(rand(nw.length?nw:un));}
  const F=shuf(BFIRST),N=shuf(BLAST),Q=shuf(Object.keys(BGIM)),C=shuf(BCRIME);
  G.bty={day:k,list:fs.map((f,i)=>({...makeBounty(f,i),n:F[i]+' '+N[i],g:Q[i],c:C[i]}))};save();return G.bty.list;}
 function huntBounty(id){const b=bounties().find(x=>x.id===id);if(!b||b.done||b.r!==G.region)return;const l=REGIONS[b.r].locs.find(x=>x.id===b.l),mob=b.s===9?'rogue':'rogue'+b.s;
- startFight({id:'bounty',n:`${b.n}, ${b.e}`,d:'',boss:[mob],roguePath:b.p,scene:l.scene,dz:b.s,bty:b});if(!B||!B.loc.bty)return;
+ startFight({id:'bounty',n:`${b.n}, ${b.e}`,d:'',boss:[mob],roguePath:b.p,scene:l.scene,bg:l.id,dz:b.s,bty:b});if(!B||!B.loc.bty)return;
  const e=B.E.e0;e.n=b.n;e.boss=1;e.max=e.hp=Math.round(e.max*2);e.mmax=e.mind=Math.round(e.mmax*1.9);e.atk=Math.round(e.atk*10)/10;
  if(b.g==='thorn')e.fx.thorns=1;if(b.g==='ambush')for(const P of Object.values(B.P))P.fx.exposed=1;
  setTimeout(()=>{if(B&&!B.over)banner(BGIM[b.g].n,PATHS[b.p].eye);},1500);render();}
-const btyNow=()=>B&&!B.over&&B.loc&&B.loc.bty;
+const btyNow=()=>B&&!B.over&&B.loc&&(B.loc.bty||B.loc.elite);
 const _applyHitBty=applyHit;applyHit=function(k,v){const b=btyNow();if(b&&k==='e0'&&v&&!v.txt&&(v.h||v.m)){const e=B.E.e0;
   if(b.g==='plate'&&v.h&&v.el==='phys')v={...v,h:Math.max(1,Math.round(v.h*.6))};
   if(b.g==='sealed'&&v.m)v={...v,m:Math.max(1,Math.round(v.m*.4))};

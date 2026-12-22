@@ -140,6 +140,14 @@ pathways/batch-three.js
 ui/crafting.js
 art/icons-materials.js
 regions/first-potion.js
+art/places/painter.js
+art/places/areas.js
+art/places/show.js
+art/places/town.js
+ui/town-menu.js
+regions/bounty-trail.js
+regions/elites.js
+regions/tracker.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
