@@ -54,4 +54,4 @@ async function galPlay(id){if(GALBUSY)return;GALBUSY=true;try{
  banner(a.n,'#c9a24a');await wait(v.ms+250);}finally{GALBUSY=false;}}
 async function galAll(){for(const [,list] of GAL)for(const [id] of list){await galPlay(id);await wait(300);}}
 
-if(window.VFXDEMO)vfxGallery();else titleScreen();requestAnimationFrame(frame);
+if(window.VFXDEMO)location.hash==='#weapons'?weaponShow():vfxGallery();else titleScreen();requestAnimationFrame(frame);

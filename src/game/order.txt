@@ -134,6 +134,7 @@ art/weapons-held.js
 vfx/arsenal.js
 pathways/door-error.js
 pathways/batch-two.js
+pathways/batch-three.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
@@ -148,6 +149,13 @@ vfx/rework/sun.js
 vfx/rework/dark.js
 vfx/rework/giant.js
 vfx/rework/death.js
+vfx/rework/demoness.js
+vfx/rework/hermit.js
+vfx/rework/paragon.js
+vfx/rework/hanged.js
+vfx/rework/emperor.js
+vfx/rework/justiciar.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
+vfx/weapon-showcase.js
 vfx/gallery.js
