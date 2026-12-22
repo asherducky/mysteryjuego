@@ -16,6 +16,7 @@
 - **Art Lab:** a Weapons tab plays all 36 weapons, basic attack and special.
 
 ## Next
+- **New HP and damage scaling, tested by bots** (proposed): see `docs/PLAN-scaling-bots.md`.
 - Weapon infusing (workshop at home).
 - Rituals below Sequence 5.
 - Case files, sealed artifacts, ally stories.
