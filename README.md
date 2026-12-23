@@ -1,5 +1,7 @@
 # Mystery Juego
 
+Version 1.0. The number is `GAMEVER` in `src/game/ui/main-menu.js`; each release has a matching git tag (`v1.0`).
+
 Play: open `index.html` (the only file to upload). VFX gallery: `vfx-demo.html`. Move showcase: `art-lab.html`.
 
 ## Game source

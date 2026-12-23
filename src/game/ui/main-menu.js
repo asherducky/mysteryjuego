@@ -10,7 +10,10 @@ body #title .menu button{text-align:left;font-size:20px;padding:11px 16px;backgr
 body #title .menu button:hover:not(:disabled),body #title .menu button:focus-visible{outline:0;padding-left:24px;color:var(--gold);border-left-color:var(--gold);background:linear-gradient(90deg,#c9a24a26,#c9a24a00)}
 body #title .menu small{display:block;font-size:13px;color:#a49db0;margin-top:2px}
 body #title .svw{justify-content:flex-start;margin:0;gap:12px;max-width:none}body #title .mhead{display:flex;align-items:center;gap:16px;margin:30px 0 14px}body #title .mhead span{font-size:20px;color:var(--ink)}body #title .mhead button{padding:6px 12px}
+body #title .mver{position:fixed;right:20px;bottom:14px;font-size:14px;color:#cfc8d6;text-shadow:0 1px 2px #000,0 0 8px #000}
 @media(max-width:700px){body #title .mshade{background:#08070e99}}`;document.head.appendChild(st);}
+// the version shown on the menu. Raise it for each release and tag the commit with the same number
+const GAMEVER='1.0';
 let TMENU='main',MENUPIC=null,MENURAF=0;
 const MNW=480,MNH=270;
 function menuPic(){if(MENUPIC)return MENUPIC;const g=214,p=PlacePainter(MNW,MNH,g,4242),smoke=[];
@@ -46,7 +49,7 @@ function menuNew(){const n=[1,2,3].find(i=>!load(i));if(n)return newSlot(n);TMEN
 function menuGo(k){TMENU=k;DELS=0;titleScreen();}
 const _titleSlots=titleScreen;titleScreen=function(){_titleSlots();if(DELS&&TMENU==='main')DELS=0;const box=$('title'),slots=box.innerHTML.replace(/^<h1>.*?<\/h1>/,''),have=[1,2,3].filter(n=>load(n)),cur=load(SLOT)?SLOT:have.slice().sort((a,b)=>(load(b).saved||0)-(load(a).saved||0))[0],s=cur&&load(cur),m=s&&s.party[0];
  const main=`<div class="menu">${s?`<button onclick="playSlot(${cur})">Continue<small>${esc(m.name)} · ${m.path&&PATHS[m.path]?`Seq ${m.seq} ${PATHS[m.path].seq[seqIdx(m.seq)]}`:'Mundane'} · ${(REGIONS[s.region]||{}).n||''}</small></button>`:''}<button onclick="menuNew()">New game</button><button onclick="menuGo('saves')">${have.length?'Load game':'Import a save'}</button></div>`;
- box.innerHTML=`<canvas id="mart" class="mart" aria-hidden="true"></canvas><div class="mshade"></div><div class="mwrap"><h1>MYSTERY<br>JUEGO</h1>${TMENU==='main'?main:`<div class="mhead"><button onclick="menuGo('main')">Back</button><span>${TMENU==='full'?'All three slots are full. Delete one to start again.':'Saves'}</span></div>${slots}`}</div>`;menuAlive();};
+ box.innerHTML=`<canvas id="mart" class="mart" aria-hidden="true"></canvas><div class="mshade"></div><div class="mwrap"><h1>MYSTERY<br>JUEGO</h1>${TMENU==='main'?main:`<div class="mhead"><button onclick="menuGo('main')">Back</button><span>${TMENU==='full'?'All three slots are full. Delete one to start again.':'Saves'}</span></div>${slots}`}</div><span class="mver">v${GAMEVER}</span>`;menuAlive();};
 // leaving the menu puts it back to its first page for next time
 const _setModeMenu=setMode;setMode=function(m){if(m!=='title'){TMENU='main';DELS=0;}return _setModeMenu(m);};
 addEventListener('keydown',ev=>{if(MODE!=='title')return;if(ev.key==='Escape'&&TMENU!=='main')return menuGo('main');if(ev.key!=='ArrowDown'&&ev.key!=='ArrowUp')return;const b=[...$('title').querySelectorAll('button')];if(!b.length)return;ev.preventDefault();const i=b.indexOf(document.activeElement);b[(i+(ev.key==='ArrowDown'?1:i<0?0:-1)+b.length)%b.length].focus();});
