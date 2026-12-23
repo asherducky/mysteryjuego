@@ -1,9 +1,16 @@
 // ======================= BATTLE =======================
 let B=null;
 function rollWeather(R,loc){if(NEXTWX){const w=NEXTWX;NEXTWX=null;return w;}let r=Math.random()*100;const w={...R.weather};if(loc.foggy)w.fog=(w.fog||0)+14;for(const [k,c] of Object.entries(w)){if(r<c)return k;r-=c;}return 'clear';}
+// ---- how many foes: [chance of one, of two, of three]. A place above your party's Sequence sends fewer ----
+const aboveUs=loc=>loc.dz!=null&&loc.dz<partySeq();
+function groupOdds(loc){const [a,b]=loc.cnt,n=actP().length;if(a===b||loc.ex)return [1,2,3].map(k=>k>=a&&k<=b?1/(b-a+1):0);
+ if(aboveUs(loc))return n>=3?[.45,.45,.1]:[.65,.35,0];if(n>=3)return a>=2?[.15,.45,.4]:[.2,.5,.3];return [1,2,3].map(k=>k>=a&&k<=b?1/(b-a+1):0);}
+function groupSize(loc){let r=Math.random();const o=groupOdds(loc);for(let i=0;i<3;i++){r-=o[i];if(r<0)return i+1;}return loc.cnt[1];}
 function startFight(locId){
  const R=REGIONS[G.region],loc=typeof locId==='object'?locId:R.locs.find(l=>l.id===locId);weather=rollWeather(R,loc);SCENE=loc.scene||'street';
- let list=loc.boss?[...loc.boss]:Array.from({length:loc.cnt[0]+(Math.random()*(loc.cnt[1]-loc.cnt[0]+1)|0)},()=>rand(loc.pool));
+ let list=loc.boss?[...loc.boss]:Array.from({length:groupSize(loc)},()=>rand(loc.pool));
+ if(!loc.boss)list.forEach((m,i)=>{for(let n=0;n<3&&list.indexOf(list[i])<i;n++)list[i]=rand(loc.pool);}); // a group is rarely the same creature twice
+ const lone=!loc.boss&&!loc.ex&&list.length===1&&loc.cnt[1]>1&&actP().length>=3&&!aboveUs(loc);
  const wm=loc.wmob&&loc.wmob[weather];if(wm)list[list.length-1]=wm;list=v9Extra(list,loc);
  for(const k in U)delete U[k];FX2.length=0;
  B={loc,round:0,order:[],oi:-1,actor:null,sel:null,ai:0,busy:false,over:null,target:null,P:{},E:{},nums:[],loot:{money:0,mats:{},items:[]},hover:null};
@@ -13,6 +20,8 @@ function startFight(locId){
   if(M.rogue){path=loc.roguePath||roguePick();n=`Rogue ${PATHS[path].seq[M.rogue>1?9-M.rogue:0]}`;look.eye=PATHS[path].eye;look.coat=rand(COATS2);}
   U[key]=Object.assign({x:slots[i][0],y:slots[i][1],flip:1,key},look);sizeUnit(U[key]);
   const N=foeNums(M,R,Object.keys(B.P).length);B.E[key]={id,n,path,seq:M.seq,hp:N.hp,max:N.hp,mind:N.mind,mmax:N.mind,atk:N.atk,spd:M.spd,boss:M.boss,dodge:M.dodge||0,moves:[...M.moves],fx:{},q:[rand(M.moves),rand(M.moves)]};});
+ // alone against a full party, at your own level: a stronger one, and it drops more
+ if(lone&&list.length===1){const e=B.E.e0;e.n='Lone '+e.n;e.max=e.hp=Math.round(e.max*1.4);e.mmax=e.mind=Math.round(e.mmax*1.4);e.atk=Math.round(e.atk*11.5)/10;B.lone=1;}
  // two or more foes: shrink the big ones until the row fits under the name cards, then share out the space by width
  {const es=Object.keys(B.E),n=es.length,big=es.filter(k=>U[k].redraw);if(n>1&&big.length){const mw=n===2?300:250;
   for(const k of big){const g=sprite(U[k],0),h=g.d.h+g.d.lift;U[k].px=[6,5,4].find(p=>g.d.w*p<=mw&&h*p<=290)||4;sizeUnit(U[k]);}
@@ -80,7 +89,8 @@ function applyHit(k,v){
  if(isFoe(k)&&st.boss&&!st.fx.enraged&&st.hp>0&&st.hp<st.max/2){st.fx.enraged=1;st.moves.push('smash','roar');banner(`${st.n} loses all control!`,'#ff3040');shakeT=20;fxAura(U[k],'#ff4020',1600);}
  render();
 }
-function actorSkills(){const m=B.P[B.actor].m;return skillsOf(m).map(s=>s==='atk'?{...ITEMS[m.weapon],id:'atk',w:m.weapon,sp:0,tg:'foe',d:itemDesc(m.weapon)}:{id:s,...SKILLS[s]});}
+const ATKSP=.1; // a basic attack gives back this share of your Spirit
+function actorSkills(){const m=B.P[B.actor].m;return skillsOf(m).map(s=>s==='atk'?{...ITEMS[m.weapon],id:'atk',w:m.weapon,sp:0,tg:'foe',d:itemDesc(m.weapon)+(B.P[B.actor].msp?` · restores ${Math.round(ATKSP*100)}% Spirit`:'')}:{id:s,...SKILLS[s]});}
 function pickSkill(i){if(!B||B.busy||B.over||!B.actor)return;const a=actorSkills()[i];if(!a||B.P[B.actor].sp<a.sp)return;
  if(a.tg==='self'||a.tg==='foes'||a.tg==='party'){B.ai=i;return perform(a,a.tg==='foes'?(aliveE().includes(B.target)?B.target:aliveE()[0]):B.actor);}
  const list=a.tg==='ally'?aliveP():aliveE();const start=a.tg==='ally'?list.indexOf(B.actor):list.indexOf(B.target);

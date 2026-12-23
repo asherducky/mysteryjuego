@@ -16,14 +16,13 @@ function thornFx(k){const u=U[k];if(!u)return;const b=bodyOf(u);for(let i=0;i<12
 const _digestV17=digest;
 // fight digestion is patched in the victory text; training gives none (patched)
 // weather acting: any heavy weather or a foggy place counts as fog
-// guarantee quest targets show up where they live, and bigger parties draw bigger fights
-const _startFightV17=startFight;startFight=function(l){const R=REGIONS[G.region],loc=typeof l==='object'?l:R.locs.find(x=>x.id===l);let keep=null,keepC=null;
+// guarantee quest targets show up where they live (group sizes: groupOdds in battle.js)
+const _startFightV17=startFight;startFight=function(l){const R=REGIONS[G.region],loc=typeof l==='object'?l:R.locs.find(x=>x.id===l);let keep=null;
  if(loc&&loc.pool&&!loc.boss){keep=loc.pool;const want=Object.entries(G.q||{}).filter(([id,q])=>q.st==='active'&&QUESTS[id]&&QUESTS[id].need.kind==='kill'&&loc.pool.includes(QUESTS[id].need.mob)).map(([id])=>QUESTS[id].need.mob);
   // creatures a Sequence stronger than the place are a rare meeting, not half the pool
   if(loc.dz&&Math.random()<.75){const fit=loc.pool.filter(x=>want.includes(x)||!MOBS[x]||MOBS[x].seq>=loc.dz);if(fit.length>1)loc.pool=fit;}
-  if(want.length)loc.pool=[...loc.pool,...want,...want];
-  const n=actP().length;if(n>=3&&loc.cnt){keepC=loc.cnt;loc.cnt=[Math.min(3,loc.cnt[0]+1),3];}}
- try{return _startFightV17(l);}finally{if(keep)loc.pool=keep;if(keepC)loc.cnt=keepC;}};
+  if(want.length)loc.pool=[...loc.pool,...want,...want];}
+ try{return _startFightV17(l);}finally{if(keep)loc.pool=keep;}};
 // another way to meet people: they notice you after a win
 const _victoryMeet=victory;victory=function(){const r=_victoryMeet();try{const R=REGIONS[G.region];const ready=R.contacts.filter(c=>!G.met[c]&&CONTACTS[c].req());
  if(ready.length&&Math.random()<.25){const c=rand(ready);G.met[c]=1;save();setTimeout(()=>toast(`Word of the fight gets around. ${CONTACTS[c].n} wants to meet you. ${CONTACTS[c].meet}`),1200);}}catch(e){}return r;};

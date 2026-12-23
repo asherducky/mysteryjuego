@@ -1,8 +1,6 @@
 // ======================= bounty posters: take one, search where they were last seen, corner them =======================
 const btyNeed=b=>(b.s>=8?2:3)-(stDone('rook')?1:0),HOLD=2;
 const btyHeld=()=>bounties().filter(b=>b.held&&!b.done);
-// a poster you hold stays yours past midnight
-const _bountiesTr=bounties;bounties=function(){const k=dayKey(),old=G.bty&&G.bty.day!==k?(G.bty.list||[]).filter(b=>b.held&&!b.done):null,L=_bountiesTr();if(old&&old.length&&!old.every(b=>L.includes(b))){L.unshift(...old.filter(b=>!L.some(x=>x.n===b.n)));L.splice(6);save();}return L;};
 function takeBounty(id){const b=bounties().find(x=>x.id===id);if(!b||b.done||b.held)return;if(btyHeld().length>=HOLD)return toast(`You can follow ${HOLD} trails at once. Put one back first.`);b.held=1;b.tr=0;b.found=0;save();
  toast(`You fold the poster into your coat. <b>${b.n}</b> was last seen at ${LOC(b.r,b.l).n}, ${REGIONS[b.r].n}.`);page('bounty');}
 function dropBounty(id){const b=bounties().find(x=>x.id===id);if(!b)return;b.held=0;b.tr=0;b.found=0;save();page('bounty');}
@@ -35,8 +33,8 @@ function goAskBox(){const id=GOASK,l=id&&LOC(G.region,id);if(!l)return '';const 
 .post .stamp{position:absolute;top:92px;left:50%;transform:translateX(-50%) rotate(-12deg);border:4px solid #a02a24;color:#a02a24;font-size:24px;letter-spacing:3px;padding:2px 12px;font-weight:bold;background:#d9caa4d0}`;document.head.appendChild(st);}
 function posterFace(id,b){const c=$(id);if(!c||typeof ImageData==='undefined')return;const mob=b.s===9?'rogue':'rogue'+b.s,u={x:0,y:0,flip:1,key:'poster',...MOBS[mob].look,eye:PATHS[b.p].eye,coat:COATHASH(b.n)};sizeUnit(u);const g=sprite(u,0).n,x=c.getContext('2d'),w=Math.min(g.width,44),h=Math.round(w*104/132);c.width=w;c.height=h;x.imageSmoothingEnabled=false;x.fillStyle='#b9a67c';x.fillRect(0,0,w,h);
  const d=g.getContext('2d').getImageData(0,0,g.width,g.height).data;let top=0;for(let i=3;i<d.length;i+=4)if(d[i]>40){top=Math.floor(i/4/g.width);break;}x.drawImage(g,-Math.round((g.width-w)/2),2-top);x.globalCompositeOperation='color';x.fillStyle='#8a6a3a';x.globalAlpha=.55;x.fillRect(0,0,w,h);}
-pBounty=function(){const L=bounties(),need=new Set(partyNeeds()),ps=partySeq(),mid=new Date();mid.setHours(24,0,0,0);const hr=Math.ceil((mid-Date.now())/36e5),held=btyHeld();AFTER.push(()=>L.forEach((b,i)=>posterFace('bp'+i,b)));
- return `<h2>Notice Board</h2><p class="small">Take a poster, fight your way through the place they were last seen, and corner them once you have enough clues. ${held.length}/${HOLD} taken · new posters in ${hr} hour${hr===1?'':'s'} ${REGIONS[G.region].notown?`<button onclick="page('explore')">Back</button>`:backT}</p>
+pBounty=function(){const L=bounties(),need=new Set(partyNeeds()),ps=partySeq(),held=btyHeld();AFTER.push(()=>L.forEach((b,i)=>posterFace('bp'+i,b)));
+ return `<h2>Notice Board</h2><p class="small">Take a poster, fight your way through the place they were last seen, and corner them once you have enough clues. ${held.length}/${HOLD} taken · new posters in ${cdSpan('bty')}. The ones you take stay yours. ${REGIONS[G.region].notown?`<button onclick="page('explore')">Back</button>`:backT}</p>
  <div class="bboard">${L.map((b,i)=>{const P=PATHS[b.p],l=LOC(b.r,b.l)||{n:'parts unknown'},own=G.formulas[b.f],here=b.r===G.region;
   return `<div class="post ${b.done?'done':''} ${b.held&&!b.done?'held':''}"><h4>WANTED</h4><canvas id="bp${i}"></canvas>${b.done?'<span class="stamp">PAID</span>':''}<div class="nm2">${b.n}</div><div>"${b.e.replace(/^the /,'The ')}"</div><div class="purse">${cash(BPAY[b.s]*PND*(own?1.5:1))}</div>
   <p>${b.c}</p><hr><div>${P.seq[seqIdx(b.s)]} · ${P.n} Pathway<br><b style="color:${b.s<ps?'#a02a24':'#2a2018'}">Sequence ${b.s}${b.s<ps?', stronger than you':''}</b></div><p><b>${BGIM[b.g].n}.</b> ${BGIM[b.g].d}</p>

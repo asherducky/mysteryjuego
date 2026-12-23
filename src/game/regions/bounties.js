@@ -1,4 +1,4 @@
-// ======================= the bounty board: named rogue Beyonders, new every day =======================
+// ======================= the bounty board: named rogue Beyonders, three at a time, new every ten minutes =======================
 const BGIM={
  plate:{n:'Plate under the coat',d:'Takes 40% less physical damage. Nothing covers the mind.'},
  sealed:{n:'Sealed mind',d:'Someone locked this one\'s thoughts away. Takes 60% less Mind damage.'},
@@ -11,18 +11,22 @@ const BGIM={
 const BFIRST=['Edgar','Silas','Morwen','Hester','Ambrose','Odile','Cormac','Isolde','Barnaby','Thessaly','Gideon','Lavinia','Rufus','Perpetua','Alaric','Wilhelmina'],BLAST=['Crane','Voss','Harrow','Quill','Marlowe','Finch','Dray','Sallow','Penhallow','Gast','Thorne','Wick','Rooke','Amory'];
 const BEPI={fool:['the Ragged Clown','the Second Face'],red:['the Match-Girl\'s Ghost','Cinders'],vis:['the Good Listener','the Doctor'],tyrant:['the Drowned Man','Black Squall'],dark:['the Lamplighter','Hush'],door:['the Lodger','No-Such-Address'],error:['Light Fingers','the Borrower'],sun:['the False Bishop','Noon'],dem:['the Widow','Sweet Ruin'],hermit:['the Marginalist','Old Ink'],para:['the Tinker','Clockwork'],hang:['the Penitent','the Whisperer'],emp:['the Barrister','Clause Nine'],giant:['the Wall','Gatebreaker'],death:['the Sexton','Cold Hands'],just:['the Hanging Judge','the Bailiff'],moon:['the Night Chemist','Red-Eyes'],mother:['the Grafter','Doctor Compost'],chain:['the Quiet Lodger','Sunday\'s Wolf'],abyss:['the Collector','Mr. Brimstone'],tower:['the Footnote','the Consulting Gentleman'],wheel:['Seven-Sevens','the Bad Penny']};
 const BCRIME=['Three tenants vanished from one stairwell.','Robbed a Church courier and left the courier alive, which was worse.','Sold a potion that wasn\'t what the label said. Nine people drank it.','Wanted by two Churches, who disagree about who gets the body.','Took a contract on a child. The Machinery Hivemind would like a word.','Has been advancing without rituals, and it shows.','Killed their own teacher for the notes.','Held a boarding house for a week. Nobody outside noticed.'];
-const BPAY={9:60,8:130,7:260,6:700,5:1500};           // pounds
+const BPAY={9:30,8:65,7:130,6:350,5:750};           // pounds
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-const dayKey=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
-const BSPOT=new Set();   // places already used on today's board
+const BTIME=600000,BCOUNT=3;                           // a new board every ten minutes
+const BSPOT=new Set();   // places already used on this board
+// the board follows the people you are out with: the average of the lineup, hired hands not counted
+const avgSeq=()=>{const L=actP().filter(m=>!m.merc);return Math.min(9,Math.max(5,Math.round(L.reduce((a,m)=>a+Math.min(10,seqOf(m)),0)/Math.max(1,L.length))));};
 function bountySpots(s){const seen=Object.keys(REGIONS).filter(r=>r===G.region||(G.wr&&G.wr[r]));const L=[];for(const r of seen)for(const l of REGIONS[r].locs)if(!l.boss&&l.dz!=null&&l.dz<10&&locState(l)==='open')L.push([r,l,Math.abs(l.dz-s)]);
  if(!L.length)return [G.region,REGIONS[G.region].locs[0]];const b=Math.min(...L.map(x=>x[2]));const C=L.filter(x=>x[2]<=b+1),F=C.filter(x=>!BSPOT.has(x[1].id)),W=F.length?F:L.filter(x=>x[2]<=b+2&&!BSPOT.has(x[1].id)),o=rand(W.length?W:C);BSPOT.add(o[1].id);return o;}
-function makeBounty(f,i){const p=f.replace(/\d/g,''),s=+f.slice(-1),[r,l]=bountySpots(s);return {id:dayKey()+'_'+i,f,p,s,e:rand(BEPI[p]),r,l:l.id};}
-function bounties(){const k=dayKey();if(G.bty&&G.bty.day===k)return G.bty.list;
- BSPOT.clear();const ps=Math.min(9,Math.max(5,partySeq())),need=partyNeeds(),fs=[];if(need.length)fs.push(rand(need));if(!isBeyonder())fs.push(rand(PK)+9);
- let g=0;while(fs.length<5&&g++<60){const s=Math.max(5,Math.min(9,ps+(fs.length%3)-1)),un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!fs.includes(f)),nw=un.filter(f=>!G.formulas[f]);if(un.length)fs.push(rand(nw.length?nw:un));}
- const F=shuf(BFIRST),N=shuf(BLAST),Q=shuf(Object.keys(BGIM)),C=shuf(BCRIME);
- G.bty={day:k,list:fs.map((f,i)=>({...makeBounty(f,i),n:F[i]+' '+N[i],g:Q[i],c:C[i]}))};save();return G.bty.list;}
+function makeBounty(f,i){const p=f.replace(/\d/g,''),s=+f.slice(-1),[r,l]=bountySpots(s);return {id:Date.now().toString(36)+'_'+i,f,p,s,e:rand(BEPI[p]),r,l:l.id};}
+function bounties(){if(G.bty&&G.bty.at&&Date.now()-G.bty.at<BTIME)return G.bty.list;
+ // posters you hold stay up; the rest are replaced. Two at the party's average Sequence, one a step stronger
+ const keep=((G.bty&&G.bty.list)||[]).filter(b=>b.held&&!b.done).slice(0,BCOUNT);BSPOT.clear();keep.forEach(b=>BSPOT.add(b.l));
+ const av=avgSeq(),need=partyNeeds(),fs=[],has=f=>fs.includes(f)||keep.some(b=>b.f===f),want=[av,av,Math.max(5,av-1)].slice(keep.length);
+ for(const s of want){const n=need.filter(f=>+f.slice(-1)===s&&!has(f)),un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!has(f)),nw=un.filter(f=>!G.formulas[f]);if(un.length)fs.push(rand(n.length?n:nw.length?nw:un));}
+ const names=keep.map(b=>b.n).join(' '),F=shuf(BFIRST.filter(x=>!names.includes(x))),N=shuf(BLAST),Q=shuf(Object.keys(BGIM)),C=shuf(BCRIME);
+ G.bty={at:Date.now(),list:[...keep,...fs.map((f,i)=>({...makeBounty(f,i),n:F[i]+' '+N[i],g:Q[i],c:C[i]}))]};G.cd.bty=G.bty.at+BTIME;save();return G.bty.list;}
 function huntBounty(id){const b=bounties().find(x=>x.id===id);if(!b||b.done||b.r!==G.region)return;const l=REGIONS[b.r].locs.find(x=>x.id===b.l),mob=b.s===9?'rogue':'rogue'+b.s;
  startFight({id:'bounty',n:`${b.n}, ${b.e}`,d:'',boss:[mob],roguePath:b.p,scene:l.scene,bg:l.id,dz:b.s,bty:b});if(!B||!B.loc.bty)return;
  const e=B.E.e0;e.n=b.n;e.boss=1;e.max=e.hp=Math.round(e.max*2);e.mmax=e.mind=Math.round(e.mmax*1.9);e.atk=Math.round(e.atk*10)/10;
@@ -42,11 +46,4 @@ const _newRoundBty=newRound;newRound=function(){const b=btyNow(),e=b&&B.E.e0;if(
  return _newRoundBty.apply(this,arguments);};
 const _victoryBty=victory;victory=function(){const b=B&&B.loc&&B.loc.bty,r=_victoryBty.apply(this,arguments);if(!b||b.done)return r;
  b.done=1;const own=G.formulas[b.f],pay=BPAY[b.s]*PND*(own?1.5:1);G.money+=pay;G.btyN=(G.btyN||0)+1;if(!own)giveFormula(b.f,`${b.n} had it on them.`);save();setTimeout(()=>toast(`Bounty paid: <b>${b.n}</b> · +${cash(pay)}`),1200);return r;};
-function pBounty(){const L=bounties(),need=new Set(partyNeeds()),ps=partySeq(),mid=new Date();mid.setHours(24,0,0,0);const hr=Math.ceil((mid-Date.now())/36e5);
- return `<h2>Bounty board</h2><p class="small">Rogue Beyonders with a price on their heads. Whoever brings one in keeps what they carry. New names in ${hr} hour${hr===1?'':'s'}. <button onclick="page('explore')" style="margin-left:10px">Back</button></p>
- <div class="grid2" style="margin-top:12px">${L.map(b=>{const P=PATHS[b.p],l=REGIONS[b.r].locs.find(x=>x.id===b.l)||{n:'parts unknown'},here=b.r===G.region,own=G.formulas[b.f],hard=b.s<ps;
-  return `<div class="box ${b.done?'lock':''}" style="border-left:4px solid ${P.eye}"><div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:16px;color:#e8e2d4">${b.n}</b><span class="small" style="color:${hard?'#e8707a':'#c9a24a'}">Sequence ${b.s}</span></div>
-  <div class="small" style="color:${P.eye}">"${b.e.replace(/^the /,'The ')}" · ${P.seq[seqIdx(b.s)]}, ${P.n} Pathway</div><p class="small" style="margin:6px 0">${b.c}</p>
-  <div class="small"><b style="color:#e8a49a">${BGIM[b.g].n}.</b> ${BGIM[b.g].d}</div>
-  <div class="small" style="margin-top:6px">Carries: <b style="color:${own?'#8d8697':'#e0c870'}">${fName(b.f)}</b>${own?' (you have it; the purse is bigger)':need.has(b.f)?' <span style="color:#8ff0a0">· your party needs this</span>':''}<br>Purse: ${cash(BPAY[b.s]*PND*(own?1.5:1))}</div>
-  <div style="margin-top:8px;display:flex;align-items:center;gap:10px"><span class="small">Last seen: ${l.n}, ${REGIONS[b.r].n}</span>${b.done?'<span class="small" style="margin-left:auto;color:#8ff0a0">✓ Brought in</span>':`<button class="gold" style="margin-left:auto" ${here?'':'disabled'} onclick="huntBounty('${b.id}')">${here?'Hunt':'Travel there first'}</button>`}</div></div>`;}).join('')}</div>`;}
+function pBounty(){return '';} // the board itself is in bounty-trail.js

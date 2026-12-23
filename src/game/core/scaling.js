@@ -19,13 +19,14 @@ const LEANC={};function leanOf(p,i,k){const key=p+i+k;if(LEANC[key])return LEANC
 // gear: armour gives flat HP and Mind, accessories a share. Armour made for a stronger body than yours can't do all its work.
 function gearLife(m,base){let hp=0,mind=0,hpp=0,mp=0;for(const i of eq(m)){hp+=i.hp||0;mind+=i.mind||0;hpp+=i.hpp||0;mp+=i.mindp||0;}
  return {hp:Math.min(hp,base.hp*.5)+base.hp*hpp,mind:Math.min(mind,base.mind*.5)+base.mind*mp};}
+// hpK / atkK: a creature's own multiplier on top, for a boss that is the only one of its Sequence
 // foes: how a creature compares with others of its Sequence (from its own HP and attack), placed on the table
 const FOEMID={};function foeMid(s,b){const k=s+(b?'b':'');if(FOEMID[k])return FOEMID[k];const L=Object.values(MOBS).filter(M=>M.seq===s&&!!M.boss===!!b&&!M.raw&&!M.raid),md=f=>{const a=L.map(f).sort((x,y)=>x-y);return a[a.length>>1]||1;};return FOEMID[k]={n:L.length,hp:md(M=>M.hp),atk:md(M=>M.atk)};}
 function foeNums(M,R,party=3){if(M.raw)return {hp:M.hp,mind:M.mind,atk:M.atk};
  const T=scOf(M.seq),mid=foeMid(M.seq,M.boss),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),rg=Math.sqrt((R&&R.pow)||1);
- const hp=Math.max(1,Math.round((M.boss?T.boss*(.4+.2*party):T.foe)*cl(Math.pow(M.hp/mid.hp,.6),.65,1.7)*rg));
+ const hp=Math.max(1,Math.round((M.boss?T.boss*(.4+.2*party):T.foe)*cl(Math.pow(M.hp/mid.hp,.6),.65,1.7)*rg*(M.hpK||1)));
  const lean=cl(Math.pow(M.mind/M.hp,1.35),M.boss?.65:.4,M.boss?1.2:1.9);
- return {hp,mind:Math.max(1,Math.round(hp*lean)),atk:Math.round(T.atk*(M.boss?T.batk:1)*cl(Math.pow(M.atk/mid.atk,.6),.75,1.35)*rg*10)/10};}
+ return {hp,mind:Math.max(1,Math.round(hp*lean)),atk:Math.round(T.atk*(M.boss?T.batk:1)*cl(Math.pow(M.atk/mid.atk,.6),.75,1.35)*rg*(M.atkK||1)*10)/10};}
 // flat amounts in skills and items grow with the one using them
 const fixOf=p=>(p&&p.hpw)||1;
 

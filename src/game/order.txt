@@ -134,6 +134,8 @@ regions/bounties.js
 regions/expeditions.js
 ui/home.js
 art/redraw/flowing.js
+art/redraw/gatekeeper-art.js
+art/redraw/gatekeeper-boss.js
 art/redraw/install.js
 art/redraw/aura.js
 art/weapons-held.js
@@ -146,6 +148,7 @@ art/icons-materials.js
 regions/first-potion.js
 art/places/painter.js
 art/places/areas.js
+art/places/areas-deep.js
 art/places/show.js
 art/places/fight-fog.js
 art/places/town.js
@@ -154,6 +157,10 @@ ui/main-menu.js
 regions/bounty-trail.js
 regions/elites.js
 regions/tracker.js
+regions/homes.js
+regions/finds.js
+core/market.js
+art/places/rooms.js
 ui/crafting-more.js
 regions/ally-stories.js
 regions/training-passes.js

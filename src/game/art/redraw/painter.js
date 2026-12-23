@@ -4,6 +4,7 @@ function Painter(w,h){
  const g=Array.from({length:h},()=>Array(w).fill(null)),INK='#0b0a12';
  const inPoly=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[d,e]=P[j];if((b>y)!==(e>y)&&x<(d-a)*(y-b)/(e-b)+a)c=!c;}return c;};
  function stamp(test,ramp,o={}){
+  if(typeof ramp==='string'&&o.seam===0){const [x0,y0,x1,y1]=o.box||[0,0,w,h];for(let y=Math.max(0,Math.floor(y0));y<Math.min(h,y1+1);y++)for(let x=Math.max(0,Math.floor(x0));x<Math.min(w,x1+1);x++)if(test(x+.5,y+.5))g[y][x]=ramp;return api;}   // flat colour: no shading to work out
   const m=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>test(x+.5,y+.5)?1:0)),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&m[y][x],R=o.round||5;
   const D=m.map(r=>r.map(v=>v?99:0));
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(D[y][x])D[y][x]=Math.min(D[y][x],((D[y-1]||[])[x]||0)+1,(D[y][x-1]||0)+1,((D[y-1]||[])[x-1]||0)+1.4,((D[y-1]||[])[x+1]||0)+1.4);
@@ -15,7 +16,7 @@ function Painter(w,h){
    g[y][x]=ramp[l<.02?0:l<.3?1:l<.62?2:l<.86?3:4];}
   return api;}
  const api={g,INK,w,h,
-  poly:(P,r,o)=>stamp((x,y)=>inPoly(P,x,y),r,o),
+  poly:(P,r,o)=>{if(typeof r==='string'&&o&&o.seam===0){const X=P.map(q=>q[0]),Y=P.map(q=>q[1]);o={...o,box:[Math.min(...X),Math.min(...Y),Math.max(...X),Math.max(...Y)]};}return stamp((x,y)=>inPoly(P,x,y),r,o);},
   ell:(cx,cy,rx,ry,r,o)=>stamp((x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1,r,o),
   // a tapered limb through any number of [x,y,radius] points
   limb:(P,r,o)=>stamp((x,y)=>{for(let i=0;i<P.length-1;i++){const [ax,ay,ar]=P[i],[bx,by,br]=P[i+1],dx=bx-ax,dy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(x-ax-dx*k,y-ay-dy*k)<=ar+(br-ar)*k)return true;}return false;},r,o),

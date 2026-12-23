@@ -30,14 +30,8 @@ const AURAK={
  flies:(s,f,a,b)=>{for(let i=f;i<16;i+=2){const x=s.x+Math.sin(t*(1.7+auN(i))+i*3)*s.w*.42+Math.sin(t*9+i)*6,y=s.y-s.h*(.35+auN(i,2)*.6)+Math.cos(t*(2.3+auN(i,3))+i)*22;auR(x,y,i%4?3:6,3,i%4?a:b,.9);}},
  scraps:(s,f,a,b)=>{for(let i=f;i<10;i+=2){const an=t*(.7+s.act)+i*.63,x=s.x+Math.cos(an)*s.w*.55,y=s.y-s.h*(.15+auN(i)*.8)+Math.sin(t*2+i)*14,w=Math.abs(Math.cos(t*3+i));auR(x,y,3+auQ(w*9),9,w>.5?b:a,.9);}},
  dust:(s,f,a,b)=>{for(let i=f;i<10;i+=2){const an=i*.63+t*.15,x=s.x+Math.cos(an)*s.w*.55,y=s.y-s.h*(.15+auN(i)*.75)+Math.sin(t*1.1+i)*9;auR(x,y,i%3?6:9,6,a,.95);auR(x,y,3,3,b,.95);}AURAK.mist(s,f,a,a);},
- // the Gatekeeper: a turning lock of keys for a halo; once the gate opens, its doors and what waits behind them
- gate:(s,f,a,b)=>{const p2=s.open,T=t*(p2?1.8:1)*(1+s.act*2.5),cx=s.x-3,cy=s.y-s.h*.77,r=p2?132:114;
-  if(f){for(let i=0;i<8;i++){const an=t*.6+i*.785,z=Math.sin(an);if(z<0)continue;const x=cx+Math.cos(an)*250,y=s.y-s.h*.5+Math.sin(an*1.3)*110;auR(x,y,12,24,a);auR(x+6,y,6,12,b);}return AURAK.mist(s,1,'#2c2c60',a);}
-  if(p2){const g=.5+.5*Math.sin(t*2);for(let k=0;k<9;k++)auR(cx-150-k*10,s.y-440+k*k*1.4,300+k*20,440-k*k*1.4,k<4?b:a,.06+g*.03);for(const d of [-1,1]){auR(cx+d*246-33,s.y-432,66,432,'#14142c',.95);for(let k=0;k<7;k++){auR(cx+d*246-24,s.y-420+k*60,48,48,'#2c2c58',.95);auR(cx+d*246-15,s.y-411+k*60,30,30,'#1c1c3c',.95);};auR(cx+d*210-3,s.y-432,6,432,b,.95);auR(cx+d*222-6,s.y-220,12,24,'#e8e0f8',1);}
-   for(let i=0;i<6;i++){const d=i%2?1:-1,k=.5+.5*Math.sin(t*1.1+i*1.9),x=cx+d*(222+k*(48+i*8)),y=s.y-90-i*52;for(let q=0;q<9;q++)auR(cx+d*204+(x-cx-d*204)*q/9,y+Math.sin(q*.7+t+i)*6,12,9,a,.75);auR(x,y-6,15,18,b,.85);for(const o of [-9,0,9])auR(x+d*15,y+o,15,3,b,.85);}}
-  for(let i=0;i<72;i++){if(i%18===17)continue;const an=i*.0873+T*.12;auR(cx+Math.cos(an)*r,cy+Math.sin(an)*r,6,6,p2?b:'#7a7ac8',.95);if(i%3===0)auR(cx+Math.cos(an)*(r-12),cy+Math.sin(an)*(r-12),3,3,a,.9);}
-  for(let i=0;i<12;i++){const an=i*.5236-T*.2,C=Math.cos(an),S=Math.sin(an),L=i%3?30:48;for(let q=0;q<L;q+=3)auR(cx+C*(r+9+q),cy+S*(r+9+q),6,6,q>L-9||i%3===0?b:a,.95);for(const [q,o] of [[L-3,9],[L-12,9],[L-3,6],[L-12,6]])auR(cx+C*(r+9+q)-S*o,cy+S*(r+9+q)+C*o,6,6,b,.9);for(let j=0;j<6;j++)auR(cx+C*(r+3)+Math.cos(j*1.047)*6,cy+S*(r+3)+Math.sin(j*1.047)*6,3,3,b,.95);}
-  for(let i=0;i<8;i++){const an=t*.6+i*.785;if(Math.sin(an)>=0)continue;const x=cx+Math.cos(an)*250,y=s.y-s.h*.5+Math.sin(an*1.3)*110;auR(x,y,12,24,a,.8);auR(x+6,y,6,12,b,.8);}}};
+ // the Gatekeeper's crystals and gate are in gatekeeper-boss.js
+ gate:(s,f)=>gkAura(s,f)};
 function drawAura(u,f){const A=AURAS[u.redraw],S=sprite(u,0).n,e=B&&B.E&&B.E[u.key],o=u.key&&typeof pose==='function'&&pose(u)||{},s={x:u.x+(o.ox||0),y:u.y,w:Math.min(S.width*(u.px||PX),420),h:S.height*(u.px||PX),act:CURMV&&u.key&&CURMV.k===u.key?1:0,open:!!(e&&e.phase2)};
  const base=A[1]||(/^#/.test(u.eye||'')?u.eye:'#a0a0ff');CX.save();try{AURAK[A[0]](s,f,base,A[2]);}finally{CX.restore();}}
 const _drawAura=drawModel;drawModel=function(u,sil){const on=u&&!sil&&!u.dying&&u.redraw&&AURAS[u.redraw];if(on)try{drawAura(u,0);}catch(e){artErr(e);}const r=_drawAura(u,sil);if(on)try{drawAura(u,1);}catch(e){artErr(e);}return r;};

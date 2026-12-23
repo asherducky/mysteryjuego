@@ -1,0 +1,12 @@
+// ======================= everything a potion needs can be found on a creature, not only bought =======================
+// Runs after homes.js and before core/market.js. Each carrier is of the ingredient's own Sequence, so prices don't shift.
+// ingredient:creature. Main ingredients drop 35% of the time, supplementary ones 40%.
+const FOUND={};
+{const L=`mbflower:restless sunflower:crownfalcon cursedcrystal:evileye wisdomfruit:flyunicorn onyx:gemworm onyx:goldgorilla shroud:clothwrapped olive:murdercrow henbane:restless henbane:blackfrog ricehandful:rainbird cedaroil:whitemane illgotten:mimic fullnotebook:libshade luckycharm:savagedog
+ rose:shadowfl rose:bloodrose lily:tombshadow lily:deathcrow salamander:mutant salamander:greenturtle bell:insect pitcher:shadowfl brilliance:hedgehog walnut:poplar amethyst:irontherian designation:shapeshift eggplant:swordflower nineherbs:madgrass orangepeel:ratking twinflower:springelf datura:riddlecat whitechestnut:youngunicorn
+ magmacore:salamander eldersfruit:oaklife meteor:crystalspirit sphinx:phantomcat radiance:harvestgiant agate:huntfox cannabis:vulture cannabis:grayape jimson:flashsnake arrows:werewolf arrows:ironbear tourmaline:lakespirit osmanthus:weepinfant alingga:panther tranquil:nshadow foundcoin:silverserp
+ oldpages:paperdemon goldsunflower:dawnbird opal:silverbear gavel:feudallord junesnow:snowwolf threetoxins:poisonbat moonflower:greatbat blacklily:corpseflower readercert:harvestscholar gentian:whitebull
+ mindcrystal:dreamcatcher breathgrass:brassdragon celestine:fairyspark citron:flametreant illblood:depraved destiny:starmonster lenses:metalape oldwhip:sonsorrow oldwhip:herdkeeper pungentoil:stonegiant pungentoil:forestguardian spiderlily:underwanderer lambtail:graywolf lambtail:shadowlesswolf crimsonode:moonworship oldoakleaf:treeblessed oldoakleaf:foresthunter whitepoppy:flowerbat spellnotes:grudgewraith whitemustard:harvestguard whitemustard:scarecrow`;
+ const extra=new Set(Object.values(RECIPE).map(r=>r.extra)),home=id=>{for(const R of Object.values(REGIONS))if(!R.hidden)for(const l of R.locs)if((l.pool||[]).includes(id))return l.n;return null;};
+ for(const p of L.trim().split(/\s+/)){const [k,id]=p.split(':'),M=MOBS[id],m=MATS[k];if(!M||!m)continue;M.drop=M.drop||[];if(!M.drop.some(d=>d[0]===k))M.drop.push([k,extra.has(k)?.4:.35]);
+  if(!FOUND[k]){const at_=home(id),sold=Object.values(VENUES).some(v=>v.pool&&v.pool[k]!=null);m.d=`${M.n}${at_?', '+at_:''}.${sold?' Markets sell it too.':''}`;}FOUND[k]=1;}}

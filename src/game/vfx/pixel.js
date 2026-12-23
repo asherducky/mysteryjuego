@@ -45,7 +45,7 @@ function drawFX2(){for(const p of FX2){p.f++;if(p.delay&&p.f<p.delay)continue;co
 
 async function perform(a,tg){
  const k=B.actor,p=B.P[k];B.busy=true;p.sp-=a.sp;render();const src=U[k],dst=U[tg];
- if(a.id==='atk'){p.used.atk=1;await basicAttack(ITEMS[a.w],src,dst,k,tg);}
+ if(a.id==='atk'){p.used.atk=1;await basicAttack(ITEMS[a.w],src,dst,k,tg);if(B&&p.hp>0&&p.sp<p.msp){const g=Math.min(p.msp-p.sp,Math.max(1,Math.round(p.msp*ATKSP)));p.sp+=g;num(k,'+'+g+' Spirit',EL.spirit);}}
  else{
   if(a.id!=='guard'&&a.id!=='patch'&&!a.art)p.used.skill=(p.used.skill||0)+1;actEv(p.m,'skill:'+a.id);
   if(a.selfHp){const c=Math.max(1,Math.round(p.max*a.selfHp/100));p.hp=Math.max(0,p.hp-c);num(k,'-'+c,EL.phys,'artifact');if(p.hp<=0){U[k].dying=1;num(k,'Torn apart','#ff3060');}}
@@ -92,7 +92,7 @@ async function enemyAct(k){
 function victory(){
  const mult=weather==='crimson'?2:1;
  for(const e of Object.values(B.E)){const M=MOBS[e.id];B.loot.money+=(M.gold+Math.floor(Math.random()*12)/12)*mult;
-  for(const [m,c] of M.drop||[])if(Math.random()<c)B.loot.mats[m]=(B.loot.mats[m]||0)+mult;
+  for(const [m,c] of M.drop||[])if(Math.random()<(B.lone?1-(1-c)*(1-c):c))B.loot.mats[m]=(B.loot.mats[m]||0)+mult;
   for(const [a,c] of M.art||[])if(Math.random()<c)B.loot.items.push(a);
   const chars=[[e.path&&'c_'+e.path+(M.rogue>1?M.rogue:9),.5],[M.char9&&'c_'+rand(PK)+'9',M.char9]];
   for(const [id,c] of chars)if(id&&Math.random()<c)B.loot.mats[id]=(B.loot.mats[id]||0)+1;}

@@ -55,19 +55,19 @@ Object.assign(MOVES,{
 Object.assign(STATUS,{
  dawnshield:{g:'⛨',c:'#ffe0a0',n:'Shield of Dawn',d:'Blocks the next hit and sends a third of it back.'},
  slowed:{g:'≋',c:'#a0c0e0',n:'Slowed',d:'−25% turn speed for the rest of the fight.'},
- sealing:{g:'⚿',c:'#9ab8b0',n:'Closing the Door',d:'On its next turn it heals 20%. Deal 10% of its HP before then to keep the door open.'},
+ sealing:{g:'⚿',c:'#9ab8b0',n:'Closing the Door',d:'On its next turn it heals. Take 10% of its HP or Mind before then to keep the door open. The first closing heals 20%, the next 10%, and there is no third.'},
  coldwind:{g:'❄',c:'#c0e0ff',n:'Cold Wind',d:'The gate is open. Everyone loses 4% HP and 5% Mind each round.'}});
 Object.assign(MOBS,{
  hrolf:MB('Hrolf the Frost-Bound',6,700,380,24,14,['dawnblade','strike','avalanche','dawnshield','dawnblade'],P_('#d8dce0','#ffd070',{hat:'none',robe:0,hair:'#c8c0b0',skin:'#c8a890',big:1,long:1,acc:'#ffd070'}),
   {boss:1,human:1,gold:400,drop:[['c_giant6',1],['silverpaw',.6],['dawnbreast',.6]]}),
  gatekeeper:MB('The Gatekeeper',5,1100,800,27,13,['turnkey','tolldead','spirithands','strike','spirithands'],P_('#4a4a52','#9ab8b0',{hat:'hood',robe:1,long:1,big:1,skin:'#a8b0a8',hair:'#2a2a2a'}),
-  {boss:1,human:1,gold:700,drop:[['c_death5',1],['thousandcore',.6],['wandererskull',.6]]})});
+  {boss:1,human:1,hpK:1.15,atkK:1.5,gold:700,drop:[['c_death5',1],['thousandcore',.6],['wandererskull',.6]]})});
 SKILLS.lockkey={n:'Turn the Key',sp:4,tg:'foe',tag:'Seal · 2 Turns',d:'Lock it where it stands: it loses its next 2 turns. Costs 12% of your Mind',st:{k:'panic',v:2,lab:'Locked'},selfMind:12,vfx:'lockkey',art:1};
 ITEMS.keyring={slot:'art',n:'Ring of Iron Keys',ic:['coin',{a:'#6a6a70',b:'#2a2a30',c:'#c0c8d0',d:'#9ab8b0'}],mind:6,move:'lockkey',price:0,r:4,myst:1,draw:'Turn the Key costs 8 Mind.',lore:'Every key fits a door that is no longer there. One of them is warm.',glow:'#9ab8b0'};
 const _enemyAct55=enemyAct;enemyAct=async function(k){const e=B.E[k];if(!e||e.fx.frenzy||e.fx.panic)return _enemyAct55(k);
  if(e.id==='hrolf'&&!e.usedLL&&e.hp<e.max*.3&&e.q[0]!=='lastlight2'){e.usedLL=1;e.q.unshift('lastlight');}
- if(e.fx.sealing){delete e.fx.sealing;const src=U[k],b=bodyOf(src);if((e.sealDmg||0)>=e.max*.1){num(k,'The door is held open','#e0e0e0');await wait(700);}
-  else{const g=Math.round(e.max*.2);e.hp=Math.min(e.max,e.hp+g);num(k,'+'+g,EL.heal,'the door closes');fx2({k:'shock',x:b.x,y:b.y,col:'#9ab8b0',r0:120,r1:10,life:30,w:6});shakeT=8;await wait(900);}return;}
+ if(e.fx.sealing){delete e.fx.sealing;const src=U[k],b=bodyOf(src);if((e.sealDmg||0)>=.1){num(k,'The door is held open','#e0e0e0');await wait(700);}
+  else{const g=Math.round(e.max*[.2,.1][Math.min(1,(e.doors||1)-1)]);e.hp=Math.min(e.max,e.hp+g);num(k,'+'+g,EL.heal,'the door closes');fx2({k:'shock',x:b.x,y:b.y,col:'#a8a4e4',r0:120,r1:10,life:30,w:6});shakeT=8;await wait(900);}return;}
  const mv=e.q[0],M=MOVES[mv];if(!M||!M.b5)return _enemyAct55(k);
  e.q.shift();e.q.push(rand(e.moves));const prev=CURMV;CURMV={k,mv};try{await boss5(k,e,mv);}finally{CURMV=prev;}};
 async function boss5(k,e,mv){const src=U[k],b=bodyOf(src),hs=hd(src),M=MOVES[mv];
@@ -79,22 +79,22 @@ async function boss5(k,e,mv){const src=U[k],b=bodyOf(src),hs=hd(src),M=MOVES[mv]
   for(let i=0;i<30;i++)at(i*20,()=>fx2({k:'debris',x:200+Math.random()*500,y:0,vx:(Math.random()-.5)*2,vy:4+Math.random()*4,life:50,col:i%2?'#ffffff':'#c8d8e8',s:4}));await wait(700);
   for(const tk of aliveP()){const v=hitOn(tk,1,'phys');if(v)applyHit(tk,v);const P=B.P[tk];if(P.hp>0&&!P.fx.slowed){P.fx.slowed=1;P.spd=Math.round(P.spd*.75);}}await wait(600);return;}
  if(mv==='turnkey'){const who=aliveP().filter(x=>!B.P[x].m.merc&&(B.P[x].m.slots||[]).length);const tk=who.length?rand(who):pickTarget();if(!tk)return;const P=B.P[tk];P.cdn=P.cdn||{};
-  const sl=(P.m.slots||[]).filter(s=>!(P.cdn[s]>B.round));const ht=hd(U[tk]);fx2({k:'ribbon',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,col:'#9ab8b0',life:30});fx2({k:'text',x:ht.x,y:ht.y-40,t:'⚿',col:'#c0c8d0',life:50,vy:-.3,size:24});
-  await wait(500);if(sl.length){const s=rand(sl);P.cdn[s]=B.round+2;num(tk,'Locked: '+SKILLS[s].n,'#9ab8b0');}else{applyHit(tk,{m:Math.round(e.atk),sub:'the key turns'});}await wait(700);return;}
- if(mv==='spirithands'){const tk=pickTarget();if(!tk)return;const u=U[tk],bb=bodyOf(u);for(let i=0;i<5;i++)at(i*70,()=>fx2({k:'tendril',x:u.x-30+i*15,y:u.y+4,h:110,col:'#1a2420',tip:'#c0d8d0',life:40}));await wait(450);
+  const sl=(P.m.slots||[]).filter(s=>!(P.cdn[s]>B.round));const ht=hd(U[tk]);fx2({k:'ribbon',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,col:'#a8a4e4',life:30});fx2({k:'text',x:ht.x,y:ht.y-40,t:'⚿',col:'#c0c8d0',life:50,vy:-.3,size:24});
+  await wait(500);if(sl.length){const s=rand(sl);P.cdn[s]=B.round+2;num(tk,'Locked: '+SKILLS[s].n,'#a8a4e4');}else{applyHit(tk,{m:Math.round(e.atk),sub:'the key turns'});}await wait(700);return;}
+ if(mv==='spirithands'){const tk=pickTarget();if(!tk)return;const u=U[tk],bb=bodyOf(u);for(let i=0;i<5;i++)at(i*70,()=>fx2({k:'tendril',x:u.x-30+i*15,y:u.y+4,h:110,col:'#14122c',tip:'#d4d0ff',life:40}));await wait(450);
   const v=hitOn(tk,1.2,'phys');if(v){applyHit(tk,v);if(!v.txt&&B.P[tk].hp>0&&Math.random()<.4){B.P[tk].fx.panic=1;num(tk,'Dragged under',STATUS.panic.c);}}await wait(600);return;}
  if(mv==='lastrites'){const al=aliveP().sort((a,c)=>B.P[a].hp/B.P[a].max-B.P[c].hp/B.P[c].max);const tk=al[0];if(!tk)return;anim(src,'curse',100);fx2({k:'dim',v:.6,life:100});
-  const ht=hd(U[tk]);at(300,()=>{fx2({k:'beam',x0:ht.x,y0:0,x1:ht.x,y1:U[tk].y,col:'#9ab8b0',life:30});fx2({k:'text',x:ht.x,y:ht.y-50,t:'✝',col:'#c0d8d0',life:60,vy:-.2,size:26});});await wait(600);
+  const ht=hd(U[tk]);at(300,()=>{fx2({k:'beam',x0:ht.x,y0:0,x1:ht.x,y1:U[tk].y,col:'#a8a4e4',life:30});fx2({k:'text',x:ht.x,y:ht.y-50,t:'✝',col:'#d4d0ff',life:60,vy:-.2,size:26});});await wait(600);
   const v=hitOn(tk,2.2,'mind');if(v)applyHit(tk,v);await wait(700);return;}
- if(mv==='closedoor'){e.fx.sealing=1;e.sealDmg=0;banner('The Gatekeeper closes the door','#9ab8b0');for(let i=0;i<3;i++)at(i*150,()=>fx2({k:'shock',x:b.x,y:b.y,col:'#9ab8b0',r0:30,r1:150,life:30,w:4}));num(k,'Closing the Door',STATUS.sealing.c);await wait(1000);return;}
+ if(mv==='closedoor'){e.doors=(e.doors||0)+1;if(e.doors>=2){e.moves=e.moves.filter(x=>x!=='closedoor');e.q=e.q.map(x=>x==='closedoor'?'tolldead':x);}e.fx.sealing=1;e.sealDmg=0;banner('The Gatekeeper closes the door','#a8a4e4');for(let i=0;i<3;i++)at(i*150,()=>fx2({k:'shock',x:b.x,y:b.y,col:'#a8a4e4',r0:30,r1:150,life:30,w:4}));num(k,'Closing the Door',STATUS.sealing.c);await wait(1000);return;}
  return _enemyAct55(k);}
 const _applyHit55=applyHit;applyHit=function(k,v){if(!B||!v)return _applyHit55(k,v);const S=ST(k);
  if(S&&isFoe(k)&&S.fx.dawnshield&&v.h&&!v.dot){delete S.fx.dawnshield;const atk=B.actor,back=Math.max(1,Math.round(v.h/3));num(k,'Blocked',STATUS.dawnshield.c);const b=bodyOf(U[k]);fx2({k:'shock',x:b.x,y:b.y,col:'#ffe0a0',r0:20,r1:90,life:20,w:5});
   if(atk&&B.P[atk]&&B.P[atk].hp>0)setTimeout(()=>{if(B&&!B.over)_applyHit55(atk,{h:back,el:'phys',sub:'dawn reflects',dot:1});},250);return;}
- if(S&&isFoe(k)&&S.fx.sealing&&v.h)S.sealDmg=(S.sealDmg||0)+v.h;
+ if(S&&isFoe(k)&&S.fx.sealing)S.sealDmg=(S.sealDmg||0)+(v.h||0)/S.max+(v.m||0)/(S.mmax||1);
  const r=_applyHit55(k,v);
  if(S&&isFoe(k)&&S.fx.charging&&S.q[0]==='lastlight2'&&v.h&&!v.dot&&v.h>=S.max*.12){delete S.fx.charging;S.q.shift();setTimeout(()=>num(k,'Staggered! The light goes out','#ffe080'),300);}
- if(S&&isFoe(k)&&S.id==='gatekeeper'&&S.fx.enraged&&!S.phase2&&S.hp>0){S.phase2=1;S.moves=['lastrites','closedoor','tolldead','spirithands','strike'];S.q=['closedoor',rand(S.moves)];setTimeout(()=>{if(B)banner('The gate opens','#9ab8b0');},400);for(const x of Object.keys(B.P))B.P[x].fx.coldwind=1;}
+ if(S&&isFoe(k)&&S.id==='gatekeeper'&&S.fx.enraged&&!S.phase2&&S.hp>0){S.phase2=1;S.moves=['lastrites','closedoor','tolldead','spirithands','strike'];S.q=['closedoor',rand(S.moves)];setTimeout(()=>{if(B)banner('The gate opens','#a8a4e4');},400);for(const x of Object.keys(B.P))B.P[x].fx.coldwind=1;}
  return r;};
 const _v9Round55=v9Round;v9Round=function(){_v9Round55();if(!B||B.over)return;
  for(const e of Object.values(B.E))if(e.hp>0&&e.q[0]==='lastlight2'){if(e.fx.panic){e.q.shift();delete e.fx.charging;}else e.fx.charging=1;}

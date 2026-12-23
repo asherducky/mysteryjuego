@@ -63,7 +63,25 @@
 - **Bank** (`ui/bank.js`): counters in Backlund and Pritz, a ledger, and 1% interest every 10 wins (up to 5 pounds). Accountant removes the withdrawal fee; a front company lets black markets take the account for 5% extra; a letter of credit, after a quest for Miss Hollis, makes it work outside Loen.
 - **Fewer buildings:** Backlund is one street again. Clothier, gunsmith, jeweller and bank counter share the Arcade; the tracker works from the notice board; Sonia and the Hermitage sell herbs in the store. Shared places have tabs.
 - **Street** glides when dragged, wheeled or moved with the arrows, and can't be clicked or highlighted while it moves. It now fits a normal window without sliding.
-- **Next here:** own animations for the eight new moves, and a room picture for the bank.
+- **Next here:** own animations for the eight new moves.
+
+## Gatekeeper, expedition pictures (Dec 22, 2026)
+- **The Gatekeeper** is redrawn from one sharp figure. Every move is built from it: slash, turning key, toll waves, crystal spikes, a gate that slides shut, and an open gate behind him in phase two.
+- **Eight new places painted:** the Shuttered Gate and one picture for each of the seven expeditions, on their cards and in their fights. No two places share a picture now.
+
+- **Rooms:** eleven painted rooms in the style of the street, each with its own keeper: general shop, gunsmith, clothier, jeweller, apothecary, bar, bank, tracker, training hall, black market, gathering. The page fog is thinner and the wallpaper pattern stronger.
+
+- **Group sizes:** a place above your party's Sequence sends 1 or 2 foes, rarely 3. At your own level a party of 3 meets 1 to 3; a lone foe there is stronger and drops more. (`groupOdds` in battle.js) A group rarely repeats a creature. A lure on a stronger creature brings it alone.
+
+- **Creatures have homes:** one area each where possible, never two in the same region (`regions/homes.js`).
+- **Bounty board:** three posters, new every ten minutes, set by the average Sequence of the lineup. Purses are halved because the board turns over so much faster.
+
+- **Money:** materials sell by their own Sequence (weakest use or weakest carrier), so Ritual Ash and Hound Fang no longer sell as Sequence 7 goods, and the Giant, Death and Justiciar materials can be sold. 113 creatures that missed the old money pass now pay like the rest (`core/market.js`).
+
+- **Basic attacks give back 10% Spirit** (`ATKSP` in battle.js), so a team that runs dry can recover.
+- **Gatekeeper:** 15% more HP and 50% more damage (`hpK`, `atkK`). He closes the door at most twice (20%, then 10%), and Mind damage now helps keep it open.
+
+- **No market-only ingredients:** everything that could only be bought now also drops from a creature or two of its own Sequence (`regions/finds.js`).
 
 ## Future content
 Order is a suggestion; each block can be its own update.
@@ -86,7 +104,7 @@ Found by looking through every Backlund town page on Dec 22, 2026. Do this befor
 
 **Inside the buildings**
 - [ ] **One shared layout for every place:** title and Back to town on one line, room picture, who is speaking, then content. The button now moves around with the length of the text.
-- [ ] **Redraw the rooms.** They are still the old blocky art, and the clothier, gunsmith and jeweller share one room and one shopkeeper. Each gets its own room in the style of the new street. The tracker and bank have no room at all.
+- [x] **Redraw the rooms.** (done) They are still the old blocky art, and the clothier, gunsmith and jeweller share one room and one shopkeeper. Each gets its own room in the style of the new street. The tracker and bank have no room at all.
 - [x] **Bigger shop items.** Prices are tiny and get cut off or sit on top of the icon (worst at the Apothecary and on prices over 100). Use cards with icon, name, main stat and a readable price underneath.
 - [ ] **Empty space:** shops use a thin strip and leave most of the page blank. Show the chosen item's details beside the list.
 - [ ] **The bar repeats the people list** from the town page. Make it about rumours and hiring, with people as portraits.

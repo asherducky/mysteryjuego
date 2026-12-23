@@ -2,7 +2,7 @@
 const ACACHE={},AFALL={street:'east',marsh:'marsh',deck:'waters',reef:'reef',chapel:'chapel',sewer:'sewer',snow:'afoot',ice:'aglacier'};
 const areaSeed=id=>[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))%99991,17)+3;
 function areaPic(id){if(ACACHE[id])return ACACHE[id];const p=PlacePainter(264,140,110,areaSeed(id));AREA[id](p);return ACACHE[id]=p.out();}
-const areaOf=loc=>loc&&(AREA[loc.bg]?loc.bg:AREA[loc.id]?loc.id:loc.scene==='gate'?null:AFALL[loc.scene]);
+const areaOf=loc=>loc&&(loc.ex&&G&&G.ex?EXPIC(G.ex.r):AREA[loc.bg]?loc.bg:AREA[loc.id]?loc.id:loc.scene==='gate'?null:AFALL[loc.scene]);
 // the moving parts, in screen pixels (one art pixel is k)
 function areaLive(x,a,k,T,W){const hash=i=>{const v=Math.sin(i*127.1)*43758.5;return v-Math.floor(v);},R=(X,Y,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(X)*k,Math.round(Y)*k,Math.round(w)*k,Math.round(h)*k);};
  for(const [y0,y1] of a.wa)for(let i=0;i<26;i++){const f=hash(i+3),y=y0+f*(y1-y0),l=3+f*9,X0=a.waX?a.waX[0]:0,X1=a.waX?a.waX[1]:264,q=(hash(i)*264+T*(4+f*9))%(X1-X0+l)+X0-l;if(Math.sin(T*1.6+i*2.1)>-.2&&q>=X0&&q+l<=X1)R(q,y,l,1,'rgba(220,235,240,.22)');}
