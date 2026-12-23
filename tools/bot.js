@@ -15,6 +15,7 @@ async function fight(g,style='sensible',maxRounds=40){
    low:Math.min(...aliveP().map(x=>B.P[x].hp/B.P[x].max)),n:aliveE().length,loc:B.loc.id,
    foes:aliveE().map(k=>{const e=B.E[k];return {k,s:Math.min(e.hp/e.max,e.mind/(e.mmax||1)),hp:e.hp,q:MOVES[e.q[0]]&&MOVES[e.q[0]].m||1,boss:!!e.boss};}),
    sk:l.map((a,i)=>({i,id:a.id,sp:a.sp||0,tg:a.tg,cd:!!a.cdL,h:!!a.hit,heal:!!(a.heal),s:a.st&&a.st.k,item:/^use_/.test(a.id)}))};})()`);
+  if(!V.foes.length){await until(()=>ev('!B||!!B.over||(aliveE().length>0&&!!B.actor&&!B.busy)'),900);if(ev('!B||!!B.over'))break;if(++st.same>6){st.stuck=1;break;}continue;} // a slow hit just finished them: the fight is about to end
   if(V.r>maxRounds){st.long=1;break;}st.rounds=V.r;st.turns++;
   let can=V.sk.filter(a=>!a.cd&&a.sp<=V.sp&&a.id!=='flee'&&a.id!=='use_potion'&&!(st.ban&&st.ban[a.id+V.r]));if(!can.length)can=V.sk.filter(a=>a.id==='atk');
   let pick;

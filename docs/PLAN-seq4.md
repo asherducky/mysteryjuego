@@ -156,3 +156,11 @@ The ritual stays: defeat the Demon of Hanth. The reward is in the Sequence itsel
 - **Bosses:** the Bandaged Prince and the Decaying Feathered Serpent hit harder, because sturdy Sequence 5 teams with healing were outlasting them. Geared Sequence 4 teams: Prince 5/8 to 8/8, Serpent 8/8. Geared Sequence 5 teams: Prince 1/8 and 2/8, Serpent 0/8.
 - **For the balance pass:** alone against the Demon, the Demoness is weak (0-1 of 12), like Red Priest and Death. Paragon, Moon and Mother won 12 of 12, Hermit 11.
 - **Left:** batch four is Wheel of Fortune, Chained, Abyss, Justiciar and Black Emperor.
+
+## Progress: batch four (v1.1, all 22 pathways at Sequence 4)
+- **Playable to Sequence 4:** Wheel of Fortune (Misfortune Mage), Chained (Puppet), Abyss (Demon), Justiciar (Imperative Mage), Black Emperor (Earl of the Fallen). Files: `pathways/saints-four.js`, `combat/saints-four.js`, `vfx/rework/saints-four.js`, `vfx/rework/play-saints-4.js`.
+- **East Balam, last part** (`regions/balam-last.js`): the Silver Canopy, the Idol Valley and the Sulfur Stair, ten new Sequence 4 creatures, and Registrar Quill. Quill sells Justiciar, Black Emperor and Wheel; Merrow sells Chained; Duarte sells Abyss.
+- **Fixed:** a delayed hit that killed the last foe on your turn left the fight waiting for you. It now ends by itself (`endWatch` in `combat/saints-four.js`).
+- **Fixed:** 12 materials used an icon kind that didn't exist and showed a grey ball (`art/icons-missing.js`).
+- **Bosses, 60 fights per team:** the earlier 8-fight samples were too small. Geared Sequence 5 teams were really beating the Prince up to 48/60. The Prince and the Serpent now have `godK`: anyone below Sequence 4 deals less to them and takes more. Best Sequence 5 teams: Prince 0 to 16 of 60, Serpent 1 to 9 of 60. Sequence 4 teams are unchanged: nearly all 60/60, Door + Error + Visionary 47/60 against the Prince. Use at least 60 fights when tuning a boss.
+- **For the balance pass:** alone against the Demon, Wheel (0/12) and Chained (1 to 2 of 12) are weak, like Red Priest, Death and Demoness. Justiciar 12, Black Emperor 10, Abyss 8.

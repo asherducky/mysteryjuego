@@ -129,7 +129,7 @@ Any non-boss animal (about 98 of them) can be weakened in a fight, tamed, named,
 - [ ] **Church and secret society ranks** that change the city: patrols, prices, who hunts you.
 - [ ] **Sea voyages:** a ship, a crew, islands that change each trip.
 
-### Sequence 4: Saints (v1.1, next)
+### Sequence 4: Saints (v1.1, done: all 22 pathways)
 Full plan in `PLAN-seq4.md`, wiki notes in `WIKI-seq4.md`. Taming moves to v1.2.
 - [ ] All 22 pathways: 2 skills, one passive and an advancement ritual each. HP about 1,800 to 2,600 (a first guess).
 - [ ] **Mythical Creature form:** a strong partial form that costs Mind every round.

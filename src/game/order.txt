@@ -117,9 +117,11 @@ regions/balam.js
 regions/balam-deep.js
 regions/balam-bosses.js
 regions/balam-far.js
+regions/balam-last.js
 pathways/saints-one.js
 pathways/saints-two.js
 pathways/saints-three.js
+pathways/saints-four.js
 core/balance-caps.js
 data/arsenal.js
 art/gatekeeper.js
@@ -147,6 +149,7 @@ art/redraw/berserk-mobs.js
 art/redraw/balam-mobs.js
 art/redraw/balam-mobs-2.js
 art/redraw/balam-mobs-3.js
+art/redraw/balam-mobs-4.js
 core/advancement.js
 regions/bounties.js
 regions/expeditions.js
@@ -167,6 +170,7 @@ pathways/batch-three.js
 combat/saints-one.js
 combat/saints-two.js
 combat/saints-three.js
+combat/saints-four.js
 ui/crafting.js
 art/icons-materials.js
 regions/first-potion.js
@@ -177,6 +181,7 @@ art/places/areas-berserk.js
 art/places/areas-balam.js
 art/places/areas-balam-2.js
 art/places/areas-balam-3.js
+art/places/areas-balam-4.js
 art/places/areas-balam-bosses.js
 art/places/show.js
 art/places/fight-fog.js
@@ -227,6 +232,7 @@ vfx/rework/wheel.js
 vfx/rework/saints-one.js
 vfx/rework/saints-two.js
 vfx/rework/saints-three.js
+vfx/rework/saints-four.js
 vfx/rework/bandaged-prince.js
 vfx/rework/dead-serpent.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
@@ -236,8 +242,10 @@ vfx/rework/play-foe-balam.js
 vfx/rework/play-saints.js
 vfx/rework/play-saints-2.js
 vfx/rework/play-saints-3.js
+vfx/rework/play-saints-4.js
 combat/cooldowns.js
 regions/travel-locks.js
+art/icons-missing.js
 ui/tarot.js
 ui/theme.js
 vfx/weapon-showcase.js

@@ -29,6 +29,10 @@ FOERULE.deadserpent={hit(k,e,v){fsSigns(e);if(!e.down)return false;const n=Math.
  fall(k,e){if(!(e.lit>0)||e.down)return false;fsFall(k,e);return true;}};
 const _checkEndBB=checkEnd;checkEnd=function(){if(B&&!B.over)for(const k of Object.keys(B.E)){const e=fsBoss(k);if(!e)continue;if(e.down){e.gone=0;U[k].dying=0;e.hp=Math.max(1,e.hp);e.mind=Math.max(1,e.mind);continue;}if(e.lit>0&&(e.hp<=0||e.mind<=0)){fsFall(k,e);render();}}return _checkEndBB();};
 const _startFightBB=startFight;startFight=function(){const r=_startFightBB.apply(this,arguments);if(B)for(const e of Object.values(B.E))if(e.id==='deadserpent'&&!e.max0){e.max0=e.max;e.lit=2;fsSigns(e);}return r;};
+// these two have been gods for a long time: anyone who isn't a Saint yet hits them softer and is hit harder
+MOBS.banprince.godK=[1.3,.7];MOBS.deadserpent.godK=[1.2,.8];
+const _calcBB=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcBB(base,el,kind,tg,src,scale);if(!B||!src||!tg)return r;const A=B.E[src],T=B.E[tg],K=(A||T)&&(MOBS[(A||T).id]||{}).godK;if(!K)return r;
+ if(A&&B.P[tg]&&seqIn(tg)>4){r.v=Math.max(1,Math.round(r.v*K[0]));r.sub=(r.sub?r.sub+' ':'')+`+${Math.round(K[0]*100-100)}% Godhood`;}else if(T&&B.P[src]&&seqIn(src)>4){r.v=Math.max(1,Math.round(r.v*K[1]));r.sub=(r.sub||'').replace('−35% Godhood',`−${Math.round(100-65*K[1])}% Godhood`);}return r;};
 const _enemyActBB=enemyAct;enemyAct=async function(k){const e=B.E[k];if(!e||e.id!=='banprince'&&e.id!=='deadserpent')return _enemyActBB(k);
  if(e.id==='banprince'){
   if(!e.shed&&e.hp<=e.max*.5){banner('The linen comes off. There is no prince in it.','#f4cc5c');const v=playFoe('bp_unwrap',k,aliveP());await wait(v.ms*.45);e.shed=1;e.moves=[...BP2];e.q=['bp_hands','bp_choice'];for(const s of ['weak','blind','exposed','panic','frenzy'])delete e.fx[s];await wait(v.ms*.55);return;}
