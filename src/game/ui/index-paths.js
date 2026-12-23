@@ -3,14 +3,14 @@
 const FAMILY=[['Lord of Mysteries',['fool','error','door']],['God Almighty',['vis','sun','tyrant','tower','hang']],['Eternal Darkness',['dark','death','giant']],['Calamity of Destruction',['dem','red']],['Demon of Knowledge',['hermit','para']],['Key of Light',['wheel']],['Goddess of Origin',['mother','moon']],['Father of Devils',['abyss','chain']],['The Anarchy',['emp','just']]];
 const famOf=k=>FAMILY.find(f=>f[1].includes(k))||['Unknown',[k]];
 let PXI={by:'family',show:'all',role:'all',sel:null,open:null};
-const pxOn=k=>G.party.filter(m=>m.path===k&&!m.merc),pxF=k=>[9,8,7,6,5].filter(s=>G.formulas[k+s]),pxLow=k=>Math.min(10,...pxOn(k).map(m=>m.seq));
+const pxOn=k=>G.party.filter(m=>m.path===k&&!m.merc),pxF=k=>SEQS().filter(s=>G.formulas[k+s]),pxLow=k=>Math.min(10,...pxOn(k).map(m=>m.seq));
 function pxSeq(k,s){const p=PATHS[k],i=9-s,f=k+s,R=RECIPE[f],kn=G.formulas[f]||pxLow(k)<=s,acts=(typeof ACTS!=='undefined'&&ACTS[k]&&ACTS[k][i])||[],rit=ritOf(f),H=t=>`<div class="pxh">${t}</div>`;
  return `<div class="pxd"><p>${p.d[i]||''}</p>${H('Abilities')}${(p.sk[i]||[]).filter(x=>SKILLS[x]).map(x=>`<div class="pxa"><b>${SKILLS[x].n}</b> <span class="small">${SKILLS[x].tag||''}${SKILLS[x].sp?` · ${SKILLS[x].sp} Spirit`:''}</span><div class="small">${SKILLS[x].d||''}</div></div>`).join('')}
  ${H('Peak once digested')}<div>${Object.entries(p.caps[i]||{}).map(([a,v])=>`<span style="margin-right:12px;white-space:nowrap">${IC(a,14)} ${v}</span>`).join('')}</div>
  ${acts.length?H('Acting')+acts.map(a=>`<div class="small">${a.d}</div>`).join(''):''}
  ${H('Potion')}${!R?'<div class="small">No formula in the game yet.</div>':kn?`<div>${[...Object.keys(R.main),'water',R.extra].map(x=>`<span class="pxm ${hasMat(x)?'ok':''}">${matIcon(x,18)} ${MATS[x]?MATS[x].n:x}</span>`).join('')}</div>`:'<div class="small">You don\'t have this formula. Contacts, gatherings, bosses and wanted Beyonders carry them.</div>'}
  ${rit.length?H('Ritual')+(kn?rit.map(r=>`<div class="small">${r[0]}</div>`).join(''):'<div class="small">It needs one. The formula says what.</div>'):''}</div>`;}
-function pxDetail(k){const p=PATHS[k],on=pxOn(k),low=pxLow(k),F=famOf(k),near=F[1].filter(x=>x!==k),fs=pxF(k),op=PXI.open==null?(on.length?Math.max(5,Math.min(9,low)):9):PXI.open;
+function pxDetail(k){const p=PATHS[k],on=pxOn(k),low=pxLow(k),F=famOf(k),near=F[1].filter(x=>x!==k),fs=pxF(k),op=PXI.open==null?(on.length?Math.max(10-p.sk.length,Math.min(9,low)):9):PXI.open;
  const pas=Object.values(PASV).filter(x=>x.p===k).sort((a,b)=>b.s-a.s);
  const was=$('pxin'),at=was&&PXI.at===k?was.scrollTop:0;PXI.at=k;AFTER.push(()=>{const e=$('pxin');if(e)e.scrollTop=at;});return `<div class="v33d pxv"><div id="pxin"><div class="pxtop">${tarot(k,{seq:on.length?low:null})}<div><h3 style="margin:0;font-size:22px">${p.n}</h3><div class="small">${p.alias}</div><div style="margin:8px 0">${roleTag(k,1)}</div>
   <div class="small">Family: <span style="color:var(--ink)">${F[0]}</span></div>${near.length?`<div class="small">Close to: ${near.map(x=>G.kp[x]?`<a class="pxl" onclick="PXI.sel='${x}';PXI.open=null;page()">${PATHS[x].n}</a>`:'one you haven\'t heard of').join(', ')}</div>`:'<div class="small">Stands alone.</div>'}

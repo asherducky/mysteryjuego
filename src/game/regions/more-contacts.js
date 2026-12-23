@@ -8,22 +8,8 @@ function cleanTxt(){const root=$('page');if(!root)return;const w=document.create
 const _pPeopleV20=pPeople;pPeople=function(){let h=_pPeopleV20();if(FACV)return h;
  h=h.replace(/<h3>Churches and secret societies<\/h3><div class="grid3">/,'<h3>Churches and secret societies</h3><div style="display:flex;flex-wrap:wrap;gap:6px">');
  return h.replace(/<div class="box click" onclick="FACV='(\w+)';page\(\)"[^>]*>[\s\S]*?<\/p><\/div>/g,(m0,k)=>{const F=FACS[k],mine=G.fac&&G.fac.id===k;return `<button onclick="FACV='${k}';page()" style="color:${F.col};${mine?`border-color:${F.col}`:''}">${F.n}${mine?` <span class="small">· ${F.ranks[G.fac.rank]}</span>`:''}</button>`;});};
-// ---------- the parasite strikes at Sequence 6; a fellow victim wants revenge ----------
-checkBetrayal=function(){if(!G||G.flags.betrayed||!G.met.varre||trustOf('varre')<2)return;if(!G.party.some(m=>m.path&&m.seq<=6))return;G.flags.betrayed=1;G.flags.raid_varre=1;
- const cands=Object.keys(G.formulas).filter(f=>{const s=+f.slice(-1);return G.party.some(m=>m.path&&f.startsWith(m.path)&&s<m.seq);});
- if(G.flags.suspect){toast('Mr. Varre smiles at you across his study, and you see the second shadow move. You were ready. He leaves with nothing.');G.stolen=null;}
- else{const f=cands.length?rand(cands):null;const money=Math.round(G.money*.4*12)/12;G.money-=money;if(f)delete G.formulas[f];G.stolen={money,f};
-  toast(`Mr. Varre is gone. So is ${cash(money)}${f?` and your ${PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]} formula`:''}. His study is empty, as if nobody ever lived there.`);}
- const T=REGIONS.tingen.contacts,i=T.indexOf('varre');if(i>=0)T.splice(i,1);save();};
-if(G&&G.flags&&G.flags.betrayed){const T=REGIONS.tingen.contacts,i=T.indexOf('varre');if(i>=0)T.splice(i,1);}
 // ---------- new contacts ----------
 const NEWC={
- crane:{r:'backlund',c:{n:'Mrs. Lydia Crane',role:'Widow, Backlund',meet:'"A kind old gentleman with a warm study? He took my husband\'s fortune and half his mind. You too, then."',req:()=>!!G.flags.betrayed,hint:''},
-  p:{at:'bar',look:{coat:'#1a1a22',trim:'#6a6a7a',hat:'none',hair:'#3a2a20',skin:'#e8ccb0',long:1,fem:1},likes:['lily','rose','sapphire'],
-   bio:['A widow in black who keeps a scrapbook of newspaper cuttings about one man.','Elias Varre has had nine names in forty years. She found six of them.','She doesn\'t want him caught. She wants him gone.'],svc:[]},
-  q:{cr1:{t:0,n:'Nine names',d:'Mrs. Crane has a list of the names Varre used. Someone in the East Borough sold him papers. Lean on them.',need:{kind:'win',loc:'east2',n:4},rw:{money:20,tp:4}},
-   cr2:{t:1,after:'cr1',n:'His old hands',d:'Varre always leaves rogue Beyonders behind him, people he used up. Find the ones at the Backlund docks.',need:{kind:'kill',mob:'rogue8',n:3},rw:{money:35,tp:4}},
-   cr3:{t:2,after:'cr2',n:'Where he sleeps',d:'The trail ends in the old catacombs under Backlund. He keeps a nest there.',need:{kind:'win',loc:'b6',n:3},rw:{money:60,tp:3,flags:['raid_revenge']},note:'Opens the revenge raid. You will need Sequence 5 to survive it.'}}},
  hoyt:{r:'tingen',c:{n:'Mr. Wendell Hoyt',role:'Apothecary, Tingen',meet:'A thin apothecary with stained fingers who notices exactly which jars you look at.',req:()=>true,hint:''},
   p:{at:'apoth',look:{coat:'#3a4a3a',trim:'#c8c0b0',hat:'none',hair:'#6a5a4a',skin:'#e8ccb0',long:1},likes:['mbflower','star','illusion'],
    bio:['He runs the apothecary and says very little.','Once he trusts you he shows you the drawer under the counter: he is a Beyonder, and he knows where ingredients come from.','Track a formula on the Crafting page, then ask him about it.'],svc:[]},
@@ -62,6 +48,5 @@ const _pContactV20=pContact;pContact=function(){let h=_pContactV20();if(CON!=='h
  const box=t<1?`<div class="box" style="margin-top:12px"><b>Under the counter</b><p class="small">He doesn't trust you yet.</p></div>`
   :`<div class="box" style="margin-top:12px"><b>Ask about ingredients</b>${f?`<p class="small">Tracking: ${nm}${told?' · he already told you':''}</p><button ${!told&&can(2)?'':'disabled'} onclick="askHoyt()">Ask about the ${nm} potion · ${cash(2)}</button>`:'<p class="small">Track a formula on the Crafting page first.</p>'}</div>`;
  const i=h.lastIndexOf('</div>');return h.slice(0,i)+box+h.slice(i);};
-// ---------- the revenge raid: Sequence 5 only ----------
-RAIDS.revenge={n:'The Parasite\'s Nest',where:'backlund',boss:'varre',scene:'chapel',lead:'raid_revenge',d:'Elias Varre, in the nest under Backlund. This time you can kill him, if you are strong enough. Sequence 5 needed.',rw:{money:400},needSeq:5};
-const _raidFightV20=raidFight;raidFight=function(id,nm){const R=RAIDS[id];if(R&&R.needSeq&&!G.party.some(m=>m.path&&m.seq<=R.needSeq)){toast(`Nobody in your party would survive this yet. (Sequence ${R.needSeq})`);return;}return _raidFightV20(id,nm);};
+// someone who has left can't stay on screen
+const _pContact30b=pContact;pContact=function(){if(!Object.values(REGIONS).some(r=>r.contacts.includes(CON))){setTimeout(()=>page('people'),0);return '<p class="small">They are gone.</p>';}return _pContact30b();};

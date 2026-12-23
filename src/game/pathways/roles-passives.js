@@ -63,7 +63,7 @@ const PASV={};
  ['j5','just',5,'vanguard','Disciplinary Verdict','Each round, the foe with the most statuses is struck for a Mind and spirit sentence.']
 ].forEach(([id,p,s,r,n,d])=>PASV[id]={id,p,s,r,n,d});
 const pasKnown=m=>!m||m.merc||!m.path?[]:Object.values(PASV).filter(x=>x.p===m.path&&m.seq<=x.s).map(x=>x.id);
-const nPas=m=>!m||m.merc||!m.path?0:m.seq<=5?2:1;
+const nPas=m=>!m||m.merc||!m.path?0:m.seq<=4?3:m.seq<=5?2:1;
 function pasOf(m){if(!m||m.merc)return [];const k=pasKnown(m);if(!m.pas){m.pas=k.slice(-nPas(m));}m.pas=m.pas.filter(x=>k.includes(x)).slice(0,nPas(m));return m.pas;}
 function pasToggle(mid,id){const m=G.party.find(x=>x.id===mid);if(!m)return;pasOf(m);const i=m.pas.indexOf(id);if(i>=0)m.pas.splice(i,1);else{if(m.pas.length>=nPas(m))m.pas.shift();m.pas.push(id);}save();page();}
 // ---- in battle ----

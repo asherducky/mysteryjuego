@@ -53,7 +53,7 @@ knownSkills=(function(_k){return function(m){const s=_k(m);if(!m.merc)for(const 
 skillsOf=function(m){const s=['atk'];const sp=specOf(m);if(sp)s.push(sp);s.push('guard',...slotsOf(m));if(m.art&&ITEMS[m.art].move)s.push(ITEMS[m.art].move);
  if(!m.merc)for(const c of CONS)if((G.mats[c]||0)>0)s.push('use_'+c);s.push('flee');return s;};
 const _actorSkillsV16=actorSkills;actorSkills=function(){const list=_actorSkillsV16();const P=B.P[B.actor],m=P.m,W=ITEMS[m.weapon];P.cdn=P.cdn||{};
- return list.map(a=>{const o={...a};if(o.cd&&P.cdn[o.id]>B.round)o.cdL=(P.cdn[o.id]-B.round)+' rd';
+ return list.map(a=>{const o={...a};if(P.cdn[o.id]>B.round)o.cdL=(P.cdn[o.id]-B.round)+' rd';
   if(o.wk&&!o.wk.includes(W.kind))o.cdL='wrong weapon';if(o.id==='flee'&&B.loc&&B.loc.boss)o.cdL='no escape';
   if(o.custom==='item')o.n=o.n+' ×'+(G.mats[o.it]||0);return o;});};
 // ---- the moves ----

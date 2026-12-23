@@ -27,7 +27,8 @@ function startFight(locId){
   for(const k of big){const g=sprite(U[k],0),h=g.d.h+g.d.lift;U[k].px=[6,5,4].find(p=>g.d.w*p<=mw&&h*p<=290)||4;sizeUnit(U[k]);}
   const w=es.map(k=>U[k].ww||48),L=n===2?500:450,R=W-12,free=R-L-2*w.reduce((a,b)=>a+b,0),gap=Math.min(40,free/(n-1));let x=free>0?L+(free-gap*(n-1))*.6:L;
   if(big.some(k=>U[k].px<6||U[k].ww>90))es.forEach((k,i)=>{U[k].x=Math.round((x+w[i])/6)*6;U[k].y=492+i*12;x+=2*w[i]+gap;});}}
- {const es=Object.keys(B.E),u=es.length===1&&U[es[0]];if(u&&u.redraw){const w=sprite(u,0).n.width*PX/2;if(w>150)u.x=Math.round(Math.max(u.x,Math.min(810,W-14-w))/6)*6;}}
+ {const es=Object.keys(B.E),u=es.length===1&&U[es[0]];if(u&&u.redraw&&!u.px){const g=sprite(u,0),h=g.d.h+(g.d.lift||0);if(!u.px&&h*PX>420){u.px=h*5<=420?5:4;sizeUnit(u);}} // alone and very tall: small enough that the enemy panel does not cover its face
+  if(u&&u.redraw){const w=sprite(u,0).n.width*(u.px||PX)/2;if(w>150)u.x=Math.round(Math.max(u.x,Math.min(810,W-14-w))/6)*6;}}
  if(Object.values(B.P).some(p=>p.art&&p.art.passive==='revealall'))for(const e of Object.values(B.E))e.fx.revealed=2;
  B.target='e0';setMode('battle');
  banner(`${loc.n}${weather!=='clear'?` · ${WEATHER[weather].n}`:''}`,weather==='crimson'?'#ff5060':weather==='clear'?'#c9a24a':'#c8d0e0');
@@ -45,8 +46,8 @@ async function nextTurn(){
  if(B.over)return;B.actor=null;B.sel=null;
  for(;;){B.oi++;if(B.oi>=B.order.length)return endRound();
   const k=B.order[B.oi],st=ST(k);if(!st||st.hp<=0||st.gone)continue;
-  if(st.fx.panic&&st.boss&&(st._ctrl||0)>=B.round){delete st.fx.panic;num(k,'Resists','#e8e2d4');}
-  if(st.fx.panic){if(st.boss)st._ctrl=B.round+1;if(--st.fx.panic<=0)delete st.fx.panic;num(k,isFoe(k)?'Skips turn':'Panicked','#c8a0ff');if(isFoe(k))fxZzz(U[k]);render();await wait(650);continue;}
+  if(st.fx.panic&&(st.boss||isFoe(k)&&st.seq<=4)&&(st._ctrl||0)>=B.round){delete st.fx.panic;num(k,'Resists','#e8e2d4');}
+  if(st.fx.panic){if(st.boss||isFoe(k)&&st.seq<=4)st._ctrl=B.round+1;if(--st.fx.panic<=0)delete st.fx.panic;num(k,isFoe(k)?'Skips turn':'Panicked','#c8a0ff');if(isFoe(k))fxZzz(U[k]);render();await wait(650);continue;}
   if(isFoe(k)){B.busy=true;render();await enemyAct(k);B.busy=false;if(checkEnd())return;continue;}
   B.actor=k;B.ai=0;B.busy=false;if(!aliveE().includes(B.target))B.target=aliveE()[0];render();return;}
 }
@@ -75,16 +76,22 @@ function calc(base,el,kind,tg,src,scale){let v=base;const sub=[];const S=src&&B.
  return {v:Math.max(1,Math.round(v)),sub:sub.join(' ')};}
 function queue(tg,vals){U[tg]._dmgQ=[...vals];}
 function hurtHook(u,d,col){const q=u._dmgQ;const v=q&&q.length?q.shift():null;if(v===null)return;applyHit(u.key,v);}
+// the artifact or accessory someone wears that has this passive, if any
+const wears=(st,p)=>st.m&&[st.m.art,st.m.acc].find(i=>i&&ITEMS[i]&&ITEMS[i].passive===p);
+// foes with their own rules for being hit and for dying. They live here, inside the one function every hit ends in, so no follow-up hit can go round them
+const FOERULE={};
 function applyHit(k,v){
  const st=ST(k);if(!st||!B)return;
  if(v.h&&st.fx.subst&&!isFoe(k)){delete st.fx.subst;const u=U[k],b=bodyOf(u);num(k,'Paper figurine','#f4efe4');fx2({k:'ghostcopy',u,x:u.x,y:u.y,life:20});for(let i=0;i<12;i++)fx2({k:'debris',x:b.x,y:b.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,life:34,col:'#f4efe4',s:3});return;}
  if(v.txt){num(k,v.txt,'#9a96a4');render();return;}
  if(st.fx.ward&&v.h){const a=Math.min(st.fx.ward,v.h);st.fx.ward-=a;v.h-=a;if(!st.fx.ward)delete st.fx.ward;if(a)num(k,'Ward −'+a,'#c4ecff');}
+ const own=isFoe(k)&&FOERULE[st.id];if(own&&own.hit(k,st,v))return;
  if(v.h){st.hp=Math.max(0,st.hp-v.h);U[k].hurt=16;num(k,String(v.h),EL[v.el||'phys'],v.sub,1);if(st.fx.guard)delete st.fx.guard;if(st.took)st.took.hp=1;}
  if(v.m){st.mind=Math.max(0,st.mind-v.m);if(!v.h)U[k].hurt=10;num(k,String(v.m),EL.mind,v.h?'':v.sub,!v.h);if(st.took)st.took.mind=1;}
- if(st.hp<=0&&!isFoe(k)&&st.art&&st.art.passive==='lastbreath'&&!st.usedLB){st.usedLB=1;st.hp=1;num(k,'The paper figurine tears','#e0e0ff');}
+ if(own&&(st.hp<=0||st.mind<=0)&&own.fall(k,st)){render();return;}
+ if(st.hp<=0&&!isFoe(k)&&wears(st,'lastbreath')&&!st.usedLB){st.usedLB=1;st.hp=1;num(k,({templelamp:'The lamp gutters, and holds',moonfig:'The paper figurine tears'})[wears(st,'lastbreath')]||'Held at 1 HP','#e0e0ff');}
  if(st.hp<=0){if(isFoe(k)){st.gone=1;U[k].dying=1;}else U[k].down=1;}
- else if(st.mind<=0){if(st.art&&st.art.passive==='lucid'){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)||!st.m||!st.m.path){if(isFoe(k)){st.gone=1;st.mindKill=1;}st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
+ else if(st.mind<=0){if(wears(st,'lucid')){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)||!st.m||!st.m.path){if(isFoe(k)){st.gone=1;st.mindKill=1;}st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
   else{st.brokeR=B.round;st.fx.panic=2;st.fx.exposed=Math.max(st.fx.exposed||0,3);st.sp=Math.floor(st.sp/2);st.mind=Math.round(st.mmax*.25);num(k,'Mind Broken!',EL.mind);setTimeout(()=>num(k,'Exposed · half Spirit lost','#ff8090'),500);}}}
  if(isFoe(k)&&st.boss&&!st.fx.enraged&&st.hp>0&&st.hp<st.max/2){st.fx.enraged=1;st.moves.push('smash','roar');banner(`${st.n} loses all control!`,'#ff3040');shakeT=20;fxAura(U[k],'#ff4020',1600);}
  render();

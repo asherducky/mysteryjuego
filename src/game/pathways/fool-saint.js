@@ -1,0 +1,9 @@
+// ======================= Fool, Sequence 4: Bizarro Sorcerer =======================
+Object.assign(STATUS,{understudy:{g:'♟',c:'#e0c890',n:'Understudy',d:'A puppet with a piece of your soul repeats every attack you make, at 40% strength.',u:'rounds'}});
+addSeq4('fool',{d:'Bizarro Sorcerer: a Saint. Their soul has come apart into Worms of Spirit, and each worm can wear a face.',
+ sk:{bestowal:{n:'Bestowal',sp:9,tg:'self',tag:'Puppet · 3 Rounds',d:'Lend a Worm of Spirit to a puppet that wears your face. For 3 rounds it repeats every attack you make, at 40% strength',custom:'bestowal',vfx:'bestowal'},
+  grandshow:{n:'Grand Performance',sp:12,tg:'foes',tag:'Heavy Spirit · All · Grows with the Crowd',d:'Three acts on every foe. +15% for everyone else still standing, friend or foe',hit:{el:'spirit',base:22,acc:100,sc:'spi'},custom:'grandshow',vfx:'grandshow'}},
+ acts:[['Lend a worm 4 times','skill:bestowal',4],['Give 5 Grand Performances','skill:grandshow',5],['Win 3 fights in the Berserk Sea','berserk',3]],
+ main:{baneeye:['Bizarro Bane\'s Main Eye','eye','#e0b8ff'],plundersoul:['True Soul of a Spirit World Plunderer','orb','#90e0ff']},extra:['birchbark','Red-Hair Birch Bark','plant','#c83c30'],
+ rit:[['A demigod in the audience: fight a Sequence 4 foe',c=>c.b&&c.foes.some(e=>e.seq<=4)],['Give them a show: use 5 different abilities in that fight',c=>!!(c.P&&Object.keys(c.P.ids||{}).filter(i=>i!=='use_potion'&&i!=='guard').length>=5)],['Drink at the finale, with that foe below a quarter of its HP',c=>c.b&&c.foes.some(e=>e.seq<=4&&e.hp<e.max*.25)]],
+ form:{n:'Vortex of Worms',d:'What is left of you is a hat, and a great many worms.',sk:{wormtide:{n:'Tide of Worms',sp:9,tg:'foes',tag:'Heavy Spirit · All · Expose',d:'The whole vortex goes over them. Every foe is left Exposed for 2 rounds',hit:{el:'spirit',base:30,acc:100,sc:'spi'},custom:'wormtide',vfx:'wormtide'}}}});

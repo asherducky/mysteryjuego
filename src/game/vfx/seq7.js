@@ -130,7 +130,7 @@ ICONS.cards=p=>({c:[Cp([6,5],[6,11],3,3,'#8a8494',{flat:1}),Cp([10,5],[10,11],3,
 UI_IC.cards=['cards',{}];
 
 // debug helpers
-function dbgSeq(m,path,seq){m.path=path;m.seq=seq;m.dig=0;const c=capsOf(m);for(const k in STATS)m.st[k]=Math.max(m.st[k],Math.floor(c[k]*.7*10)/10);
+function dbgSeq(m,path,seq){seq=Math.max(seq,10-PATHS[path].sk.length);m.path=path;m.seq=seq;m.dig=0;const c=capsOf(m);for(const k in STATS)m.st[k]=Math.max(m.st[k],Math.floor(c[k]*.7*10)/10);
  if(path==='dem'&&seq<=7&&!m.look.fem){m.look.fem=1;m.look.hs='long';}m.slots=[];autoSlot(m);G.kp=G.kp||{};G.kp[path]=1;}
 function dbgQuests(){for(const [id,q] of Object.entries(G.q||{}))if(q.st==='active'){const Q=QUESTS[id],n=Q.need;
  const need=n.n-qCount(id);if(need<=0)continue;if(n.kind==='kill')G.kills[n.mob]=(G.kills[n.mob]||0)+need;else if(n.kind==='win')G.locw[n.loc]=(G.locw[n.loc]||0)+need;else if(n.kind==='mat')addMat(n.mat,need);else if(n.kind==='job')q.prog=(q.prog||0)+need;}}

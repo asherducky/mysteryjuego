@@ -4,7 +4,7 @@
 const MATLOW={};
 {const W={};const see=(k,s)=>{if(k)W[k]=Math.max(W[k]||0,s);};
  for(const [f,r] of Object.entries(RECIPE))for(const k of [...Object.keys(r.main),r.extra])see(k,+f.slice(-1));
- for(const m of Object.values(MOBS))if(!m.raid)for(const [k] of m.drop||[])see(k,m.seq);
+ for(const m of Object.values(MOBS))for(const [k] of m.drop||[])see(k,m.seq);
  for(const k in W){const m=MATS[k];if(!m||m.char||m.cons||k==='water')continue;MATSEQ[k]=Math.min(9,W[k]);if(W[k]>=10)MATLOW[k]=1;}}
 // buyers pay a share of the market price, less for what is common, half again for what any stray dog carries,
 // and little for what every market already stocks (FOUND, finds.js)

@@ -8,7 +8,7 @@ function spPct(m,id,base){const t=skTier(m,id),gap=t==null?0:Math.max(0,t-m.seq)
 const _actorSkillsV20=actorSkills;actorSkills=function(){const r=_actorSkillsV20(),p=B.P[B.actor];if(!p)return r;
  return r.map(a=>{if(!a.sp||a.id==='atk'||/^use_/.test(a.id)||!SKILLS[a.id])return a;const pct=spPct(p.m,a.id,SKILLS[a.id].sp);return {...a,sp:Math.max(1,Math.round((p.msp||p.sp)*pct/100)),spPct:Math.round(pct)};});};
 // prices climb with the Sequence: formulas and the ingredients of higher potions
-const FMUL={9:1,8:2,7:4,6:8,5:16},MMUL={9:1,8:1.6,7:2.8,6:5,5:9};
+const FMUL={9:1,8:2,7:4,6:8,5:16,4:32},MMUL={9:1,8:1.6,7:2.8,6:5,5:9,4:16};
 const MATSEQ={};for(const [f,r] of Object.entries(RECIPE)){const s=+f.slice(-1);for(const k of [...Object.keys(r.main),r.extra])MATSEQ[k]=Math.min(MATSEQ[k]||9,s);}
 for(const k in MATS){const m=/^c_[a-z]+(\d)$/.exec(k);if(m)MATSEQ[k]=+m[1];}
 const _formulaRowV20=formulaRow;formulaRow=function(f,p){return _formulaRowV20(f,Math.round(p*(FMUL[+f.slice(-1)]||1)));};

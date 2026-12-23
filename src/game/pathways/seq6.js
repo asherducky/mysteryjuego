@@ -144,6 +144,7 @@ const _customV12=customMove;customMove=async function(a,k,tg,src,dst,tgs){const 
  if(a.custom==='record'){const pool=PK.filter(x=>x!=='door').flatMap(x=>PATHS[x].sk[2]||[]).filter(x=>SKILLS[x]&&SKILLS[x].hit&&SKILLS[x].tg==='foe');const id=rand(pool),R=SKILLS[id];
   num(k,'Record: '+R.n,'#a0c8ff');const v=playVfx('record',src,dst,a,[tg]);await wait(v.ms);Object.assign(a,{hit:{...R.hit,base:Math.round(R.hit.base*1.15)},st:R.st,also:R.also,vfx:R.vfx,custom:null});return null;}
  if(a.custom==='mirror'){const E=B.E[tg],mv=MOVES[E.q[0]]||MOVES.strike,el=mv.el||'phys';const c=calc(E.atk*Math.min(1.6,mv.m||1)*1.3/(B.P[k].pow||1),el,'',tg,k);
+  c.v=Math.min(c.v,Math.round(calc(30,el,'',tg,k,'spi').v/2));   // its power, through your hand: never more than a very heavy hit of your own
   const v=playVfx('mirrorrec',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,el==='mind'?{m:c.v*2,sub:mv.n}:{h:c.v*2,el:'phys',sub:mv.n});});await wait(v.ms);return 'done';}
  if(a.custom==='prometh'){const E=B.E[tg],took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));for(const s of took){p.fx[s]=E.fx[s];delete E.fx[s];}
   if(took.length)setTimeout(()=>num(k,'Stole '+took.map(s=>STATUS[s].n).join(', '),'#ff8040'),900);return null;}

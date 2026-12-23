@@ -20,7 +20,7 @@ function boot(){
   const flush=()=>{for(const k in U){const u=U[k];if(!u||!u._dmgQ)continue;const q=u._dmgQ;u._dmgQ=null;for(const v of q)if(v)applyHit(k,v);}};
   toast=m=>{BOT.toasts.push(String(m).replace(/<br>/g,' ').replace(/<[^>]+>/g,''));if(BOT.toasts.length>200)BOT.toasts.shift();};
   iconURL=()=>'';render=()=>{};artErr=()=>{};drawDebug=()=>{};drawRoom=()=>{};drawPreview=()=>{};
-  playVfx=()=>({ms:30,impact:[1]});melee=()=>{};curse=()=>{};weaponFx=async()=>{flush();};
+  playVfx=()=>({ms:30,impact:[1]});playFoe=()=>({ms:30,at:()=>1});melee=()=>{};curse=()=>{};weaponFx=async()=>{flush();};
   const ea=enemyAct;enemyAct=async function(k){const r=await ea(k);flush();return r;};
   const ba=basicAttack;basicAttack=async function(...a){const r=await ba.apply(this,a);flush();return r;};
   const cm=customMove;customMove=async function(...a){const r=await cm.apply(this,a);flush();return r;};

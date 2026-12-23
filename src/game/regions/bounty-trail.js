@@ -10,7 +10,7 @@ function btyClue(b){b.tr=(b.tr||0)+1;const L=REGIONS[b.r].locs.filter(l=>!l.boss
  if(b.tr>=btyNeed(b)){b.found=1;return `<b style="color:#e0c870">You have found ${b.n}.</b> They are holed up at ${LOC(b.r,b.l).n}. Go in when you're ready.`;}
  if(!b.mv&&L.length&&Math.random()<.4){b.mv=1;b.l=rand(L).id;return `<b>${b.n}.</b> ${rand(BMOVE)} ${LOC(b.r,b.l).n}.`;}
  return `<b>${b.n}.</b> ${rand(BCLUE)} <span class="small">Clues ${b.tr}/${btyNeed(b)}</span>`;}
-const _victoryTr=victory;victory=function(){const loc=B&&B.loc,at=loc&&!loc.bty&&!loc.ex&&!loc.raid?loc.id:null,r=_victoryTr.apply(this,arguments);if(!at)return r;
+const _victoryTr=victory;victory=function(){const loc=B&&B.loc,at=loc&&!loc.bty&&!loc.ex?loc.id:null,r=_victoryTr.apply(this,arguments);if(!at)return r;
  const b=btyHeld().find(b=>b.r===G.region&&b.l===at&&!b.found);if(b){const m=btyClue(b);save();setTimeout(()=>toast(m),1500);}return r;};
 // the fight itself: the face on the poster is the face you meet
 const COATHASH=s=>COATS2[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%COATS2.length];

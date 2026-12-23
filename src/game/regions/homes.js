@@ -11,6 +11,4 @@
  for(const [r,L] of Object.entries(HOME))for(const [id,s] of Object.entries(L)){const l=LOC(r,id);if(l)l.pool=s.split(' ').filter(m=>MOBS[m]);}
  const D=(r,id,d)=>{const l=LOC(r,id);if(l)l.d=d;};
  D('backlund','sewer','Worms fat on fear. Things that eat spirits.');D('backlund','docks2','Gang Beyonders, half-wild dogs and things that nest in the warehouses.');D('sea','reef','Squid grounds, with murlocs in the shallows.');D('pritz','pdocks','Pirates on shore leave, smugglers, and squid under the piers.');
- // cultists keep to Tingen now; in Backlund it is the acolytes who hide him
- QUESTS.vr3.need.mob='acolyte';QUESTS.vr3.d='Everyone who started a riot spoke to the same quiet young man first. Acolytes hide him. Thin them out.';
  for(const [k,d] of Object.entries({conch:'Man-Eating Conches, Pritz Tide Flats.',gemworm:'Gem-Devouring Worms, Raphael Cemetery.',darkbat:'Darkness Bats, Raphael Cemetery.',dolphin:'Raging White Dolphins, the Sea of Beluga Whales.',abyssblood:'Abyss Demonic Fish, the Sea of Beluga Whales.',prowlersac:'Dark Prowlers, Bayam Harbour.'}))if(MATS[k])MATS[k].d=d;}

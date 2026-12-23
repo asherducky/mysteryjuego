@@ -1,9 +1,9 @@
 // ===== v34: wiki-scale Beyonder economy, formula listings, selling ingredients =====
 // money is kept in soli: £1 = 20 soli
 const PND=20;
-const FPRICE={9:215,8:425,7:850,6:2500,5:5750};          // formulas, pounds
-const IPRICE={9:175,8:340,7:600,6:2000,5:4000};          // main ingredients, pounds
-const CPRICE={9:350,8:650,7:1350,6:4000,5:7500};         // characteristics, pounds
+const FPRICE={9:215,8:425,7:850,6:2500,5:5750,4:14000};          // formulas, pounds
+const IPRICE={9:175,8:340,7:600,6:2000,5:4000,4:9500};          // main ingredients, pounds
+const CPRICE={9:350,8:650,7:1350,6:4000,5:7500,4:18000};         // characteristics, pounds
 const APRICE={1:150,2:400,3:1100,4:3000};                // mystical items by rarity, pounds
 const hvar=(k,sp=.12)=>1+((hashS(k)%1000)/1000-.5)*2*sp;  // stable ±spread per thing
 // v20's multipliers are replaced by flat tables
@@ -28,7 +28,6 @@ function syncFormulas(){if(!G||!G.party)return;G.formulas=G.formulas||{};for(con
 // ---------- income at the same scale ----------
 const GOLDX={9:10,8:15,7:20,6:25,5:30,4:30};
 for(const k in MOBS){const m=MOBS[k];if(m.seq<10&&!m._g34){m.gold=Math.round(m.gold*(GOLDX[m.seq]||10));m._g34=1;}}
-for(const r of Object.values(RAIDS))if(r.rw&&r.rw.money)r.rw.money*=20;
 for(const q of Object.values(QUESTS)){if(!q.rw||!q.rw.money)continue;const n=q.need||{};let by=false;
  if(n.mob&&MOBS[n.mob]&&MOBS[n.mob].seq<10)by=true;
  if(n.loc){for(const R of Object.values(REGIONS)){const l=R.locs.find(x=>x.id===n.loc);if(l&&(l.dz||10)<10)by=true;}}

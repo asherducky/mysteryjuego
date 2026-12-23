@@ -42,7 +42,7 @@ function ixDetail(kind,k){
   AFTER.push(()=>mobPrev('ixbig',k));
   const R=(a,b)=>`<div class="row"><span class="small">${a}</span><span>${b}</span></div>`;
   return `<div class="v33d"><canvas id="ixbig" width="160" height="160"></canvas><h3 style="color:#e8a49a">${m.n}</h3>
-   <div class="small">${SEQN(m.seq)}${m.boss?' · Boss':''}${m.undead?' · Undead':''}${m.raid?' · Raid':''}${m.weather?` · ${m.weather.split(' ').map(x=>WEATHER[x].n).join('/')} only`:''}</div>
+   <div class="small">${SEQN(m.seq)}${m.boss?' · Boss':''}${m.undead?' · Undead':''}${m.weather?` · ${m.weather.split(' ').map(x=>WEATHER[x].n).join('/')} only`:''}</div>
    <div style="margin-top:8px">${R('HP',nb.hp)}${R('Mind',nb.mind)}${R('Breaks first in',(q=>q<.8?'Mind':q>1.15?'Body':'Either')(Math.pow(m.mind/m.hp,1.35)))}${R('Attack',nb.atk)}${R('Speed',m.spd)}${m.dodge?R('Dodge',m.dodge+'%'):''}${R('Defeated',won)}</div>
    <p class="small" style="margin-top:8px"><span style="color:#c9a24a">Moves</span><br>${[...new Set(m.moves)].map(x=>MOVES[x]?MOVES[x].n:x).join(', ')}</p>
    <p class="small"><span style="color:#c9a24a">Drops</span><br>${drops.join('<br>')||'—'}<br>${cashT(m.gold)}</p>
@@ -130,14 +130,14 @@ pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=kn
  <div class="box"><b>Equipped</b> <span class="small">· click to remove</span><div class="inv" style="grid-template-columns:repeat(4,150px);margin-top:6px">
   ${fixed(ITEMS[m.weapon].n,'Weapon attack',itemIcon(m.weapon,20))}${spec&&SKILLS[spec]?fixed(SKILLS[spec].n,'Weapon special'):empty('no special')}${fixed('Guard','Built in')}${fixed('Flee','Built in')}
   ${[0,1,2,3].map(i=>i<n?(sl[i]?skillTile(sl[i],1,`unslot('${sl[i]}')`):empty('empty slot')):empty('locked')).join('')}
-  ${n>=5?(sl[4]?skillTile(sl[4],1,`unslot('${sl[4]}')`):empty('empty slot')):empty('slot 5 · Seq 7')}${empty('slot 6 · soon')}${art&&SKILLS[art]?skillTile(art,0,''):empty('mystical item')}</div></div>
+  ${n>=5?(sl[4]?skillTile(sl[4],1,`unslot('${sl[4]}')`):empty('empty slot')):empty('slot 5 · Seq 7')}${empty('slot 6 · form · Seq 4')}${art&&SKILLS[art]?skillTile(art,0,''):empty('mystical item')}</div></div>
  <div class="box" style="margin-top:12px"><div class="v33bar" style="margin-top:0"><b>Known</b> <span class="small">· click to slot</span><span style="margin-left:10px"></span>${F('all','All')}${F('seq','Sequence')}${F('melee','Melee')}${F('ranged','Ranged')}${F('other','Other')}</div>
  ${known.length?secHTML:'<p class="small">Drink a potion or learn a fighting style to get abilities.</p>'}</div>`;};
 doSlot=function(s){const m=G.party.find(x=>x.id===AB);slotsOf(m);if(m.slots.length>=nSlots(m)){toast(`All ${nSlots(m)} slots are full. Remove one first.`);return;}m.slots.push(s);save();page();};
 
 // ---------- BATTLE: fixed move grid ----------
 // row 1: weapon atk · weapon special · guard · flee
-// row 2: slot 1-4 · row 3: slot 5 · slot 6 (soon) · mystical item · battle items
+// row 2: slot 1-4 · row 3: slot 5 · slot 6: the Mythical form · mystical item · battle items
 const V56B={};let V33POS=null,V56ITEMS=false,V56ACT=null,V56F=null;
 function v56Tab(on){V56ITEMS=on;V56F=on?'back':'items';tipHide&&tipHide();render();}
 function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor||MODE!=='battle')return;const list=actorSkills(),btn=[...SK.children];if(!btn.length||btn.length!==list.length)return;
@@ -148,7 +148,7 @@ function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor
  const merc=m.merc?(m.slots||knownSkills(m)):[];
  const rows=[[cell('atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
   m.merc?[0,1,2,3].map(i=>merc[i]?cell(merc[i],'—'):'—'):[0,1,2,3].map(i=>i<n?(sl[i]?cell(sl[i],'Empty slot'):'Empty slot'):'Locked'),
-  [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':'Slot 6 · soon',art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
+  [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':!(m.path&&m.seq<=4&&FORM4[m.path])?'Form · Seq 4':P.fx.mythic?cell(FORM4[m.path].mv,'Form'):P.formed?'Form spent':cell('mythform','Form'),art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
  const items=list.map((a,i)=>(a.custom==='item'||a.id==='use_potion')&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));
  let rest=list.map((a,i)=>i).filter(i=>!used.has(i));
  if(V56ACT!==B.actor){V56ACT=B.actor;V56ITEMS=false;V56F=null;}
@@ -231,7 +231,7 @@ pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all
  ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}`;};
 
 // ---------- GATHERINGS: sell copies of formulas you know ----------
-const FSELL={9:15,8:35,7:90,6:220,5:500};
+const FSELL={9:15,8:35,7:90,6:220,5:500,4:1200};
 function sellFormula(f){const s=+f.slice(-1),p=FSELL[s]||10;G.fsold=G.fsold||{};const key=VEN+':'+f;if(!G.formulas[f]||G.fsold[key]===rotation())return;
  G.fsold[key]=rotation();G.money+=p;save();toast(`You copy out the ${PATHS[f.replace(/\d/g,'')].seq[seqIdx(s)]} formula and sell it. You keep your own.`);page();}
 const _pVenue33=pVenue;pVenue=function(){let h=_pVenue33();const v=VENUES[VEN];if(!v||v.kind!=='gather')return h;G.fsold=G.fsold||{};

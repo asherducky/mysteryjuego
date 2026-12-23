@@ -80,7 +80,7 @@ async function boss5(k,e,mv){const src=U[k],b=bodyOf(src),hs=hd(src),M=MOVES[mv]
   for(const tk of aliveP()){const v=hitOn(tk,1,'phys');if(v)applyHit(tk,v);const P=B.P[tk];if(P.hp>0&&!P.fx.slowed){P.fx.slowed=1;P.spd=Math.round(P.spd*.75);}}await wait(600);return;}
  if(mv==='turnkey'){const who=aliveP().filter(x=>!B.P[x].m.merc&&(B.P[x].m.slots||[]).length);const tk=who.length?rand(who):pickTarget();if(!tk)return;const P=B.P[tk];P.cdn=P.cdn||{};
   const sl=(P.m.slots||[]).filter(s=>!(P.cdn[s]>B.round));const ht=hd(U[tk]);fx2({k:'ribbon',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,col:'#a8a4e4',life:30});fx2({k:'text',x:ht.x,y:ht.y-40,t:'⚿',col:'#c0c8d0',life:50,vy:-.3,size:24});
-  await wait(500);if(sl.length){const s=rand(sl);P.cdn[s]=B.round+2;num(tk,'Locked: '+SKILLS[s].n,'#a8a4e4');}else{applyHit(tk,{m:Math.round(e.atk),sub:'the key turns'});}await wait(700);return;}
+  await wait(500);if(sl.length){const s=rand(sl);P.cdn[s]=Math.max(P.cdn[s]||0,B.round+2);num(tk,'Locked: '+SKILLS[s].n,'#a8a4e4');}else{applyHit(tk,{m:Math.round(e.atk),sub:'the key turns'});}await wait(700);return;}
  if(mv==='spirithands'){const tk=pickTarget();if(!tk)return;const u=U[tk],bb=bodyOf(u);for(let i=0;i<5;i++)at(i*70,()=>fx2({k:'tendril',x:u.x-30+i*15,y:u.y+4,h:110,col:'#14122c',tip:'#d4d0ff',life:40}));await wait(450);
   const v=hitOn(tk,1.2,'phys');if(v){applyHit(tk,v);if(!v.txt&&B.P[tk].hp>0&&Math.random()<.4){B.P[tk].fx.panic=1;num(tk,'Dragged under',STATUS.panic.c);}}await wait(600);return;}
  if(mv==='lastrites'){const al=aliveP().sort((a,c)=>B.P[a].hp/B.P[a].max-B.P[c].hp/B.P[c].max);const tk=al[0];if(!tk)return;anim(src,'curse',100);fx2({k:'dim',v:.6,life:100});

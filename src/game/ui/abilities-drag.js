@@ -17,8 +17,11 @@
 `;document.head.appendChild(s);})();
 let AKDROP=null;
 function akCard(id,from,lab,fixed){const s=SKILLS[id];if(!s)return '';
- return `<div class="akc ${s.art?'art':''} ${fixed?'fixed':''} ${AKDROP===id?'akdrop':''}" ${fixed?'':`data-sk="${id}" data-from="${from}"`} data-tip="${esc(`<b>${s.n}</b><div class=small style='color:#c9a24a'>${s.tag}</div><div class=small>${s.d}</div>`)}">
- <span class="gl">${skGlyph(id)}</span><span class="n">${s.n}</span><span class="t">${s.tag}</span><span class="c">${s.sp?s.sp+' SP':'free'}</span>${lab?`<span class="l">${lab}</span>`:''}</div>`;}
+ return `<div class="akc ${s.art?'art':''} ${fixed?'fixed':''} ${AKDROP===id?'akdrop':''}" ${fixed?'':`data-sk="${id}" data-from="${from}"`} data-tip="${esc(`<b>${s.n}</b><div class=small style='color:#c9a24a'>${s.tag}</div><div class=small>${s.d}</div>${s.cd?`<div class=small style='color:#8fb4d8'>Cooldown ${s.cd} rounds</div>`:''}`)}">
+ <span class="gl">${skGlyph(id)}</span><span class="n">${s.n}</span><span class="t">${s.tag}</span><span class="c">${s.sp?s.sp+' SP':'free'}${s.cd?' · '+s.cd+' rd':''}</span>${lab?`<span class="l">${lab}</span>`:''}</div>`;}
+// slot 6 belongs to the Mythical form; the move it brings is listed with it
+const formSlot=m=>{const F=m.path&&m.seq<=4&&FORM4[m.path];if(!F)return '<div class="aks lock"><span class="e">slot 6 · form · Seq 4</span></div>';const s=SKILLS.mythform,v=SKILLS[F.mv];
+ return `<div class="aks"><div class="akc art fixed" data-tip="${esc(`<b>${F.n}</b><div class=small style='color:#c9a24a'>${s.tag}</div><div class=small>${F.d} ${s.d}.</div><div class=small style='margin-top:5px'><b>${v.n}</b> · ${v.sp} SP<br>${v.d}</div>`)}"><span class="gl">${skGlyph('mythform')}</span><span class="n">${F.n}</span><span class="t">Mythical form</span><span class="c">half your SP</span></div></div>`;};
 const akFix=(t,sub,ic='')=>`<div class="akc fixed">${ic}<span class="n">${t}</span><span class="t" style="color:#8d8697">${sub}</span></div>`;
 pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=knownSkills(m),sl=slotsOf(m),n=nSlots(m),SP=m.slotPos||sl;const art=m.art&&ITEMS[m.art]&&ITEMS[m.art].move;
  const spec=specOf(m);
@@ -36,7 +39,7 @@ pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=kn
  <div style="margin:8px 0">${G.party.filter(x=>!x.merc).map(x=>`<span class="opt ${x.id===m.id?'on':''}" onclick="AB='${x.id}';page()">${x.name.split(' ')[0]}</span>`).join('')}</div>
  <div class="box"><b>Equipped</b> <span class="small">· ${sl.length}/${n} slots</span><div class="akgrid" style="grid-template-columns:repeat(4,150px);margin-top:6px">
   ${akFix(ITEMS[m.weapon].n,'Weapon attack',itemIcon(m.weapon,18))}${spec&&SKILLS[spec]?akFix(SKILLS[spec].n,'Weapon special'):akFix(SKILLS[SPEC[m.weapon]]?SKILLS[SPEC[m.weapon]].n:'—',`Locked · ${wmOf(m)}/${WMAST[0]} hits`)}${akFix('Guard','Built in')}${akFix('Flee','Built in')}
-  ${[0,1,2,3,4].map(slot).join('')}<div class="aks lock"><span class="e">slot 6 · soon</span></div>${art&&SKILLS[art]?`<div class="aks">${akCard(art,'art','Mystical item',1)}</div>`:`<div class="aks lock"><span class="e">mystical item</span></div>`}</div></div>
+  ${[0,1,2,3,4].map(slot).join('')}${formSlot(m)}${art&&SKILLS[art]?`<div class="aks">${akCard(art,'art','Mystical item',1)}</div>`:`<div class="aks lock"><span class="e">mystical item</span></div>`}</div></div>
  <div class="box akpool" data-pool="1" style="margin-top:12px"><div class="v33bar" style="margin-top:0"><b>Known</b> <span class="small">· ${pool.length} not equipped</span><span style="margin-left:10px"></span>${F('all','All')}${F('seq','Sequence')}${F('melee','Melee')}${F('ranged','Ranged')}${F('other','Other')}</div>
  ${known.length?(secHTML||'<p class="small">Everything you know is equipped.</p>'):'<p class="small">Drink a potion or learn a fighting style to get abilities.</p>'}</div>`;};
 // move a skill: to slot i (number) or back to the pool (null)

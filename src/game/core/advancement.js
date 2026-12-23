@@ -6,10 +6,10 @@ for(const R of Object.values(REGIONS))for(const l of R.locs)if(l.pool&&l.dz===7&
 // the pathways your party walks turn up more often among rogues
 function roguePick(){const mine=[...new Set(G.party.filter(m=>m.path&&!m.merc).map(m=>m.path))];return mine.length&&Math.random()<.4?rand(mine):rand(PK);}
 const fName=f=>`${PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]} formula`;
-const partyNeeds=()=>G.party.filter(m=>!m.merc&&m.path&&m.seq>5&&RECIPE[m.path+(m.seq-1)]&&!G.formulas[m.path+(m.seq-1)]).map(m=>m.path+(m.seq-1));
+const partyNeeds=()=>G.party.filter(m=>!m.merc&&m.path&&RECIPE[m.path+(m.seq-1)]&&!G.formulas[m.path+(m.seq-1)]).map(m=>m.path+(m.seq-1));
 function giveFormula(f,how){if(!f||!RECIPE[f]||G.formulas[f])return false;G.formulas[f]=1;knowPath(f.replace(/\d/g,''));save();setTimeout(()=>toast(`<b style="color:#e0c870">Formula: ${fName(f).replace(' formula','')}</b><br>${how}`),900);return true;}
 // bosses: the first kill always gives a formula of their Sequence or lower down, one you need if there is one; later kills sometimes do
-const BOSSF={warden:8,lostb:8,tris:8,mdragon:7,pcaptain:7,bellkeeper:7,devildog:7,hrolf:6,gatekeeper:5};
+const BOSSF={warden:8,lostb:8,mdragon:7,pcaptain:7,bellkeeper:7,hrolf:6,gatekeeper:5,hanth:4,banprince:4,deadserpent:4};
 function bossFormula(s){const need=partyNeeds().filter(f=>+f.slice(-1)>=s).sort((a,b)=>+a.slice(-1)-+b.slice(-1));if(need.length)return need[0];const un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!G.formulas[f]);return un.length?rand(un):null;}
 const _victoryAdv=victory;victory=function(){const foes=B?Object.values(B.E).filter(e=>e.hp<=0).map(e=>({id:e.id,n:e.n,path:e.path})):[],bty=B&&B.loc&&B.loc.bty,first={};for(const e of foes)if(BOSSF[e.id])first[e.id]=!(G.kills[e.id]>0);
  trialWin();const r=_victoryAdv.apply(this,arguments);
@@ -21,7 +21,7 @@ const _victoryAdv=victory;victory=function(){const foes=B?Object.values(B.E).fil
 const actsDone=m=>{const A=actsOf(m);if(!A.length)return true;const r=actRec(m);return A.every((a,i)=>r.done[i]);};
 const digCap=m=>m&&m.path&&!m.merc&&!actsDone(m)?95:100;
 const drinkCh=m=>!m.path||m.dig>=100?100:Math.round(Math.min(65,25+m.dig*.42));
-const HARDER=[1,1.5,2,2,2],SCALES=/^(skill:|dodge|trapped|undead|wild|sea|wet|fog)/;
+const HARDER=[1,1.5,2,2,2,2],SCALES=/^(skill:|dodge|trapped|undead|wild|sea|wet|fog)/;
 for(const p of PK)(ACTS[p]||[]).forEach((A,i)=>A.forEach(a=>{if(SCALES.test(a.ev)&&!a._h){a._h=1;const n=Math.ceil(a.n*HARDER[i]);if(n!==a.n){const w=new RegExp('\\b'+a.n+'\\b','g');a.d=a.d.search(w)>=0?a.d.replace(w,n):a.n===2&&/\btwice\b/.test(a.d)?a.d.replace(/\btwice\b/,n+' times'):a.d+` (${n} times)`;a.n=n;}}}));
 // trials: checked when a fight is won. c: u(id) times you used a move, foes, alone, hp share left, rounds, took damage, atk used, boss, up (a foe of a higher Sequence), minds broken
 const TR={fool:{8:['Win a fight without being hit once, and without using your weapon',c=>c.clean&&!c.atk],7:['Be brought below a quarter of your HP, and win with a trick: Paper Figurine Substitute or Flaming Jump',c=>c.low<.25&&(c.u('paperfig')||c.u('flamejump'))],6:['Beat a boss wearing someone else: use Thousand Faces or Faceless Step 3 times in that fight',c=>c.boss&&c.u('thousandfaces')+c.u('facelessstep')>=3]},

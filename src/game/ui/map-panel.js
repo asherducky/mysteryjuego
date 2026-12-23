@@ -10,7 +10,7 @@ const _drawMapV20=drawMap;drawMap=function(id){_drawMapV20(id);const c=$(id);if(
  if(!hiddenR('sea')&&!hiddenR('bayam'))lane([R('bayam'),[142,84],[132,60],R('sea')],'#7ab0d8');};
 function regStats(k){const r=REGIONS[k],ls=r.locs||[];const open=ls.filter(l=>locState(l)==='open');
  const mobs=[...new Set(ls.flatMap(l=>[...(l.pool||[]),...Object.values(l.wmob||{})]))].filter(m=>MOBS[m]&&!MOBS[m].path);
- const bossL=ls.filter(l=>l.boss&&l.boss.length),raids=Object.values(typeof RAIDS!=='undefined'?RAIDS:{}).filter(R=>R.where===k&&G.flags[R.lead]);
+ const bossL=ls.filter(l=>l.boss&&l.boss.length);
  const con=(r.contacts||[]).filter(c=>CONTACTS[c]);
  return {areas:[open.length,ls.length],mobs:[mobs.filter(m=>G.seen[m]).length,mobs.length],boss:[bossL.filter(l=>G.locw[l.id]).length,bossL.length],con:[con.filter(c=>G.met[c]).length,con.length],wins:G.wr[k]||0};}
 const frac=([a,b])=>`<span style="color:${b&&a>=b?'var(--gold)':'#8d8697'}">${a}/${b}</span>`;

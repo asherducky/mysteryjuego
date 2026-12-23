@@ -27,7 +27,7 @@ const SMITH={leadcane:{need:{fang:1},cash:12},silverdagger:{need:{fang:2,holywat
 const _itemSrc={trinkets:TRINK,weapons:SMITH};
 function craftGear(cat,id){const r=_itemSrc[cat]&&_itemSrc[cat][id];if(!r||!hasNeed(r))return;payNeed(r);G.items.push(id);G.ki[id]=1;save();toast(`Made the <b>${ITEMS[id].n}</b>. It's in your Inventory.`);page();}
 // ======================= INFUSING: a Characteristic hammered into a weapon =======================
-const INFQ={9:1,8:1.3,7:1.6,6:2,5:2.5},INFCASH={9:15,8:40,7:100,6:300,5:800};
+const INFQ={9:1,8:1.3,7:1.6,6:2,5:2.5,4:3.2},INFCASH={9:15,8:40,7:100,6:300,5:800,4:2000};
 const INF={ // numbers are Sequence 9; q scales them
  fool:{n:'Sleight',st:['exposed',1,14],acc:4},red:{n:'Ember',dmg:9,st:['bleed',1,10]},vis:{n:'Whisper',mind:16},tyrant:{n:'Stormbound',arc:15},dark:{n:'Nightfall',mind:9,st:['weak',1,12]},door:{n:'Threshold',first:22},error:{n:'Pilfering',sp:3,gold:1},sun:{n:'Purifying',und:24,dmg:4},
  dem:{n:'Black Flame',dmg:4,st:['bleed',2,18]},hermit:{n:'Inscribed',mind:7,st:['revealed',2,18]},para:{n:'Calibrated',dmg:6,acc:6},hang:{n:'Shadowed',st:['weak',1,20]},emp:{n:'Sentencing',high:16},giant:{n:'Dawnforged',boss:12},death:{n:'Gravecold',und:14,leech:4},just:{n:'Judging',st:['exposed',1,10],high:8},

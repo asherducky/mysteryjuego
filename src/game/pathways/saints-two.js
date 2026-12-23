@@ -1,0 +1,51 @@
+// ======================= Sequence 4, batch two: Door, Error, Visionary, Hanged Man, White Tower, Darkness =======================
+Object.assign(STATUS,{
+ concealed:{g:'▯',c:'#8cc8f0',n:'Concealed',d:'Behind a door in the air: can\'t be picked while an ally stands, takes 50% less damage, and deals +25%.',u:'rounds'},
+ parasite:{g:'🐛',c:'#e0d890',n:'Parasite',d:'Someone lives in it. Half of every blow meant for them lands on it instead, and each round it feeds them.',u:'rounds'},
+ avatar:{g:'◫',c:'#fff0a0',n:'Avatar',d:'At the end of each round your copy robs a foe: damage, a buff, and a Spoil for you.',u:'rounds'},
+ mindplague:{g:'☁',c:'#a890e8',n:'Mental Plague',d:'A thought that spreads. It hurts the Mind at the end of each round, more every time.',u:'rounds'},
+ blackarmor:{g:'⛨',c:'#8a70c8',n:'Black Armour',d:'When its Ward breaks, or after 3 rounds, it bursts and cuts every foe.',u:'rounds'},
+ foretold:{g:'◈',c:'#d0f4ff',n:'Foretold',d:'You already know its next move. It will come to nothing.'},
+ nightdomain:{g:'☾',c:'#7080d0',n:'Night Domain',d:'Your party deals +15% damage and takes 15% less. Every foe is Unlucky.',u:'rounds'}});
+addSeq4('door',{d:'Secrets Sorcerer: a Saint. There is a door in everything, and they keep some of them shut.',
+ sk:{conceal4:{n:'Space Concealment',sp:9,tg:'ally',tag:'Hide · 2 Rounds · Heal · Door',d:'You put an ally behind a door. For 2 rounds they can\'t be picked, take 50% less damage and deal +25% · heals 20% HP · Door +1',custom:'saint2',vfx:'conceal4'},
+  exile:{n:'Exile',sp:12,tg:'foe',tag:'Huge Spirit · Daze · Expose',d:'A door opens under it, and closes. It comes back later, and worse for it. It loses its next turn · Exposed 2 · +12% for each Door standing open',hit:{el:'spirit',base:38,acc:100,sc:'spi'},custom:'saint2',vfx:'exile'}},
+ acts:[['Conceal someone 5 times','skill:conceal4',5],['Exile 4 foes','skill:exile',4],['Win 3 fights in East Balam','balam',3]],
+ main:{phoenixeye:['Golden Phoenix Eye','eye','#ffc040'],ankhstone:['Foundation of an Ankh Gate','crystal','#60a8d0']},extra:['starwater','Lake Water That Held the Stars','vial','#8090e0'],
+ rit:[['With as little help as possible: no more than two of you, in a fight with a Sequence 4 foe',c=>saintFoe(c)&&Object.keys(B.P).length<=2],['The door half shut on it: that foe is below a third of its HP',c=>c.b&&c.foes.some(e=>e.seq<=4&&e.hp<e.max/3)]],
+ form:{n:'Door of Stars',d:'Doors inside doors, and starlight crawling out of all of them.',sk:{thousanddoors:{n:'A Thousand Doors',sp:9,tg:'foes',tag:'Heavy Spirit · All · 3 Doors',d:'Every one of them opens on the same bad place. Opens all 3 Doors',hit:{el:'spirit',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'thousanddoors'}}}});
+addSeq4('error',{d:'Parasite: a Saint. They never have a house of their own. They have never needed one.',
+ sk:{parasitise:{n:'Parasitise',sp:10,tg:'foe',tag:'Medium Spirit · 3 Rounds · Drain',d:'You move in. For 3 rounds half of each blow meant for you lands on it instead, and every round it feeds you · Spoils +1',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint2',vfx:'parasitise'},
+  avatar4:{n:'Avatar',sp:11,tg:'self',tag:'Copy · 3 Rounds · Steal',d:'There are two of you now, and one is always behind them. Each round it robs a foe: damage, a buff, and Spoils +1',custom:'saint2',vfx:'avatar4'}},
+ acts:[['Move into 5 foes','skill:parasitise',5],['Leave 4 Avatars','skill:avatar4',4],['Defeat 2 foes of Sequence 4','saintkill',2]],
+ main:{soulsnatchcrystal:['Soul-Snatcher\'s Postmortem Crystal','crystal','#c8d890'],puppetbug:['Puppet Evil Insect','organ','#b09040']},extra:['prisonsoul','An Imprisoned Soul','orb','#c0e8e0'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['Everything you have is theirs: hold 5 Spoils',c=>c.b&&c.P&&(c.P.fx.spoils||0)>=5]],
+ form:{n:'Worm of Time',d:'Twelve rings on a clear worm. Each one is an hour that used to belong to somebody.',sk:{twelvehours:{n:'Twelve Stolen Hours',sp:9,tg:'foe',tag:'12 Hits · Huge Spirit · Daze',d:'It will wonder where the day went. 60% it loses its next turn · Spoils +2',hit:{el:'spirit',base:46,acc:100,sc:'spi'},custom:'saint2',vfx:'twelvehours'}}}});
+addSeq4('vis',{d:'Manipulator: a Saint. A crowd is only one person with a great many feet.',
+ sk:{mentalplague:{n:'Mental Plague',sp:10,tg:'foes',tag:'Medium Mind · All · 3 Rounds',d:'You think something unpleasant, and let it out. It hurts every foe\'s Mind each round, more every time',hit:{el:'mind',base:12,acc:100,sc:'spi'},custom:'saint2',vfx:'mentalplague'},
+  mindstorm:{n:'Mind Storm',sp:12,tg:'foes',tag:'Heavy Mind · All',d:'The sea under everyone\'s thoughts stands up. +35% against foes with Mental Plague, asleep or Dazed',hit:{el:'mind',base:24,acc:100,sc:'spi'},custom:'saint2',vfx:'mindstorm'}},
+ acts:[['Spread 4 Mental Plagues','skill:mentalplague',4],['Raise 5 Mind Storms','skill:mindstorm',5],['Win 3 fights in East Balam','balam',3]],
+ main:{elderbrain:['Elderly Mind Dragon\'s Brain','organ','#c8c0e8'],treeheart:['Tree Mentor\'s Heart','organ','#80a050']},extra:['strongtears','Seven Tears, All Meant','vial','#90c8f0'],
+ rit:[['In front of a crowd: a fight in East Balam with 3 foes',c=>c.b&&G.region==='balam'&&Object.keys(B.E).length>=3],['Calmer than any of them: your Mind above 80%',c=>c.b&&c.P&&c.P.mind>=c.P.mmax*.8]],
+ form:{n:'Mind Dragon',d:'Grey-white scales, gold eyes. Everyone remembers it differently, and nobody well.',sk:{dragonmind:{n:'Breath of the Mind Dragon',sp:9,tg:'foes',tag:'Huge Mind · All · Sleep',d:'It breathes out, and they forget what they were angry about. 40% each falls asleep for a round',hit:{el:'mind',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'dragonmind'}}}});
+addSeq4('hang',{d:'Black Knight: a Saint. The armour is alive, and quite fond of them.',
+ sk:{blackarmor:{n:'Black Armour',sp:10,tg:'self',tag:'Ward · Provoke · Bursts',d:'Your shadow buttons itself up to the neck. Ward worth 35% of your HP, Provoke 2 rounds. When it breaks, or after 3 rounds, it bursts and cuts every foe',custom:'saint2',vfx:'blackarmor'},
+  fleshcull:{n:'Cull of Flesh',sp:12,tg:'foe',tag:'Huge Physical · Ignores Guard · Drain',d:'A black greatsword that armour is ashamed in front of. Takes off Guard and Ward first · heals you for 25% of the damage',hit:{el:'phys',base:42,acc:100,sc:'spi'},custom:'saint2',vfx:'fleshcull'}},
+ acts:[['Put on the Black Armour 4 times','skill:blackarmor',4],['Cull 5 foes','skill:fleshcull',5],['Defeat 2 foes of Sequence 4','saintkill',2]],
+ main:{remnantcurtain:['Shadow Knight\'s Remnant Curtain','cloth','#3a2c60'],griegel:['Griegel Condensation','crystal','#c02840']},extra:['balmoil','Lemon Balm Oil','oil','#d0e080'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['You take on its weakness, and it takes yours: a foe is Weakened, and you are below half HP',c=>c.b&&c.P&&c.P.hp<c.P.max*.5&&c.foes.some(e=>e.fx.weak)]],
+ form:{n:'Shadow and Flesh',d:'It has your outline, most of the time.',sk:{ownshadow:{n:'Betrayed by Shadows',sp:9,tg:'foes',tag:'Heavy Physical · All · Bleed · Drain',d:'Their own shadows stand up behind them. Bleeding 2 · heals you for 25% of the damage',hit:{el:'phys',base:29,acc:100,sc:'spi'},custom:'saint2',vfx:'ownshadow'}}}});
+addSeq4('tower',{d:'Prophet: a Saint. They have read the last page. They are polite about it.',
+ sk:{prophecy4:{n:'Prophecy',sp:9,tg:'foe',tag:'Cancel a Move · Reveal · Weak Point +2',d:'You tell it what it is about to do, and that it won\'t work. Its next move comes to nothing · Revealed 3 · Weak Point +2',custom:'saint2',vfx:'prophecy4'},
+  astralart:{n:'Astral Art',sp:12,tg:'foe',tag:'Huge Spirit or Mind',d:'Written for this one and no other: it falls on its HP or its Mind, whichever is nearer the end · +8% for each Weak Point',hit:{el:'spirit',base:38,acc:100,sc:'spi'},custom:'saint2',vfx:'astralart'}},
+ acts:[['Make 5 Prophecies','skill:prophecy4',5],['Write 5 Astral Arts','skill:astralart',5],['Defeat 2 foes of Sequence 4','saintkill',2]],
+ main:{brassscale:['Brass Dragon\'s Heart Scale','bone','#d8a040'],nagaeye:['Three-eyed Naga\'s Brass Eye','eye','#e0b850']},extra:['prophetbook','A Book Whose First Half Came True','cloth','#c8b890'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['As it was written: that foe has 5 Weak Points and is Revealed',c=>c.b&&c.foes.some(e=>e.seq<=4&&(e.fx.weakpt||0)>=5&&e.fx.revealed)]],
+ form:{n:'The Brass Library',d:'Shelves all the way up. Every spine has an eye on it, and they have all read you.',sk:{brassgaze:{n:'Ten Thousand Brass Eyes',sp:9,tg:'foes',tag:'Heavy Spirit · All · Weak Point +2',d:'The whole library looks up. Weak Point +2 on every foe, then the light',hit:{el:'spirit',base:29,acc:100,sc:'spi'},custom:'saint2',vfx:'brassgaze'}}}});
+addSeq4('dark',{d:'Nightwatcher: a Saint. It is always late where they are standing.',
+ sk:{nightdomain:{n:'Night Domain',sp:10,tg:'party',tag:'Party · 3 Rounds · Unlucky',d:'You bring the night in and shut the door. Your party deals +15% damage and takes 15% less, and every foe is Unlucky',custom:'saint2',vfx:'nightdomain'},
+  hairbind:{n:'Hair Entanglement',sp:11,tg:'foes',tag:'Heavy Spirit · All · Bind',d:'Long, black, cold, and not only yours. 50% each foe is Bound for a turn',hit:{el:'spirit',base:22,acc:100,sc:'spi'},custom:'saint2',vfx:'hairbind'}},
+ acts:[['Bring the night 4 times','skill:nightdomain',4],['Entangle foes 5 times','skill:hairbind',5],['Win 3 fights in East Balam','balam',3]],
+ main:{darkbrainm:['Dark Brain','organ','#5a4a90'],moonguardheart:['Malignant Moon Guardian\'s Heart','organ','#c02848']},extra:['oldember','Embers of a Ten-Year Fire','powder','#ff8030'],
+ rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['While something sleeps: a foe asleep, Bound or Dazed',c=>c.b&&c.foes.some(e=>e.fx.panic)]],
+ form:{n:'Wolf of the Long Night',d:'Too many legs, all of them quiet.',sk:{longnight:{n:'The Long Night\'s Hunt',sp:9,tg:'foe',tag:'Huge Physical · ×1.4 vs Dazed or Unlucky',d:'The moon comes up red, and it is already behind them. ×1.4 against foes that are asleep, Dazed or Unlucky',hit:{el:'phys',base:46,acc:100,sc:'spi'},custom:'saint2',vfx:'longnight'}}}});

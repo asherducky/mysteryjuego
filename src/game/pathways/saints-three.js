@@ -1,0 +1,43 @@
+// ======================= Sequence 4, batch three: Demoness, Hermit, Paragon, Moon, Mother =======================
+Object.assign(STATUS,{
+ mirrored:{g:'◧',c:'#d8a0f0',n:'Mirror Projection',d:'A copy stands in front. The next blows break it instead, and the shards go back with Plague on them.',u:'blows'},
+ spellsleep:{g:'❧',c:'#f090b0',n:'Sleeping Beauty',d:'Asleep in the briars. The first blow that wakes it lands 40% harder.',u:'rounds'},
+ gemmed:{g:'◆',c:'#80e0f0',n:'Spirituality Gem',d:'Somebody else\'s strength, in a stone. Deals +20% damage.',u:'rounds'},
+ doll:{g:'♟',c:'#e8b060',n:'Living Doll',d:'At the end of each round it strikes a foe and gives the party a Ward worth 5% of their HP.',u:'rounds'},
+ mutated:{g:'✾',c:'#c8e070',n:'Mutated',d:'Its body has other ideas. Deals 25% less damage and takes 20% more.',u:'rounds'},
+ golem:{g:'▣',c:'#c0a880',n:'Golem',d:'It stands in front of the party, who take 20% less damage, and hits a foe at the end of each round.',u:'rounds'}});
+addSeq4('dem',{d:'Demoness of Despair: a Saint. She was in a town once for an afternoon. There is no town now.',
+ sk:{plagues4:{n:'The Three Plagues',sp:11,tg:'foes',tag:'Medium Spirit · All · Plague +2 · Weaken',d:'One takes the strength, one stiffens the joints, one is only rot. Plague +2 and Weakened 2 on every foe · 30% each is too stiff to move next turn',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint3',vfx:'plagues4'},
+  mirrorself:{n:'Mirror Projection',sp:9,tg:'ally',tag:'Copy · Takes 2 Blows',d:'An ally\'s reflection steps out in front of them. It takes the next 2 blows, and the shards cut whoever threw them: Plague +1',custom:'saint3',vfx:'mirrorself'}},
+ acts:[['Spread the Three Plagues 5 times','skill:plagues4',5],['Cast 4 Mirror Projections','skill:mirrorself',4],['Win 3 fights in East Balam','balam',3]],
+ main:{plaguesac:['Plague Mother Serpent Venom Sac','organ','#90b040'],silvercrystal:['Silver Hunter Crystal','crystal','#d0dcec']},extra:['mistletoe','Mistletoe','leaf','#a8c890'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['Let it run its course: every foe standing carries 5 Plague',c=>c.b&&c.foes.length>0&&c.foes.every(e=>(e.fx.plague||0)>=5)]],
+ form:{n:'Gorgon',d:'Her hair looks at you first. That is the kinder half.',sk:{gorgongaze:{n:'Gaze of the Gorgon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Stone',d:'They look. Everyone looks. 40% each is stone for a turn · +5% for each Plague on it',hit:{el:'spirit',base:32,acc:100,sc:'spi'},custom:'saint3',vfx:'gorgongaze'}}}});
+addSeq4('hermit',{d:'Mysticologist: a Saint. They know a few children\'s stories. They know what the stories were for.',
+ sk:{sleepbeauty:{n:'Tale: Sleeping Beauty',sp:10,tg:'foes',tag:'Light Spirit · All · Sleep',d:'And everyone in the castle fell asleep where they stood. 75% each (bosses 45%) loses its next turn, and the blow that wakes it lands 40% harder',hit:{el:'spirit',base:10,acc:100,sc:'spi'},custom:'saint3',vfx:'sleepbeauty'},
+  matchgirl:{n:'Tale: The Little Match Girl',sp:12,tg:'foe',tag:'3 Hits · Huge Spirit · Heals Party',d:'One match for warmth, one for supper, one for the star that falls. The party heals 8% HP and recovers 6% Spirit',hit:{el:'spirit',base:39,acc:100,sc:'spi'},custom:'saint3',vfx:'matchgirl'}},
+ acts:[['Tell Sleeping Beauty 5 times','skill:sleepbeauty',5],['Strike the matches 5 times','skill:matchgirl',5],['Defeat 2 foes of Sequence 4','saintkill',2]],
+ main:{arcanescalp:['Arcane Spirit\'s Scalp','cloth','#8878d8'],godpupil:['Eye of Evil God\'s Pupil','eye','#c04870']},extra:['mysticrelic','A Mystical Relic','ring','#b0a0d0'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['Read its blood to the last line: that foe is Revealed, and you hold 4 Insight',c=>c.b&&c.P&&(c.P.fx.insight||0)>=4&&c.foes.some(e=>e.seq<=4&&e.fx.revealed)]],
+ form:{n:'Serpent of Knowledge',d:'Written, not born. If you read far enough along it, you find your own name.',sk:{mermaidfoam:{n:'Tale: The Little Mermaid',sp:9,tg:'foes',tag:'Heavy Spirit · All · Strip',d:'The sun came up, and there was only foam. Washes every buff off them first',hit:{el:'spirit',base:30,acc:100,sc:'spi'},custom:'saint3',vfx:'mermaidfoam'}}}});
+addSeq4('para',{d:'Alchemist: a Saint. Everything is made of something, and they have the recipe.',
+ sk:{soulgem:{n:'Spirituality Gem',sp:7,tg:'ally',tag:'Spirit +35% · Damage +20%',d:'You keep the good days in stones. An ally recovers 35% of their Spirit and deals +20% damage for 2 rounds',custom:'saint3',vfx:'soulgem'},
+  livingdoll:{n:'Living Doll',sp:11,tg:'self',tag:'Summon · 3 Rounds · Party Ward',d:'Brass, silk, and most of a soul. Each round it strikes a foe and gives the party a Ward worth 5% of their HP',custom:'saint3',vfx:'livingdoll'}},
+ acts:[['Give away 5 Spirituality Gems','skill:soulgem',5],['Wake 4 Living Dolls','skill:livingdoll',4],['Defeat 2 foes of Sequence 4','saintkill',2]],
+ main:{soulheart:['Soul Eater\'s Heart','organ','#7090a8'],machinecore:['Spirit of Machinery Core','orb','#e0a040']},extra:['luckcharm','A Symbol of Luck','ring','#e0d060'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['Some of it has to be yours: below half HP, with your Turret still standing',c=>c.b&&c.P&&c.P.hp<c.P.max*.5&&c.P.fx.turret>0]],
+ form:{n:'Scrolls of Civilisation',d:'Every drawing anyone ever threw away, and all of them work.',sk:{inventions:{n:'Ten Thousand Inventions',sp:9,tg:'foes',tag:'Heavy Spirit · All · Weaken',d:'The first wheel, the last cannon, and everything between. Weakened 2 · your Turret fires along with it',hit:{el:'spirit',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'inventions'}}}});
+addSeq4('moon',{d:'Shaman King: a Saint. The Moon knows them by name, and is usually pleased.',
+ sk:{bloodarrow:{n:'Blood Moon Arrow',sp:12,tg:'foe',tag:'Huge Spirit · Heals Ally',d:'You take a splinter off the moon and send it back by way of somebody\'s chest. Whoever is hurt most heals 35% of the damage',hit:{el:'spirit',base:39,acc:100,sc:'spi'},custom:'saint3',vfx:'bloodarrow'},
+  darkgaze:{n:'Gaze of Darkness',sp:10,tg:'foes',tag:'Heavy Mind · All · Blind',d:'You look at them with the other eye. Blinded 2 · half of those with less than half their Mind lose their next turn',hit:{el:'mind',base:21,acc:100,sc:'spi'},custom:'saint3',vfx:'darkgaze'}},
+ acts:[['Loose 5 Blood Moon Arrows','skill:bloodarrow',5],['Look at them 5 times','skill:darkgaze',5],['Win 3 fights in East Balam','balam',3]],
+ main:{earllegacy:['Legacy of a Sanguine Earl','ring','#c02840'],witchdust:['Dark Spirit of Witchcraft Dust','powder','#6a5890']},extra:['moonfloweroil','Moonflower Oil','oil','#e0d8f0'],
+ rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['And your own beside it: your Full Moon is up',c=>c.b&&c.P&&c.P.fx.moonlit>0]],
+ form:{n:'The Winged Moon',d:'Wings, claws, and a moon that keeps up with them.',sk:{moonfall:{n:'Fall of the Crimson Moon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Heals Party',d:'It comes down a good deal faster than it went up. The party heals 10% HP',hit:{el:'spirit',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'moonfall'}}}});
+addSeq4('mother',{d:'Classical Alchemist: a Saint. Life is a thing you can do to people.',
+ sk:{mutation4:{n:'Mutation',sp:11,tg:'foe',tag:'Heavy Spirit · Mutate · 3 Rounds',d:'You remind its body that it could have been anything. For 3 rounds it deals 25% less damage and takes 20% more',hit:{el:'spirit',base:28,acc:100,sc:'spi'},custom:'saint3',vfx:'mutation4'},
+  golem4:{n:'Golem',sp:11,tg:'self',tag:'Summon · 4 Rounds · Guards Party',d:'Stone, Mud or Steel, whatever the ground had in it. The party takes 20% less damage, and every round it hits a foe. Stone Dazes (25%), Mud Slows, Steel hits 50% harder',custom:'saint3',vfx:'golem4'}},
+ acts:[['Mutate 5 foes','skill:mutation4',5],['Raise 4 Golems','skill:golem4',4],['Win 3 fights in East Balam','balam',3]],
+ main:{servantcrystal:['Desolate Servant\'s Life Crystal','crystal','#80c060'],priestheart:['Harvest Giant Priest\'s Heart','organ','#c89040']},extra:['bewilderedsoul','A Bewildered Soul','orb','#d8e8c0'],
+ rit:[['In a fight with a Sequence 4 foe',saintFoe],['Life, made by hand: your crossbred beast is beside you, and nobody in the party is below 80% HP',c=>c.b&&c.P&&c.P.fx.beast>0&&aliveP().every(k=>B.P[k].hp>=B.P[k].max*.8)]],
+ form:{n:'The Harvest Mother',d:'Wheat, mushrooms, vines and a heartbeat. It is glad you came.',sk:{greatharvest:{n:'The Great Harvest',sp:9,tg:'foes',tag:'Heavy Physical · All · Heals Party',d:'Everything ripe comes in. The party heals 10% HP',hit:{el:'phys',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'greatharvest'}}}});

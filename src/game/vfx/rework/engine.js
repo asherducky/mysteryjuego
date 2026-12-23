@@ -47,7 +47,7 @@ function num3(x,y,t,c,f){const k=span(f,0,10);V.font='bold 11px Georgia,serif';V
 // ---- running a move ----
 const VS={id:'marionette',speed:1,loop:true,play:true,acc:0};
 function begin(id){if(id)VS.id=id;VX.f=0;VX.parts=[];VX.shake=0;VX.stop=0;VX.seed=7;}
-function stage(){const m=MOVES[VS.id],f=VX.f;V.setTransform(1,0,0,1,0,0);V.imageSmoothingEnabled=false;V.globalAlpha=1;V.drawImage(VB,0,0);if(VX.shake>.4)V.translate(Math.round(rnd(-1,1)*VX.shake),Math.round(rnd(-1,1)*VX.shake*.6));m.draw(f);V.setTransform(1,0,0,1,0,0);}
+function stage(front){const m=MOVES[VS.id],f=VX.f;V.setTransform(1,0,0,1,0,0);V.imageSmoothingEnabled=false;V.globalAlpha=1;if(front)V.clearRect(0,0,VW,VH);else V.drawImage(VB,0,0);if(VX.shake>.4)V.translate(Math.round(rnd(-1,1)*VX.shake),Math.round(rnd(-1,1)*VX.shake*.6));if(front)m.front&&m.front(f);else m.draw(f);V.setTransform(1,0,0,1,0,0);}
 function advance(){if(VX.stop>0){VX.stop--;VX.shake*=.86;return;}VX.f++;stepParts();VX.shake*=.86;MOVES[VS.id].step&&MOVES[VS.id].step(VX.f);}
 const shadow=(x,w=15)=>disc(x,FLOOR,w,3,'rgba(0,0,0,.45)');
 // how many ticks pass before each frame, hit pauses included

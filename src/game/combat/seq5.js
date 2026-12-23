@@ -29,7 +29,7 @@ const _v9Round53=v9Round;v9Round=function(){_v9Round53();if(!B||B.over)return;fo
  if(holy){for(const [k,p] of P){const g=Math.round(p.max*.06);p.hp=Math.min(p.max,p.hp+g);num(k,'+'+g,EL.heal,'holy ground');}
   for(const [ek,e] of E){const und=SPIRITY(e.id),v=Math.max(1,Math.round(e.max*(und?.1:.03)));const b=bodyOf(U[ek]);for(let i=0;i<8;i++)fx2({k:'ember',x:b.x+(Math.random()-.5)*40,y:U[ek].y-4,vx:0,vy:-2-Math.random()*2,life:26,col:i%2?'#fff0b0':'#ffd060'});applyHit(ek,{h:v,el:'spirit',sub:und?'holy ground ×undead':'holy ground',dot:1});}
   for(const [k,p] of P)if(p.fx.holyground&&--p.fx.holyground<=0)delete p.fx.holyground;}
- for(const [ek,e] of E){if(!(e.fx.plague>0)||e.hp<=0)continue;const v=Math.max(1,Math.round(e.max*.03*e.fx.plague));applyHit(ek,{h:v,el:'phys',sub:`plague ×${e.fx.plague}`,dot:1});const b=bodyOf(U[ek]);
+ for(const [ek,e] of E){if(!(e.fx.plague>0)||e.hp<=0)continue;const v=Math.max(1,Math.round(e.max*(e.boss||e.seq<=4?.01:.03)*e.fx.plague));applyHit(ek,{h:v,el:'phys',sub:`plague ×${e.fx.plague}`,dot:1});const b=bodyOf(U[ek]);
   for(let i=0;i<5;i++)fx2({k:'ember',x:b.x+(Math.random()-.5)*30,y:b.y,vx:(Math.random()-.5)*1.5,vy:-.6,life:30,col:i%2?'#80c040':'#405a20'});
   const others=E.filter(([k2,e2])=>k2!==ek&&e2.hp>0);if(others.length&&Math.random()<.5){const [k2,e2]=rand(others);e2.fx.plague=Math.min(8,(e2.fx.plague||0)+1);const a=bodyOf(U[ek]),c=bodyOf(U[k2]);fx2({k:'orb',x0:a.x,y0:a.y,x1:c.x,y1:c.y,arc:30,r:1,at:.7,pal:['#c0ff80','#80c040','#304a10'],life:22});setTimeout(()=>num(k2,'Plague spreads',STATUS.plague.c),300);}}
  if(B.rule){const dis=P.find(([k,p])=>p.fx.disorder>0);

@@ -1,6 +1,6 @@
 // ---- potions are items now: brew at the apothecary, drink from the Inventory or in a fight ----
 const potName=f=>`${PATHS[f.replace(/\d/g,'')].seq[seqIdx(+f.slice(-1))]} Potion`;
-const nextSeqOf=m=>!m.path?9:m.seq>5?m.seq-1:null;
+const nextSeqOf=m=>!m.path?9:m.seq>5||RECIPE[m.path+(m.seq-1)]?m.seq-1:null;
 const potFor=(f,m)=>{const p=f.replace(/\d/g,''),s=+f.slice(-1);return !m.merc&&(m.path?m.path===p&&m.seq-1===s:s===9);};
 function brewPot(f){const r=RECIPE[f],ch='c_'+f;if(!r)return;const mainOK=Object.keys(r.main).every(x=>hasMat(x));if(!(mainOK||hasMat(ch))||!hasMat('water')||!hasMat(r.extra))return;
  if(mainOK)Object.keys(r.main).forEach(x=>G.mats[x]--);else G.mats[ch]--;G.mats.water--;G.mats[r.extra]--;G.pots=G.pots||[];G.pots.push({f,t:Date.now()});save();
@@ -51,7 +51,7 @@ const _pEquip53=pEquip;pEquip=function(){if(INV==='pots'){const T=(id,n)=>`<span
    ${who.map(x=>`${ritHTML(p.f,x)}<button style="margin-top:6px" onclick="PM='${x.id}';drinkPot(${i},'${x.id}')">${x.name.split(' ')[0]} drinks${ritOf(p.f).length&&!ritOK(p.f,x)?' (no ritual)':''}</button>`).join('')||'<p class="small">No one in your party can drink it yet.</p>'}
    <button style="margin-top:6px" onclick="sellPot(${i})">Sell · ${cash(potPrice(p.f))}</button></div>`;}).join(''):'<p class="small">No potions. Brew one on the Potions page.</p>'}</div></div>`;}
  return _pEquip53().replace(/(<span class="opt[^"]*" onclick="INV='mats';page\(\)">Materials<\/span>)/,`$1<span class="opt" onclick="INV='pots';page()">Potions${(G.pots||[]).length?' ('+G.pots.length+')':''}</span>`);};
-const potPrice=f=>{const s=+f.slice(-1);return {9:40,8:90,7:200,6:480,5:1400}[s]||40;};
+const potPrice=f=>{const s=+f.slice(-1);return {9:40,8:90,7:200,6:480,5:1400,4:4000}[s]||40;};
 function sellPot(i){const p=(G.pots||[])[i];if(!p)return;G.pots.splice(i,1);G.money+=potPrice(p.f);save();toast(`Sold the ${potName(p.f)}.`);page();}
 // potions can be stolen on a defeat, like other carried things
 const _defeat53b=defeat;defeat=function(){const r=_defeat53b();if(G.pots&&G.pots.length&&Math.random()<.35){const p=G.pots.splice(Math.floor(Math.random()*G.pots.length),1)[0];save();setTimeout(()=>toast(`While you were down, someone took your ${potName(p.f)}.`),1600);}return r;};

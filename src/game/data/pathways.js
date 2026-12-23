@@ -32,3 +32,7 @@ const PATHS={
 const PK=Object.keys(PATHS);
 const FUTURE=[['Sun','Bard'],['White Tower','Reader'],['Hanged Man','Secrets Supplicant'],['Death','Corpse Collector'],['Twilight Giant','Warrior'],['Demoness','Assassin'],['Hermit','Mystery Pryer'],['Paragon','Savant'],['Wheel of Fortune','Monster'],['Mother','Planter'],['Moon','Apothecary'],['Abyss','Criminal'],['Chained','Prisoner'],['Black Emperor','Lawyer'],['Justiciar','Arbiter']];
 const seqIdx=s=>9-s;
+// every Sequence someone can reach right now, weakest first: 4 joins once a pathway has it (pathways/seq4.js)
+const SEQS=()=>[9,8,7,6,5].concat(Object.keys(RECIPE).some(f=>f.endsWith('4'))?[4]:[]),topSeq=()=>SEQS().slice(-1)[0];
+// long numbers, short: 12,400 is 12.4k
+const shortN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1).replace('.0','')+'k':String(n);

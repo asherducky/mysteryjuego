@@ -9,7 +9,7 @@ Object.assign(STATUS,{
  songstorm:{g:'♪',c:'#c0e0ff',n:'Storm Song',d:'Lightning strikes a foe at the end of each round.'},
  spirits:{g:'❂',c:'#a0a8ff',n:'Bound Spirits',d:'Spirits orbit you. Release them to strike.',u:'spirits'},
  holyground:{g:'☀',c:'#ffe090',n:'Holy Ground',d:'Heals 6% max HP each round. Foes burn in it, undead and spirits worst of all.',u:'rounds'},
- plague:{g:'☣',c:'#80c040',n:'Plague',d:'Loses 3% max HP per stack each round, and can spread to its allies.',u:'stacks'},
+ plague:{g:'☣',c:'#80c040',n:'Plague',d:'Loses 3% max HP per stack each round (1% for bosses and foes of Sequence 4 or stronger), and can spread to its allies.',u:'stacks'},
  stars:{g:'✦',c:'#c0c8ff',n:'Star Chart',d:'Stars set in the sky. Star Pillar releases them all.',u:'stars'},
  foresight:{g:'◎',c:'#e0d0ff',n:'Foresight',d:'50%: an attack is seen coming, dodged, and countered.',u:'rounds'},
  disorder:{g:'✺',c:'#8ab0a0',n:'Disorder',d:'The rules of the fight change every round.',u:'rounds'},

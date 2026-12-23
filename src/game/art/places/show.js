@@ -23,6 +23,10 @@ function areaLive(x,a,k,T,W){const hash=i=>{const v=Math.sin(i*127.1)*43758.5;re
 const _sceneDrawAr=sceneDraw;sceneDraw=function(){if(MODE!=='battle')return _sceneDrawAr();const id=areaOf(B&&B.loc||{scene:SCENE});if(!id)return _sceneDrawAr();const c=areaPic(id);
  X.save();X.imageSmoothingEnabled=false;X.drawImage(c,0,0,264,140,0,0,1056,560);areaLive(X,c.an,4,t,W);X.restore();
  if(weather==='crimson'){X.fillStyle='rgba(120,10,24,.2)';X.fillRect(0,0,W,H);}if(weather==='storm'||weather==='rain'){X.fillStyle='rgba(14,18,30,.22)';X.fillRect(0,0,W,H);}
+ if(weather==='veil')veilSky();
  if(dim){X.fillStyle=`rgba(5,4,12,${dim})`;X.fillRect(0,0,W,H);}return true;};
 // a still, cropped picture for a card
 function areaCard(id,cv,y0=26,hh=84){const c=$(cv);if(!c||!AREA[id]||typeof ImageData==="undefined")return;c.width=264;c.height=hh;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(areaPic(id),0,y0,264,hh,0,0,264,hh);}
+// Torn Veil: the sky has a slit in it, and pale things drift out
+function veilSky(){X.fillStyle='rgba(40,14,70,.2)';X.fillRect(0,0,W,H);for(const [x0,y0,h] of [[690,30,150],[300,18,84]])for(let j=0;j<h;j+=4){const q=j/h,w=Math.sin(q*3.14)*(13+Math.sin(t*1.3+q*9+x0)*5),x=x0+Math.sin(q*6+x0)*18+Math.sin(t*.7+q*4)*4,r=(d,c)=>{X.fillStyle=c;X.fillRect(Math.round((x-w*d)/4)*4,y0+j,Math.max(4,Math.round(w*d/2)*4),4);};r(1.7,'rgba(120,60,200,.3)');r(1,'#a878f0');r(.45,'#fbf0ff');}
+ for(let i=0;i<22;i++){const h=k=>{const v=Math.sin(i*91.7+k*47.3)*43758.5;return v-Math.floor(v);},q=(t*(.03+h(1)*.05)+h(2))%1;X.fillStyle=`rgba(200,165,255,${.75*Math.sin(q*3.14)})`;X.fillRect(Math.round((h(3)*W+Math.sin(t+i)*18)/4)*4,Math.round((60+q*400)/4)*4,i%4?4:8,4);}}

@@ -236,7 +236,7 @@ PEOPLE.wendeth={at:'bar',look:{coat:'#3a4058',trim:'#c8d0e8',hat:'cap',hair:'#e0
 REGIONS.backlund.contacts.push('utravsky','emlyn');REGIONS.pritz.contacts.push('wendeth');
 const addSvc=(who,...L)=>{const P=PEOPLE[who];if(P)(P.svc=P.svc||[]).push(...L.map(([t,f,price])=>({t,kind:'formula',f,price})));};
 addSvc('aldous',[2,'tower9',28],[3,'tower8',75],[4,'tower7',180],[5,'tower6',470]);addSvc('ingrid',[5,'tower5',1400],[5,'chain5',1400]);
-addSvc('kettle',[2,'chain9',30],[3,'chain8',80],[4,'chain7',190],[5,'chain6',480]);addSvc('glass',[2,'abyss9',30],[3,'abyss8',80],[4,'abyss7',190],[5,'abyss6',480]);addSvc('crane',[4,'abyss5',1500]);
+addSvc('kettle',[2,'chain9',30],[3,'chain8',80],[4,'chain7',190],[5,'chain6',480]);addSvc('glass',[2,'abyss9',30],[3,'abyss8',80],[4,'abyss7',190],[5,'abyss6',480]);addSvc('glass',[5,'abyss5',1500]);
 // ---- advancement rituals for Sequence 5 ----
 Object.assign(RIT,{
  moon:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['Carry an Onyx, an Opal and an Amethyst, one for each phase',c=>['onyx','opal','amethyst'].every(k=>hasMat(k))]],

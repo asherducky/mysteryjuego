@@ -14,11 +14,11 @@ function locState(l){if(!l.open&&!l.rev)return 'open';if(l.open&&l.open())return
 const showMap=()=>isBeyonder()||G.flags.map||G.region!=='tingen';
 // ---------- navigation ----------
 function page(tab){if(tab)TAB=tab;if(B&&!B.over)B.over='left';setMode('page');for(const k in U)delete U[k];v9fix();
- const tabs=[['explore','Explore'],['map','Map'],['party','Party'],['equip','Inventory'],['craft','Crafting'],['people','Connections'],['quests','Quests'],...(typeof RAIDS!=='undefined'&&Object.values(RAIDS).some(R=>G.flags[R.lead])?[['raid','Raids']]:[]),['index','Index']];
+ const tabs=[['explore','Explore'],['map','Map'],['party','Party'],['equip','Inventory'],['craft','Crafting'],['people','Connections'],['quests','Quests'],['index','Index']];
  const qReady=Object.keys(G.q).filter(id=>G.q[id].st==='active'&&qDone(id)).length;
  $('nav').innerHTML=TAB==='create'?`<span class="brand">${NAVMOON}MYSTERY JUEGO</span>`:`<span class="brand">${NAVMOON}MYSTERY JUEGO</span>${tabs.map(([k,n])=>`<span class="tab ${TAB===k||(k==='people'&&TAB==='contact')?'on':''}" onclick="page('${k}')">${navIcon(k)}${n}${k==='quests'&&qReady?` <span style="color:#8ff0a0">●</span>`:''}</span>`).join('')}
  <span class="right"><span>${REGIONS[G.region].n}</span><span class="money" title="${cashFull(G.money)}">${cash(G.money)}</span><button onclick="page('settings')">Settings</button>${canDebug()?`<button onclick="toggleDebug()" title="Debug panel (backtick key)">Debug</button>`:''}<button onclick="DBG=false;drawDebug();save();titleScreen()">Menu</button></span>`;
- const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,craft:pCraft,potion:pCraft,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,raid:pRaid,tracker:pTracker,story:pStory}[TAB]||pExplore;
+ const F={explore:pExplore,town:pTown,map:pMap,party:pParty,abil:pAbil,equip:pEquip,people:pPeople,contact:pContact,quests:pQuests,index:pIndex,venue:pVenue,shop:pShop,apoth:pApoth,craft:pCraft,potion:pCraft,create:pCreate,train:pTrain,bar:pBar,alley:pAlley,case:pCase,settings:pSettings,jewel:pJewel,arms:pArms,bounty:pBounty,exped:pExped,home:pHome,tracker:pTracker,story:pStory}[TAB]||pExplore;
  AFTER.length=0;$('page').innerHTML=F();AFTER.forEach(f=>f());if(DBG)drawDebug();}
 // ---------- explore ----------
 let WARN=null;
@@ -59,9 +59,9 @@ function resolveCase(i){const o=CASE.ch[i],s=statsOf(me())[o.st],ch=Math.max(.15
   toast(`${o.ok}${r.money?` +${cash(r.money)}`:''}${r.mat?` Found: ${MATS[r.mat].n}.`:''}${r.tp&&G.met[r.tp[0]]?` (${CONTACTS[r.tp[0]].n} trusts you more.)`:''}`);page('explore');}
  else{save();toast(o.bad);if(o.badF){setTimeout(()=>startFight(o.badF),800);}else page('explore');}}
 // ---------- quests ----------
-const qCount=id=>{const q=QUESTS[id],n=q.need;if(n.kind==='kill')return (G.kills[n.mob]||0)-(G.q[id].base||0);if(n.kind==='win')return (G.locw[n.loc]||0)-(G.q[id].base||0);if(n.kind==='mat')return G.mats[n.mat]||0;if(n.kind==='job')return G.q[id].prog||0;return 0;};
+const qCount=id=>{const q=QUESTS[id],n=q.need;if(n.kind==='kill')return (G.kills[n.mob]||0)-(G.q[id].base||0);if(n.kind==='win')return (G.locw[n.loc]||0)-(G.q[id].base||0);if(n.kind==='mat')return G.mats[n.mat]||0;if(n.kind==='own')return G.items.includes(n.item)||G.party.some(m=>[m.art,m.acc,m.weapon,m.body].includes(n.item))?1:0;if(n.kind==='job')return G.q[id].prog||0;return 0;};
 const qDone=id=>qCount(id)>=QUESTS[id].need.n;
-const qNeedT=q=>{const n=q.need;return n.kind==='kill'?`Defeat ${n.n} ${MOBS[n.mob].n}${n.n>1?'s':''}`:n.kind==='win'?`Win ${n.n} fight${n.n>1?'s':''} in ${Object.values(REGIONS).flatMap(r=>r.locs).find(l=>l.id===n.loc).n}`:n.kind==='mat'?`Bring ${n.n} ${MATS[n.mat].n}`:`Do ${n.n} day job`;};
+const qNeedT=q=>{const n=q.need;return n.kind==='kill'?`Defeat ${n.n} ${MOBS[n.mob].n}${n.n>1?'s':''}`:n.kind==='win'?`Win ${n.n} fight${n.n>1?'s':''} in ${Object.values(REGIONS).flatMap(r=>r.locs).find(l=>l.id===n.loc).n}`:n.kind==='own'?`Own the ${ITEMS[n.item].n}`:n.kind==='mat'?`Bring ${n.n} ${MATS[n.mat].n}`:`Do ${n.n} day job`;};
 const qRwT=q=>[q.rw.money?cashT(q.rw.money):'',q.rw.item?ITEMS[q.rw.item].n:'',q.rw.tp?'trust':'',q.rw.txt||''].filter(Boolean).join(' · ');
 const qAvail=id=>{const q=QUESTS[id];return G.met[q.by]&&!G.q[id]&&trustOf(q.by)>=q.t&&(!q.after||G.q[q.after]&&G.q[q.after].st==='done');};
 function acceptQ(id){const q=QUESTS[id];if(!qAvail(id))return;const n=q.need;G.q[id]={st:'active',base:n.kind==='kill'?(G.kills[n.mob]||0):n.kind==='win'?(G.locw[n.loc]||0):0,prog:0};if(q.pre)G.flags[q.pre]=1;

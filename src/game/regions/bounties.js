@@ -11,20 +11,20 @@ const BGIM={
 const BFIRST=['Edgar','Silas','Morwen','Hester','Ambrose','Odile','Cormac','Isolde','Barnaby','Thessaly','Gideon','Lavinia','Rufus','Perpetua','Alaric','Wilhelmina'],BLAST=['Crane','Voss','Harrow','Quill','Marlowe','Finch','Dray','Sallow','Penhallow','Gast','Thorne','Wick','Rooke','Amory'];
 const BEPI={fool:['the Ragged Clown','the Second Face'],red:['the Match-Girl\'s Ghost','Cinders'],vis:['the Good Listener','the Doctor'],tyrant:['the Drowned Man','Black Squall'],dark:['the Lamplighter','Hush'],door:['the Lodger','No-Such-Address'],error:['Light Fingers','the Borrower'],sun:['the False Bishop','Noon'],dem:['the Widow','Sweet Ruin'],hermit:['the Marginalist','Old Ink'],para:['the Tinker','Clockwork'],hang:['the Penitent','the Whisperer'],emp:['the Barrister','Clause Nine'],giant:['the Wall','Gatebreaker'],death:['the Sexton','Cold Hands'],just:['the Hanging Judge','the Bailiff'],moon:['the Night Chemist','Red-Eyes'],mother:['the Grafter','Doctor Compost'],chain:['the Quiet Lodger','Sunday\'s Wolf'],abyss:['the Collector','Mr. Brimstone'],tower:['the Footnote','the Consulting Gentleman'],wheel:['Seven-Sevens','the Bad Penny']};
 const BCRIME=['Three tenants vanished from one stairwell.','Robbed a Church courier and left the courier alive, which was worse.','Sold a potion that wasn\'t what the label said. Nine people drank it.','Wanted by two Churches, who disagree about who gets the body.','Took a contract on a child. The Machinery Hivemind would like a word.','Has been advancing without rituals, and it shows.','Killed their own teacher for the notes.','Held a boarding house for a week. Nobody outside noticed.'];
-const BPAY={9:30,8:65,7:130,6:350,5:750};           // pounds
+const BPAY={9:30,8:65,7:130,6:350,5:750,4:1900};           // pounds
 const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const BTIME=600000,BCOUNT=3;                           // a new board every ten minutes
 const BSPOT=new Set();   // places already used on this board
 // the board follows the people you are out with: the average of the lineup, hired hands not counted
-const avgSeq=()=>{const L=actP().filter(m=>!m.merc);return Math.min(9,Math.max(5,Math.round(L.reduce((a,m)=>a+Math.min(10,seqOf(m)),0)/Math.max(1,L.length))));};
-function bountySpots(s){const seen=Object.keys(REGIONS).filter(r=>r===G.region||(G.wr&&G.wr[r]));const L=[];for(const r of seen)for(const l of REGIONS[r].locs)if(!l.boss&&l.dz!=null&&l.dz<10&&locState(l)==='open')L.push([r,l,Math.abs(l.dz-s)]);
+const avgSeq=()=>{const L=actP().filter(m=>!m.merc);return Math.min(9,Math.max(topSeq(),Math.round(L.reduce((a,m)=>a+Math.min(10,seqOf(m)),0)/Math.max(1,L.length))));};
+function bountySpots(s){const seen=Object.keys(REGIONS).filter(r=>r===G.region||(G.wr&&G.wr[r]&&!regLock(r)));const L=[];for(const r of seen)for(const l of REGIONS[r].locs)if(!l.boss&&l.dz!=null&&l.dz<10&&locState(l)==='open')L.push([r,l,Math.abs(l.dz-s)]);
  if(!L.length)return [G.region,REGIONS[G.region].locs[0]];const b=Math.min(...L.map(x=>x[2]));const C=L.filter(x=>x[2]<=b+1),F=C.filter(x=>!BSPOT.has(x[1].id)),W=F.length?F:L.filter(x=>x[2]<=b+2&&!BSPOT.has(x[1].id)),o=rand(W.length?W:C);BSPOT.add(o[1].id);return o;}
 function makeBounty(f,i){const p=f.replace(/\d/g,''),s=+f.slice(-1),[r,l]=bountySpots(s);return {id:Date.now().toString(36)+'_'+i,f,p,s,e:rand(BEPI[p]),r,l:l.id};}
 function bounties(){if(G.bty&&G.bty.at&&Date.now()-G.bty.at<BTIME)return G.bty.list;
  // posters you hold stay up; the rest are replaced. Two at the party's average Sequence, one a step stronger
  const keep=((G.bty&&G.bty.list)||[]).filter(b=>b.held&&!b.done).slice(0,BCOUNT);BSPOT.clear();keep.forEach(b=>BSPOT.add(b.l));
- const av=avgSeq(),need=partyNeeds(),fs=[],has=f=>fs.includes(f)||keep.some(b=>b.f===f),want=[av,av,Math.max(5,av-1)].slice(keep.length);
- for(const s of want){const n=need.filter(f=>+f.slice(-1)===s&&!has(f)),un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!has(f)),nw=un.filter(f=>!G.formulas[f]);if(un.length)fs.push(rand(n.length?n:nw.length?nw:un));}
+ const av=avgSeq(),need=partyNeeds(),fs=[],has=f=>fs.includes(f)||keep.some(b=>b.f===f),want=[av,av,Math.max(topSeq(),av-1)].slice(keep.length);
+ for(let s of want){if(s<5&&!PK.some(p=>RECIPE[p+s]&&!has(p+s)))s=5;const n=need.filter(f=>+f.slice(-1)===s&&!has(f)),un=PK.map(p=>p+s).filter(f=>RECIPE[f]&&!has(f)),nw=un.filter(f=>!G.formulas[f]);if(un.length)fs.push(rand(n.length?n:nw.length?nw:un));}
  const names=keep.map(b=>b.n).join(' '),F=shuf(BFIRST.filter(x=>!names.includes(x))),N=shuf(BLAST),Q=shuf(Object.keys(BGIM)),C=shuf(BCRIME);
  G.bty={at:Date.now(),list:[...keep,...fs.map((f,i)=>({...makeBounty(f,i),n:F[i]+' '+N[i],g:Q[i],c:C[i]}))]};G.cd.bty=G.bty.at+BTIME;save();return G.bty.list;}
 function huntBounty(id){const b=bounties().find(x=>x.id===id);if(!b||b.done||b.r!==G.region)return;const l=REGIONS[b.r].locs.find(x=>x.id===b.l),mob=b.s===9?'rogue':'rogue'+b.s;
