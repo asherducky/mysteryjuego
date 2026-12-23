@@ -22,7 +22,7 @@ const _nextTurnV10=nextTurn;nextTurn=function(){markSeen();return _nextTurnV10.a
 const _endRoundV10=endRound;endRound=function(){markSeen();return _endRoundV10.apply(this,arguments);};
 const _pIndexV10=pIndex;pIndex=function(){
  if(IDX!=='weather'&&IDX!=='status'){let h=_pIndexV10();
-  if(IDX==='stats'&&knowsPot())h=h.replace('<div class="box"><b>Money</b>',`<div class="box"><b>Sequence power</b><p class="small">Your own HP before gear, from just advanced to digested and trained: ${[10,9,8,7,6,5].map(s=>`${s===10?'Mundane':'Seq '+s} ${SCALE[s].hp.join('–')}`).join(' · ')}. Endurance raises HP and Mental raises Mind within that range. Strength adds more to physical hits, Spirit more to mystical ones.</p></div><div class="box"><b>Money</b>`);
+  if(IDX==='stats'&&knowsPot())h=h.replace('<div class="box"><b>Money</b>',`<div class="box"><b>Sequence power</b><p class="small">Your own HP before gear, from just advanced to digested and trained: ${[10,9,8,7,6,5].map(s=>`${s===10?'Mundane':'Seq '+s} ${SCALE[s].hp.join('–')}`).join(' · ')}. Endurance raises HP and Mind raises the Mind bar within that range. Physical adds more to physical hits, Spirit more to mystical ones.</p></div><div class="box"><b>Money</b>`);
   if(IDX==='stats'&&!knowsPot())h=h.replace(/<div class="box"><b>Caps, digestion, birth traits<\/b>.*?<\/div>/,'<div class="box"><b>Limits</b><p class="small">Ordinary people are capped at 5 (Spirit 0). Training raises you to that cap and no further.</p></div>');
   return h;}
  const cur=IDX;IDX='__';let h=_pIndexV10();IDX=cur;h=h.replace(`class="opt " onclick="IDX='${cur}'`,`class="opt on" onclick="IDX='${cur}'`);
@@ -31,6 +31,6 @@ const _pIndexV10=pIndex;pIndex=function(){
   body=`<div class="grid3">${ws.map(([k,w])=>`<div class="box"><b>${w.n}</b><p class="small">${w.d||'No effects. The default.'}</p><p class="small">${Object.values(REGIONS).filter(r=>r.weather[k]).map(r=>`${r.n} ${r.weather[k]}%`).join(' · ')}</p></div>`).join('')}</div><p class="small" style="margin-top:8px">${Object.keys(WEATHER).length-ws.length} kinds of weather you have never fought in.</p>`;}
  else{const ss=Object.entries(STATUS).filter(([k])=>sx[k]);
   body=`<div class="grid3">${ss.map(([k,s])=>`<div class="box"><span class="ic" style="border-color:${s.c};color:${s.c}">${s.g}</span> ${s.n}<p class="small">${s.d}</p></div>`).join('')}
-  <div class="box"><b>Damage numbers</b><p class="small"><span style="color:${EL.phys}">Physical</span> · <span style="color:${EL.mind}">Mind</span> · <span style="color:${EL.spirit}">Spirit</span> · <span style="color:${EL.heal}">Heal</span>. The grey line lists modifiers.</p></div></div><p class="small" style="margin-top:8px">${Object.keys(STATUS).length-ss.length} effects you have never seen in a fight.</p>`;}
+  <div class="box"><b>Damage numbers</b><p class="small"><span style="color:${EL.phys}">Physical</span> · <span style="color:${EL.mind}">Mind</span> · <span style="color:${EL.spirit}">Spirit</span> · <span style="color:${EL.heal}">Heal</span>. Physical and Spirit damage both come off HP; armour and Endurance only soften Physical. Mind damage comes off Mind. The grey line lists modifiers.</p></div></div><p class="small" style="margin-top:8px">${Object.keys(STATUS).length-ss.length} effects you have never seen in a fight.</p>`;}
  return h+body;};
 

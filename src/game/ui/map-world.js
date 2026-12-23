@@ -66,12 +66,13 @@ drawMap=function(id){const c=$(id);if(!c)return;const d=devicePixelRatio||1,cp=M
  const cx=GW-20,cy=GH-26;P(cx,cy-8,'#c9a24a',1,17);P(cx-8,cy,'#c9a24a',17,1);P(cx,cy-9,'#f0e6cc');T('N',(cx+.5)*4,280+(cy-11)*4,3,'#c9a24a');
  x.strokeStyle='#c9a24a66';x.lineWidth=Math.max(1,cp/2);x.strokeRect(cp,cp,(GW-2)*cp,(GH-2)*cp);};
 // deeper zoom, markers keep their size, and the map opens on where you are
-mapClamp=function(){const w=$('mapwrap');if(!w)return;const W=w.clientWidth,H=w.clientHeight;MAPV.ts=Math.max(1,Math.min(9,MAPV.ts));
+mapClamp=function(){const w=$('mapwrap');if(!w)return;const W=w.clientWidth,H=w.clientHeight;MAPV.ts=Math.max(1,Math.min(MAPMAX,MAPV.ts));
  MAPV.tx=Math.min(0,Math.max(W-W*MAPV.ts,MAPV.tx));MAPV.ty=Math.min(0,Math.max(H-H*MAPV.ts,MAPV.ty));};
-mapZoom=function(f,cx,cy){const w=$('mapwrap');if(!w)return;if(cx==null){cx=w.clientWidth/2;cy=w.clientHeight/2;}const ns=Math.max(1,Math.min(9,MAPV.ts*f)),r=ns/MAPV.ts;
+mapZoom=function(f,cx,cy){const w=$('mapwrap');if(!w)return;if(cx==null){cx=w.clientWidth/2;cy=w.clientHeight/2;}const ns=Math.max(1,Math.min(MAPMAX,MAPV.ts*f)),r=ns/MAPV.ts;
  MAPV.tx=cx-(cx-MAPV.tx)*r;MAPV.ty=cy-(cy-MAPV.ty)*r;MAPV.ts=ns;mapClamp();mapGo();};
 const _mapApply38=mapApply;mapApply=function(){_mapApply38();const l=$('maplayer');if(!l)return;const k=String(1/MAPV.s);for(const e of l.children)if(e.tagName!=='CANVAS')e.style.scale=k;};
-let MAPINIT=false;
+let MAPINIT=false;const MAPMAX=4.5;
+{const s=document.createElement('style');s.textContent='#maplayer{will-change:auto!important}';document.head.appendChild(s);}
 const _pMap38=pMap;pMap=function(){const h=_pMap38();AFTER.push(()=>{if(MAPINIT)return;const w=$('mapwrap'),r=REGIONS[G.region];if(!w||!r)return;MAPINIT=true;
  const W=w.clientWidth,H=w.clientHeight,s=2;MAPV.ts=s;MAPV.tx=W/2-r.x/MW*W*s;MAPV.ty=H/2-r.y/MH*H*s;mapClamp();MAPV.s=MAPV.ts;MAPV.x=MAPV.tx;MAPV.y=MAPV.ty;mapApply();});return h;};
 

@@ -41,7 +41,14 @@ function crRows(cat){
    return {id:f,cat,n:potName(f),sub:`${PATHS[potPath(f)].n} · Sequence ${potSeq(f)}`,seq:potSeq(f),icon:z=>potIcon(f,z),need,miss,known,ready:known&&!miss,who:mine[f]||[],have:(G.pots||[]).filter(p=>p.f===f).length};});}
  const supply=cat==='supplies';return Object.entries(supply?SUPPLY:FORGE).filter(([k])=>supply?MATS[k]:ITEMS[k]).map(([k,r])=>{const need=Object.entries(r.need),lack=need.filter(([x,n])=>!hasMat(x,n)).length+(can(r.cash||0)?0:1),full=supply&&(G.mats[k]||0)>=CARRY,seq=supply?10:ITEMS[k].sq,locked=!supply&&!armourOK(k);
   return {id:k,cat,n:supply?MATS[k].n+(r.n>1?` ×${r.n}`:''):ITEMS[k].n,sub:supply?MATS[k].d.replace('Battle item: ',''):itemDesc(k).replace(/ · Made for Sequence \d/,''),seq,icon:z=>supply?matIcon(k,z):itemIcon(k,z),need,cash:r.cash||0,miss:lack,known:!locked,locked,full,ready:!lack&&!locked&&!full,who:[],have:supply?G.mats[k]||0:G.items.filter(x=>x===k).length};});}
-let CR={cat:null,sort:'ready',show:'all',sel:{}};
+let CR={cat:null,sel:{},by:{}};
+const CRSORT={ready:['Ready first',(a,b)=>(b.ready-a.ready)||(b.known-a.known)||(!!b.who.length-!!a.who.length)||a.miss-b.miss||b.seq-a.seq],sequence:['Sequence',(a,b)=>b.seq-a.seq||a.n.localeCompare(b.n)],path:['Pathway',(a,b)=>PATHS[potPath(a.id)].n.localeCompare(PATHS[potPath(b.id)].n)||b.seq-a.seq],
+ rarity:['Rarity',(a,b)=>(ITEMS[b.id].r||0)-(ITEMS[a.id].r||0)||a.n.localeCompare(b.n)],type:['Type',(a,b)=>String(ITEMS[a.id].kind).localeCompare(String(ITEMS[b.id].kind))||a.n.localeCompare(b.n)],have:['Carrying',(a,b)=>b.have-a.have||a.n.localeCompare(b.n)],name:['Name',(a,b)=>a.n.localeCompare(b.n)]};
+const CRSHOW={all:['All',()=>true],ready:['Ready',r=>r.ready],party:['For my party',r=>r.who.length>0],known:['Known formulas',r=>r.known],wear:['We can wear',r=>!r.locked],fresh:['Not owned',r=>!r.have]};
+// what each tab can be sorted and filtered by; the first of each is where it starts
+const CROPT={potions:[['ready','sequence','path','name'],['all','ready','party','known']],supplies:[['ready','have','name'],['all','ready']],weapons:[['ready','type','rarity','name'],['all','ready','fresh']],armour:[['ready','sequence','rarity','name'],['all','ready','wear','fresh']],trinkets:[['ready','rarity','name'],['all','ready','fresh']],infuse:[['ready','sequence','name'],['all','ready']],rites:[['ready','name'],['all','ready']]};
+const crBy=(c=CR.cat)=>CR.by[c]||(CR.by[c]={sort:CROPT[c][0][0],show:CROPT[c][1][0],rev:0});
+const crSort=k=>{const o=crBy();if(o.sort===k)o.rev=o.rev?0:1;else{o.sort=k;o.rev=0;}page();},crShow=k=>{crBy().show=k;page();};
 const crSet=(k,v)=>{CR[k]=v;page();},crPick=id=>{CR.sel[CR.cat]=id;page();};
 {const s=document.createElement('style');s.textContent=`.crrow{display:grid;grid-template-columns:44px minmax(150px,1fr) auto 104px;gap:12px;align-items:center;padding:8px 10px;border:1px solid #2a2730;background:#15131a;margin-bottom:5px;cursor:pointer}
 .crrow:hover{border-color:#5a5260}.crrow.on{border-color:#c9a24a;background:#1d1920}.crrow .nm{color:#e8e2d4;font-size:15px}.crrow.no .nm,.crrow.no .cri{opacity:.55}.crn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -63,14 +70,12 @@ function crDetail(r){if(!r)return '<div class="v33d"><p class="small">Pick a rec
  ${r.known||r.locked?`<div style="margin-top:8px">${r.need.map(line).join('')}${r.cash?`<div class="crline">${IC('soli',32)}<div>Coin</div><b style="color:${can(r.cash)?'#8ff0a0':'#e8a49a'}">${cash(r.cash,12)}</b></div>`:''}</div>`:''}${mid}<div style="margin-top:12px">${btn}</div></div>`;}
 function pCraft(){const pots=knowsPot();if(!CR.cat||(CR.cat==='potions'&&!pots))CR.cat=pots?'potions':'supplies';
  const cats=[...(pots?[['potions','Potions']]:[]),['supplies','Supplies and charms'],['weapons','Weapons'],['armour','Armour'],['trinkets','Trinkets'],['infuse','Infusing'],['rites','Ritual magic']],rows=crRows(CR.cat);
- const show={all:()=>true,ready:r=>r.ready,party:r=>r.who.length>0,known:r=>r.known}[CR.show]||(()=>true);
- const sort={ready:(a,b)=>(b.ready-a.ready)||(b.known-a.known)||(!!b.who.length-!!a.who.length)||a.miss-b.miss||b.seq-a.seq,sequence:(a,b)=>b.seq-a.seq||a.n.localeCompare(b.n),name:(a,b)=>a.n.localeCompare(b.n)}[CR.sort];
- const L=rows.filter(show).sort(sort),sel=L.find(r=>r.id===CR.sel[CR.cat])||L[0];
- const chip=(k,v,n)=>`<span class="opt ${CR[k]===v?'on':''}" onclick="crSet('${k}','${v}')">${n}</span>`;
+ const O=crBy(),[SO,SH]=CROPT[CR.cat],cmp=CRSORT[O.sort][1];
+ const L=rows.filter(CRSHOW[O.show][1]).sort((a,b)=>O.rev?cmp(b,a):cmp(a,b)),sel=L.find(r=>r.id===CR.sel[CR.cat])||L[0];
  const need=r=>`<div class="crn">${r.known||r.locked?r.need.map(([k,n])=>`<span class="${hasMat(k,n)?'':'x'}" data-tip="${esc(MATS[k].n)}">${matIcon(k,16)}${G.mats[k]||0}/${n}</span>`).join('')+(r.cash?`<span class="${can(r.cash)?'':'x'}">${cash(r.cash,12)}</span>`:''):''}</div>`;
  return `<h2>Crafting</h2><p class="small">${cash(G.money)} · Potions are drunk from a person's Inventory, or from Items in a fight.</p>
  <div class="v33bar" style="margin-top:10px">${cats.map(([k,n])=>{const c=crRows(k).filter(r=>r.ready).length;return `<span class="opt ${CR.cat===k?'on':''}" style="font-size:15px" onclick="crSet('cat','${k}')">${n}${c?` <span style="color:#8ff0a0">${c} ready</span>`:''}</span>`;}).join('')}</div>
- <div class="v33bar"><span class="small">Sort</span>${chip('sort','ready','Ready first')}${chip('sort','sequence','Sequence')}${chip('sort','name','Name')}<span class="small" style="margin-left:10px">Show</span>${chip('show','all','All')}${chip('show','ready','Ready')}${CR.cat==='potions'?chip('show','party','For my party')+chip('show','known','Known formulas'):''}</div>
+ <div class="v33bar"><span class="small">Sort</span>${SO.map(k=>`<span class="opt ${O.sort===k?'on':''}" title="${O.sort===k?'Click again to reverse':''}" onclick="crSort('${k}')">${CRSORT[k][0]}${O.sort===k?O.rev?' ▲':' ▼':''}</span>`).join('')}<span class="small" style="margin-left:10px">Show</span>${SH.map(k=>`<span class="opt ${O.show===k?'on':''}" onclick="crShow('${k}')">${CRSHOW[k][0]}</span>`).join('')}</div>
  <div class="crwrap"><div>${L.map(r=>{const [t,c]=crState(r);return `<div class="crrow ${sel===r?'on':''} ${r.known?'':'no'}" onclick="crPick('${r.id}')"><div class="cri">${r.icon(32)}</div><div><div class="nm">${r.n}</div><div class="small">${r.sub}${r.who.length?` · <span style="color:#e0c870">${r.who.map(m=>m.name.split(' ')[0]).join(', ')}</span>`:''}</div></div>${need(r)}<div class="crst" style="color:${c}">${t}${r.have?`<div class="small">have ${r.have}</div>`:''}</div></div>`;}).join('')||'<p class="small">Nothing here with these filters.</p>'}</div>${crDetail(sel)}</div>`;}
 pPotion=pCraft;
 // ---- potions live in people's inventories ----

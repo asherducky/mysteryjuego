@@ -3,12 +3,12 @@ const backT=`<button onclick="page('town')" style="margin-left:10px">Back to tow
 function buyTile(id,p){const isItem=!!ITEMS[id];const price=`<span class="p">Buy ${cashT(p)}</span>`;
  const t=isItem?tileItem(id,null,null,price):tileMat(id,G.mats[id]||null,price);
  return t.replace('<div class="tile',`<div onclick="${isItem?`buyItem('${id}',${p})`:`buyMat('${id}',${p})`}" class="tile${!can(p)?' dis':''}`);}
-function pShop(){AFTER.push(()=>drawRoom('vscene','shop'));return `<h2>General Store</h2><p class="small">${cash(G.money)} · click an item to look at it ${backT}</p>
+function pShop(){AFTER.push(()=>drawRoom('vscene','shop'));return `<h2>${bldName('shop')}</h2><p class="small">${cash(G.money)} · click an item to look at it ${backT}</p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say"><span style="color:#c9a24a;font-style:normal">Shopkeeper:</span> "Good evening. Canes, coats, a revolver if you've the papers."</div>
  <div class="box" style="margin-top:10px"><div class="inv">${Object.entries(SHOP).map(([id,p])=>buyTile(id,p)).join('')}</div></div>`;}
 function buyItem(id,p){if(!can(p))return;G.money-=p;G.items.push(id);save();toast(`Bought ${ITEMS[id].n}. It's in your Inventory.`);page();}
 function buyMat(k,p){if(!can(p))return;G.money-=p;addMat(k);save();toast(`Bought ${MATS[k].n}.`);page();}
-function pApoth(){AFTER.push(()=>drawRoom('vscene','apoth'));return `<h2>Apothecary</h2><p class="small">Every potion needs Purified Water. The rest comes from monsters, gatherings and black markets. ${cash(G.money)} ${backT}</p>
+function pApoth(){AFTER.push(()=>drawRoom('vscene','apoth'));return `<h2>${bldName('apoth')}</h2><p class="small">Every potion needs Purified Water. The rest comes from monsters, gatherings and black markets. ${cash(G.money)} ${backT}</p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say"><span style="color:#c9a24a;font-style:normal">Apothecary:</span> "Purified, twice. Whatever you're mixing, I don't want to know."</div>
  <div class="box" style="margin-top:10px"><div class="inv">${buyTile('water',MATS.water.price)}</div></div>`;}
 // ---- venues ----

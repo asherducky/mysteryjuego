@@ -22,7 +22,7 @@ for(let i=FUTURE.length-1;i>=0;i--)if(['Death','Twilight Giant','Justiciar'].inc
 // ---- statuses ----
 Object.assign(STATUS,{
  thrall:{g:'☠',c:'#c8d0c0',n:'Risen Dead',d:'A skeleton fights at your side: it strikes a foe each round.',u:'rounds'},
- jurisd:{g:'⚖',c:'#e0d8a0',n:'Under Jurisdiction',d:'Loses Ward, Guard and Rage each round, and 4% Mind.',u:'rounds'},
+ jurisd:{g:'⚖',c:'#e0d8a0',n:'Under Jurisdiction',d:'Loses Ward, Guard, Rage and Evasion each round, and 4% Mind.',u:'rounds'},
  banmind:{g:'⊘',c:'#c8a0ff',n:'Forbidden: Mind',d:'Its Mind attacks fail.',u:'rounds'},
  banphys:{g:'⊘',c:'#e6e6ea',n:'Forbidden: Physical',d:'Its physical attacks fail.',u:'rounds'},
  punished:{g:'☀',c:'#ffd080',n:'Punished',d:'Chosen for Punishment: your Disciplinary Paladin deals +60% to it.'}});

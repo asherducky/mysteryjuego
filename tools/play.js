@@ -70,6 +70,7 @@ async function play(name,cmds){
      const r=await fight(g,sty||(n&&isNaN(n)?n:'sensible'));r.win?W++:L++;S[r.win?'wins':'loss']++;R+=r.rounds;sec(r.turns*TURN+6);if(r.crash||r.stuck)console.log('  PROBLEM: '+(r.crash||'stuck')+' '+(r.last||''));milestone();}
     console.log(`  ${W} won, ${L} lost, ${(R/Math.max(1,W+L)).toFixed(1)} rounds each`);await flushT();}
    else if(w==='wait'){clock.t+=(+arg||1)*60000;S.play+=(+arg||1)*60;await flushT();}
+   else if(w==='train'&&!ev('hasPass()'))console.log('  no pass for this hall yet: js passAsk() takes the errand, then turnIn(HALLS[G.region].q)');
    else if(w==='train'){const end=S.play+(+arg||2)*60;let k=0;while(S.play<end){const d=ev(`(()=>{let n=0;for(const m of G.party.filter(m=>!m.merc))for(const t of MENTORS[G.region]||[]){const c=capsOf(m);if(!(c[t.stat]>0)||m.st[t.stat]>=c[t.stat]-.01||(t.req&&!t.req())||(t.cost>0&&!can(t.cost))||cdLeft(t.id+':'+m.id))continue;TM=m.id;train(t.id);n++;}return n;})()`);k+=d;sec(d?d*2:0);const left=ev(`(()=>{let b=1e9;for(const m of G.party.filter(m=>!m.merc))for(const t of MENTORS[G.region]||[]){const c=capsOf(m);if(!(c[t.stat]>0)||m.st[t.stat]>=c[t.stat]-.01||(t.req&&!t.req())||(t.cost>0&&!can(t.cost)))continue;b=Math.min(b,cdLeft(t.id+':'+m.id));}return b;})()`);if(left>1e8){console.log('  nothing left to train here (capped, locked or no money)');break;}sec(left/1000+.1);}
     box.BOT.toasts.length=0;console.log(`  ${k} sessions`);}
    else if(w==='status')status();

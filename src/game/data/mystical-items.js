@@ -39,8 +39,8 @@ const MYST={
  hair:{n:'Peaceful Hair Strands',grade:3,ic:['hair',{a:'#c8b8a0',b:'#8a7a6a',c:'#ffffff'}],move:'pacify',r:2,path:'Darkness',draw:'It affects you too: 30% chance you lose your next turn.',lore:'Whoever it touches stops wanting to fight.',glow:'#d8d0c0'},
  bugle:{n:'Sleep Bugle',grade:3,ic:['bugle',{a:'#c8a040',b:'#8a6a20',c:'#fff0a0'}],move:'bugle',r:2,path:'Darkness',lore:'A soft melody that brings calm, then sleep.',glow:'#b0b0ff'},
  tinder:{n:'Tinder',grade:2,ic:['glove',{a:'#6a3a2a',b:'#3a1a10'}],move:'steal',r:3,path:'Error',draw:'It takes one of your powers first: one ability slot is locked.',lore:'Steal what a foe is using, and use it yourself.',glow:'#ff8040'},
- brooch:{n:'Sun Brooch',grade:2,ic:['brooch',{a:'#ffd040',c:'#fff8d0',d:'#c08020'}],move:'holylight',passive:'heat',r:3,path:'Sun',draw:'Unbearable heat in your mind: −2 Mind every round.',lore:'Holy Light Summoning. Undead near you burn every round.',glow:'#ffe070'},
- hunger:{n:'Creeping Hunger',grade:2,ic:['glove',{a:'#c8a890',b:'#8a6a5a'}],move:'graze',r:3,path:'Hanged Man',draw:'It must eat: each use costs 6 HP unless a foe has already died this fight.',lore:'Graze a soul: drain a foe and heal from it.',glow:'#e0a0a0'}
+ brooch:{n:'Sun Brooch',grade:2,ic:['brooch',{a:'#ffd040',c:'#fff8d0',d:'#c08020'}],move:'sunbrooch',passive:'heat',r:3,path:'Sun',draw:'Unbearable heat in your mind: −5% Mind every round.',lore:'Holy Light Summoning. Undead near you burn every round.',glow:'#ffe070'},
+ hunger:{n:'Creeping Hunger',grade:2,ic:['glove',{a:'#c8a890',b:'#8a6a5a'}],move:'hungergraze',r:3,path:'Hanged Man',draw:'It must eat: each use costs 12% of your HP unless a foe has already died this fight.',lore:'Graze a soul: drain a foe and heal from it.',glow:'#e0a0a0'}
 };
 for(const [k,v] of Object.entries(MYST))ITEMS[k]={slot:'art',myst:1,price:0,...v};
 // Beyonder weapons and named mystical weapons

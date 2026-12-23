@@ -23,7 +23,7 @@ const PEOPLE={
   svc:[{t:1,kind:'unlock',id:'market_sea'},{t:1,kind:'hire',cls:'deckhand'},{t:2,kind:'formula',f:'tyrant9',price:26}]}
 };
 PEOPLE.mags.svc[0].cls=['thug','marksman','doctor'];
-const BLDN={bar:'the bar',shop:'the General Store',train:'the Training Hall',apoth:'the Apothecary'};
+const BLDN={bar:'the bar',shop:'Cutler & Gunsmith',train:'the Training Hall',apoth:'the Apothecary'};
 // quests: need = kill (mob, n), win (loc, n), mat (mat, n). Rewards: money (soli), tp (trust points), flags, item, mat.
 const QUESTS={
  m1:{by:'mags',t:0,n:'Clear the street',d:'Cultists have been bothering her workers on Iron Cross Street.',need:{kind:'win',loc:'east',n:2},rw:{money:6,tp:3}},

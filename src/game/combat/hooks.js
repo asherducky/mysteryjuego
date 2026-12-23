@@ -19,7 +19,7 @@ async function customMove(a,k,tg,src,dst,tgs){const p=B.P[k];
   if(p.wine===2){p.spd=Math.round(p.spd*.6);num(k,'Drunk: −40% Speed','#e8a49a');}return 'done';}
  if(a.custom==='steal'){const E=B.E[tg];const v=playVfx('steal',src,dst,a,[tg]);await wait(v.ms);const took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));
   for(const s of took)delete E.fx[s];p.fx.rage=Math.max(p.fx.rage||0,2);num(tg,took.length?`Stolen: ${took.map(s=>STATUS[s].n).join(', ')}`:'Nothing to steal','#ff9040');num(k,'Rage','#ff5040');return 'done';}
- if(a.custom==='graze'){const fed=Object.values(B.E).some(e=>e.hp<=0);if(!fed){const c6=Math.max(1,Math.round(p.max*.12));p.hp=Math.max(1,p.hp-c6);num(k,'-'+c6,EL.phys,'it feeds on you');}
+ if(a.custom==='hungergraze'){const fed=Object.values(B.E).some(e=>e.hp<=0);if(!fed){const c6=Math.max(1,Math.round(p.max*.12));p.hp=Math.max(1,p.hp-c6);num(k,'-'+c6,EL.phys,'it feeds on you');}
   const hits=mkHits(a.hit,tg,k);const v=playVfx('graze',src,dst,a,[tg]);at(v.impact[0],()=>{if(!B||B.over)return;applyHit(tg,hits[0]);const g=hits[0].m||0;if(g){p.hp=Math.min(p.max,p.hp+Math.ceil(g/2));num(k,'+'+Math.ceil(g/2),EL.heal,'soul');}});await wait(v.ms);return 'done';}
  if(a.custom==='holy'){
   const v=playVfx(a.vfx,src,dst,a,tgs);const times=v.impact||[v.ms*.6];tgs.forEach((t2,i)=>{const h=mkHits(a.hit,t2,k)[0];if(h.h&&MOBS[B.E[t2].id].undead){h.h*=2;h.sub=(h.sub?h.sub+' ':'')+'×2 undead';}at(times[0]+i*80,()=>{if(B&&!B.over)applyHit(t2,h);});});await wait(v.ms);return 'done';}

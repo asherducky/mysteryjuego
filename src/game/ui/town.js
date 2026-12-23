@@ -4,6 +4,7 @@ function townBuildings(){const r=G.region;return [
  {id:'shop',n:'General Store',sign:'STORE',col:'#3a4656',roof:'#1e242c',awn:['#2a4a6a','#d8ccb0'],go:"page('shop')"},
  {id:'apoth',n:'Apothecary',sign:'APOTHECARY',col:'#2e4a3a',roof:'#16241c',awn:['#2a6a4a','#d8ccb0'],go:"page('apoth')"},
  {id:'train',n:r==='sea'?'The Docks':'Training Hall',sign:r==='sea'?'DOCKS':'TRAINING',col:'#4a3a46',roof:'#241c24',go:"page('train')"}];}
+const bldName=id=>(townBuildings().find(b=>b.id===id)||{}).n||'';
 const alleyVenues=()=>Object.keys(VENUES).filter(k=>VENUES[k].region===G.region&&G.unlocked[k]);
 function townLayout(w,h,small){const b=townBuildings(),A=alleyVenues().length>0,gy=h-(small?24:64),gap=A?(small?40:80):0,slot=(w-60-gap)/b.length;
  const out=b.map((B,i)=>{const ww=Math.min(small?150:200,slot-24),L=30+i*slot+(slot-ww)/2+(A&&i>=2?gap:0),hh=(small?80:206)+(i%2)*(small?8:24);return {...B,L,ww,by:gy-hh,hh};});
@@ -54,7 +55,7 @@ function drawAlley(id){const c=$(id);if(!c)return;onCanvas(c,x=>{const w=c.width
  B(w/2-150,h-34,60,34,'#2a2018');B(w/2-142,h-58,40,24,'#34281c');B(w/2+100,h-30,50,30,'#2a2018');B(0,h-20,w,20,'#1a181e');});}
 function pBar(){const ask=cdLeft('ask');AFTER.push(()=>drawRoom('vscene','bar'));
  const unmet=REGIONS[G.region].contacts.filter(c=>!G.met[c]);
- return `<h2>${townBuildings()[0].n}</h2><p class="small">${cash(G.money)} <button onclick="page('town')" style="margin-left:10px">Back to town</button></p>
+ return `<h2>${bldName('bar')}</h2><p class="small">${cash(G.money)} <button onclick="page('town')" style="margin-left:10px">Back to town</button></p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say"><span style="color:#c9a24a;font-style:normal">Barkeep:</span> "${unmet.length?'Plenty of folk in tonight. Some of them even talk.':'Same faces as always.'}"</div>
  <div class="box" style="margin-top:12px"><div class="item"><span><b>Ask around</b><br><span class="small">Hear about useful people, pick up gossip, or find trouble.</span></span><button ${ask?'disabled':''} onclick="askAround()">${ask?cdSpan('ask'):'Ask around'}</button></div></div>`;}
 function askAround(){

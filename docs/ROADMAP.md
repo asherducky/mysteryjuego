@@ -33,6 +33,38 @@
 - **Icons:** about 70 new drawings, so a heart, a tongue and a brain no longer look the same. Potions and Characteristics carry their pathway's mark; the bottle shape shows the Sequence.
 - **Fast play script** (`tools/play.js`, see `tools/README.md`): plays the real game with no screen, milliseconds a fight.
 
+## Streets, main menu, text check (Dec 22, 2026)
+- **Main menu:** a painted Backlund riverside under a crimson moon, with Continue, New game and Load game. Saves have their own page (`src/game/ui/main-menu.js`).
+- **Town:** buildings keep their full width and the street slides when it doesn't fit. Backlund has a main street and a back street. Below: People, Pass the time, List of places.
+- **Text checked against the real numbers:** birth trait, training and digestion, Blinded (20%, not 30%), Blizzard, Crimson Moon loot, Holy Ground, Jurisdiction, what each stat does, shop names and what each shop sells. Prices hide empty coins.
+- **Importing over a save** asks first.
+
+## Victorian look, tarot cards, Sun Brooch (Dec 22, 2026)
+- **New look** (`src/game/ui/theme.js`): gunmetal and brass with riveted buttons, damask wallpaper, gray fog drifting behind every page with faint clockwork turning in it, engraved frames, icons in the top bar. All drawn as SVG in code.
+- **Tarot cards** (`src/game/ui/tarot.js`): one for each of the 22 pathways, with the Sequence as a Roman numeral. On Party, the Index and saved games. A Mundane shows the back of a card. Ability cards carry their pathway's sign.
+- **Sun Brooch and Creeping Hunger** were casting a Sequence 5 skill that shared their move's name. Each has its own move again.
+- **Fights:** a thin fog between the background and the fighters, tinted to each place (`src/game/art/places/fight-fog.js`, one number sets how thick).
+- **Map tab** always shows. Until you become a Beyonder, only your own city is on it.
+- **Money:** from 100 pounds up, only pounds are shown. Point at your purse for the exact sum.
+
+## Index, shops, sorting, motion (Dec 22, 2026)
+- **Index, pathways** (`ui/index-paths.js`): all ten Sequence names, abilities, peak stats, acting, potion, ritual and passives for every pathway you have heard of. Sort by family (from the wiki), role, progress or name. Ingredients and rituals still need the formula.
+- **Shops** (`ui/shop-cards.js`): bigger cards with a main stat and a readable price; weapons and armour are one list, grouped by type, with sorting.
+- **Crafting:** each tab has its own sorts and filters and remembers them. Click a sort again to reverse it.
+- **Explore:** places run from the easiest Sequence to the hardest, expeditions included.
+- **Map:** labels stay sharp when zoomed, and zoom stops at 4.5x.
+- **Bank:** accountant 300, front company 200, letter of credit 500 pounds. New plans: 500, 2,500, 5,000 and 10,000 pounds.
+- **Motion** (`ui/motion.js`): the highlight glides between tabs, bars fill, money counts. Pages and cards don't move: slide-ins were tried and got tiring. Off when the system asks for reduced motion.
+
+## Hall passes, bank, smaller towns (Dec 22, 2026)
+- **Training passes** (`ui/training.js`, `regions/training-passes.js`): each town's hall needs a pass from a different person: Mags, Captain Mercer, Miss Hollis, Mr. Hale, Cortez, Sister Ingrid. The errand is taken and handed in at the hall. Old saves keep the halls in towns where they have fought or trained.
+- **Better halls** teach more and rest less (45s in Tingen down to 24s at the Hermitage). Stat caps are unchanged. Pritz and Amantha have their own mentors.
+- **Four new styles**, two moves each: Navy Boarding Drill (Pritz), Whaler's Craft (Sonia), Cutlass Dance (Bayam), Hermitage Stillness (Amantha). They borrow existing animations for now.
+- **Bank** (`ui/bank.js`): counters in Backlund and Pritz, a ledger, and 1% interest every 10 wins (up to 5 pounds). Accountant removes the withdrawal fee; a front company lets black markets take the account for 5% extra; a letter of credit, after a quest for Miss Hollis, makes it work outside Loen.
+- **Fewer buildings:** Backlund is one street again. Clothier, gunsmith, jeweller and bank counter share the Arcade; the tracker works from the notice board; Sonia and the Hermitage sell herbs in the store. Shared places have tabs.
+- **Street** glides when dragged, wheeled or moved with the arrows, and can't be clicked or highlighted while it moves. It now fits a normal window without sliding.
+- **Next here:** own animations for the eight new moves, and a room picture for the bank.
+
 ## Future content
 Order is a suggestion; each block can be its own update.
 
@@ -40,30 +72,30 @@ Order is a suggestion; each block can be its own update.
 Found by looking through every Backlund town page on Dec 22, 2026. Do this before taming, which adds a stable to town.
 
 **Wrong text (small, do first)**
-- [ ] Training Hall says "+3% digestion" on every mentor, but training gives none. Remove it, and fix the Digestion tooltip that says training digests. (`src/game/ui/training.js`)
-- [ ] In Backlund the Training Hall page is titled "Apothecary". It takes the 4th building in the list, and Backlund has an extra shop before it. Find the building by id instead. (`training.js` line 5)
-- [ ] The Index says a birth trait adds 10%; it really adds 20%. (`src/game/ui/index.js`, `pages.js`)
-- [ ] The Tracker's empty message reads badly: "You have a formula to follow first, or nothing missing."
+- [x] Training Hall says "+3% digestion" on every mentor, but training gives none. Remove it, and fix the Digestion tooltip that says training digests. (`src/game/ui/training.js`)
+- [x] In Backlund the Training Hall page is titled "Apothecary". It takes the 4th building in the list, and Backlund has an extra shop before it. Find the building by id instead. (`training.js` line 5)
+- [x] The Index says a birth trait adds 10%; it really adds 20%. (`src/game/ui/index.js`, `pages.js`)
+- [x] The Tracker's empty message reads badly: "You have a formula to follow first, or nothing missing."
 
 **Squished town**
-- [ ] **Wider street that scrolls.** Backlund fits 10 places into one screen. Give each building its full width and a gap, and let the street slide with a drag, the wheel or arrows. Small towns still fit on one screen. (`townPlan` in `src/game/art/places/town.js` shrinks everything to fit)
-- [ ] **Two streets in Backlund.** Main street: bar, clothier, gunsmith, apothecary, jeweller, notice board. Back street: training, home, tracker, side alley.
-- [ ] **Remove the Places list.** It repeats every building in the picture and makes the page almost two screens tall. Show the one-line description when you point at a building. Keep a small "List view" switch for phones and keyboards.
-- [ ] **Tabs under the street:** People, and Pass the time, instead of long stacked boxes. People as portrait cards, those with a quest first.
-- [ ] Name signs on one line, all at the same height. "Ready" tags sit just above their own building instead of floating in the sky.
+- [x] **Wider street that scrolls.** Backlund fits 10 places into one screen. Give each building its full width and a gap, and let the street slide with a drag, the wheel or arrows. Small towns still fit on one screen. (`townPlan` in `src/game/art/places/town.js` shrinks everything to fit)
+- [x] **Two streets in Backlund** (later merged back into one). Main street: bar, clothier, gunsmith, apothecary, jeweller, notice board. Back street: training, home, tracker, side alley.
+- [x] **Remove the Places list.** It repeats every building in the picture and makes the page almost two screens tall. Show the one-line description when you point at a building. Keep a small "List view" switch for phones and keyboards.
+- [x] **Tabs under the street:** People, and Pass the time, instead of long stacked boxes. People as portrait cards, those with a quest first.
+- [x] Name signs on one line, all at the same height. "Ready" tags sit just above their own building instead of floating in the sky.
 
 **Inside the buildings**
 - [ ] **One shared layout for every place:** title and Back to town on one line, room picture, who is speaking, then content. The button now moves around with the length of the text.
 - [ ] **Redraw the rooms.** They are still the old blocky art, and the clothier, gunsmith and jeweller share one room and one shopkeeper. Each gets its own room in the style of the new street. The tracker and bank have no room at all.
-- [ ] **Bigger shop items.** Prices are tiny and get cut off or sit on top of the icon (worst at the Apothecary and on prices over 100). Use cards with icon, name, main stat and a readable price underneath.
+- [x] **Bigger shop items.** Prices are tiny and get cut off or sit on top of the icon (worst at the Apothecary and on prices over 100). Use cards with icon, name, main stat and a readable price underneath.
 - [ ] **Empty space:** shops use a thin strip and leave most of the page blank. Show the chosen item's details beside the list.
 - [ ] **The bar repeats the people list** from the town page. Make it about rumours and hiring, with people as portraits.
 - [ ] Money shows twice on most pages (top bar and under the title). Keep the top bar.
-- [ ] Prices show empty coins ("0 pounds 14 soli 0 pence") in training and posters. Hide the zeroes everywhere.
+- [x] Prices show empty coins ("0 pounds 14 soli 0 pence") in training and posters. Hide the zeroes everywhere.
 
 **Small screens**
 - [ ] The page never tells phones its size, so they shrink the whole desktop page. Add the viewport tag, then fix what breaks. (`src/battle-body.html`)
-- [ ] The top menu runs off the right edge in narrow windows, hiding Settings and Menu.
+- [x] The top menu runs off the right edge in narrow windows, hiding Settings and Menu.
 
 ### After that: taming
 Any non-boss animal (about 98 of them) can be weakened in a fight, tamed, named, and put in a party slot. A town stable holds the ones you leave behind. Bosses, elites, people, undead and spirits can't be tamed.
@@ -210,7 +242,7 @@ Play: open `index.html`. Build: `python src/build.py art-demo.html src/battle-bo
 - New VFX: Haymaker, Raging Blow, Fury, Thrown Cards, Provoke, Dark Strike, Lullaby, Open Door, Lightning Spark, Flash, Pilfer and more.
 - Gear shows on the sprite (vest plates, robe, pendant, watch chain, holster, sword-cane blade, artifact glint).
 - Starter areas use mundane Wild Hounds; Shadow Hounds are Backlund only. The Lost Folk of Rage boss has its own brute model, enrages at half HP, and has Rage Smash and Mad Roar.
-- Debug panel (⚙ in the nav or the ` key).
+- Debug panel (Debug in the top bar or the ` key): tabs, search, give any item, fight any creature. Shows in a copy opened from disk or with #debug; hidden on a published site.
 
 ## Next
 - Upscaled sprite option (2× detail) and more hats, coats and weapon looks.

@@ -18,7 +18,7 @@
 let AKDROP=null;
 function akCard(id,from,lab,fixed){const s=SKILLS[id];if(!s)return '';
  return `<div class="akc ${s.art?'art':''} ${fixed?'fixed':''} ${AKDROP===id?'akdrop':''}" ${fixed?'':`data-sk="${id}" data-from="${from}"`} data-tip="${esc(`<b>${s.n}</b><div class=small style='color:#c9a24a'>${s.tag}</div><div class=small>${s.d}</div>`)}">
- <span class="n">${s.n}</span><span class="t">${s.tag}</span><span class="c">${s.sp?s.sp+' SP':'free'}</span>${lab?`<span class="l">${lab}</span>`:''}</div>`;}
+ <span class="gl">${skGlyph(id)}</span><span class="n">${s.n}</span><span class="t">${s.tag}</span><span class="c">${s.sp?s.sp+' SP':'free'}</span>${lab?`<span class="l">${lab}</span>`:''}</div>`;}
 const akFix=(t,sub,ic='')=>`<div class="akc fixed">${ic}<span class="n">${t}</span><span class="t" style="color:#8d8697">${sub}</span></div>`;
 pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=knownSkills(m),sl=slotsOf(m),n=nSlots(m),SP=m.slotPos||sl;const art=m.art&&ITEMS[m.art]&&ITEMS[m.art].move;
  const spec=specOf(m);

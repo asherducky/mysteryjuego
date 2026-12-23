@@ -79,7 +79,6 @@ core/balance-spirit.js
 regions/seas.js
 ui/map-panel.js
 regions/varre-contacts.js
-ui/debug-extra.js
 ui/small-fixes.js
 ui/map-zoom.js
 ui/topbar-leads.js
@@ -98,6 +97,7 @@ ui/abilities-polish.js
 ui/bestiary-fit.js
 ui/map-world.js
 ui/map-traced.js
+ui/map-unknown.js
 art/shading-spirits.js
 art/grave-warden.js
 ui/bank.js
@@ -133,6 +133,7 @@ core/advancement.js
 regions/bounties.js
 regions/expeditions.js
 ui/home.js
+art/redraw/flowing.js
 art/redraw/install.js
 art/redraw/aura.js
 art/weapons-held.js
@@ -146,13 +147,19 @@ regions/first-potion.js
 art/places/painter.js
 art/places/areas.js
 art/places/show.js
+art/places/fight-fog.js
 art/places/town.js
 ui/town-menu.js
+ui/main-menu.js
 regions/bounty-trail.js
 regions/elites.js
 regions/tracker.js
 ui/crafting-more.js
 regions/ally-stories.js
+regions/training-passes.js
+ui/shop-cards.js
+ui/index-paths.js
+ui/motion.js
 vfx/rework/player-poses.js
 !const FXR=(()=>{
 vfx/rework/engine.js
@@ -181,5 +188,7 @@ vfx/rework/tower.js
 vfx/rework/wheel.js
 !return {MOVES,VX,VC,VB,setup,timing,begin,advance,stage};})();
 vfx/rework/play.js
+ui/tarot.js
+ui/theme.js
 vfx/weapon-showcase.js
 vfx/gallery.js

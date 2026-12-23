@@ -81,10 +81,10 @@ const _customV16=customMove;customMove=async function(a,k,tg,src,dst,tgs){const 
 const _performV16=perform;perform=async function(a,tg){if(a&&a.cdL){toast(a.n+': '+a.cdL);return;}return _performV16(a,tg);};
 const _victoryV16=victory;victory=function(){if(B&&B.loot&&actP().some(m=>m.acc==='turnbrooch'))B.loot.money=Math.round(B.loot.money*.9*12)/12;return _victoryV16();};
 // ---- training hall: styles ----
-const _pTrainV16=pTrain;pTrain=function(){const h=_pTrainV16();const here=Object.entries(STYLES).filter(([k,s])=>s.where===G.region);if(!here.length)return h;
+const _pTrainV16=pTrain;pTrain=function(){const h=_pTrainV16();const here=Object.entries(STYLES).filter(([k,s])=>s.where===G.region);if(!here.length||!hasPass())return h;
  const rows=here.map(([k,s])=>{const who=G.party.filter(m=>!m.merc);return `<div class="item"><span><b>${s.n}</b> <span class="small">· ${s.d} · ${s.moves.map(x=>SKILLS[x].n).join(', ')}</span></span><span>${who.map(m=>(m.styles||[]).includes(k)?`<span class="small">${m.name}: learned</span>`:`<button ${can(s.cost)?'':'disabled'} onclick="learnStyle('${m.id}','${k}')">${m.name} · ${cash(s.cost)}</button>`).join(' ')}</span></div>`;}).join('');
  return h+`<div class="box" style="margin-top:12px"><b>Fighting styles</b> <span class="small">· slot their moves on the Abilities page. Beyonders can use them too.</span>${rows}</div>`;};
-function learnStyle(id,k){const m=G.party.find(x=>x.id===id),s=STYLES[k];if(!m||!can(s.cost))return;G.money-=s.cost;m.styles=[...(m.styles||[]),k];if(!m.path&&(m.slots||[]).length<nSlots(m))m.slots=[...(m.slots||[]),...s.moves].slice(0,nSlots(m));save();toast(`${m.name} learned ${s.n}.`);page();}
+function learnStyle(id,k){const m=G.party.find(x=>x.id===id),s=STYLES[k];if(!m||!can(s.cost)||!hasPass())return;G.money-=s.cost;m.styles=[...(m.styles||[]),k];if(!m.path&&(m.slots||[]).length<nSlots(m))m.slots=[...(m.slots||[]),...s.moves].slice(0,nSlots(m));save();toast(`${m.name} learned ${s.n}.`);page();}
 // ---- shops ----
 const WEAPONSHOP={cane:6,leadcane:18,knuckles:8,knife:5,swordcane:28,sabre:42,revolver:24,shotgun:58};
 const CLOTHIER={greatcoat:30,vest:50,robe:40,tailcoat:36,duster:34};

@@ -50,5 +50,8 @@ Shadow Poison Flower, Grass of Madness, Weeping Infant Flower, Rotting Corpse Fl
 **Done, in the game**
 Cultist, Moon-mad Cultist, Fog Acolyte | Rogue Beyonder | Pirate, Pirate Beyonder, Pirate Admiral | Dock Thug, Smuggler, Feysac Smuggler | Feysac Deserter | Restless Corpse | Succubus | Black Domain Feudal Lord | Tris the Instigator | Elias Varre, the Parasite | The Bell-Keeper of the Grey Chorus | Hrolf the Frost-Bound | Grave Warden, The Gatekeeper
 
+## Blocky ones redrawn (Dec 22, 2026)
+Stone Giant, Vengeful Stone Spirit, Spirit World Crystal Wisp and Water of Life were stacked polygons. They are now in `src/game/art/redraw/flowing.js`, drawn with `bendy()` (smooth outlines), `vein()` and `crack()`. Use those for any new body: one connected outline first, details on top, never the same polygon repeated.
+
 ## Auras
 Bosses and everything Seq 6 and stronger have a living aura (`src/game/art/redraw/aura.js`): one line per creature in `AURAS`.

@@ -1,7 +1,7 @@
 // ======================= v55: the Amantha Mountains (Winter County, the Feysac border), Blizzard, two bosses, a 5th group rank =======================
 // wiki: the Amantha range in Winter County borders the Feysac Empire. The Evernight Goddess's church keeps its headquarters there, the Cathedral of Serenity.
 // ---- Blizzard ----
-WEATHER.blizzard={n:'Blizzard',d:'Hit −15% · Mind drains · Fire +25%'};
+WEATHER.blizzard={n:'Blizzard',d:'Your party −15% hit · Mind drains without warm clothes · Fire +25% dmg'};
 const _hitChance55=hitChance;hitChance=function(base,kind,tg,src){let c=_hitChance55(base,kind,tg,src);if(weather==='blizzard'&&src&&B&&B.P[src])c=Math.max(5,c-15);return c;};
 const FIRE55=/fire|flame|burn|match|ember/i;
 const _calc55=calc;calc=function(base,el,kind,tg,src,scale){const r=_calc55(base,el,kind,tg,src,scale);if(weather==='blizzard'&&CURSK&&SKILLS[CURSK]&&FIRE55.test(SKILLS[CURSK].n+' '+(SKILLS[CURSK].vfx||''))){r.v=Math.round(r.v*1.25);r.sub=(r.sub?r.sub+' ':'')+'+25% blizzard fire';}return r;};

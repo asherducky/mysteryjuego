@@ -3,6 +3,7 @@
 const cashTxt=cashT;
 cashT=function(soli){const p=Math.round(soli*12);const L=Math.floor(p/240),s=Math.floor(p%240/12),d=p%12;
  const f=(n,k)=>`<span style="white-space:nowrap">${n}<span style="vertical-align:-3px;margin-left:1px">${IC(k,16)}</span></span>`;
+ if(p>=BIGCASH)return f(L,'pound');
  return [L?f(L,'pound'):'',s?f(s,'soli'):'',d||(!L&&!s)?f(d,'pence'):''].filter(Boolean).join(' ');};
 const _numV19=num;num=function(k,txt,...a){if(typeof txt==='string'&&txt.includes('<'))txt=txt.replace(/<[^>]*>/g,'');return _numV19(k,txt,...a);};
 // ---- contacts: (met/total) per region, gold when complete; auto-filter to a newly met contact's region ----
