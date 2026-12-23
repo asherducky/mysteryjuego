@@ -1,5 +1,10 @@
 # Mystery Juego: Roadmap
 
+## Move balance (v1.1.1, Dec 23, 2026)
+- **Damage:** a flurry shares your strength between its hits instead of adding all of it to each one. Spirit moves that deal physical damage grow with Spirituality. Cooldown moves carry more strength, so they beat the free ones in most pathways. (`combat/cooldowns.js`)
+- **Support moves:** buffs and debuffs from moves that deal no damage last a round longer. Revealed adds 15% damage, Blinded is −30% hit. (`combat/support.js`)
+- **Fixed:** a fight froze when a returned blow (Parasitise and others) killed the last foe.
+
 ## Latest (done)
 - **Weapons:** 36 weapons drawn in the hand, each with one special unlocked at Mastery 1 (12 uses). Mastery 2 (45): +10% damage. Mastery 3 (120): special cools down a round sooner. Every bullet or pellet drawn is its own hit. Focus weapons deal Mind or spirit damage.
 - **Armour:** 16 new pieces (damage taken, Mind damage taken, dodge, thorns, starting Ward, warmth).

@@ -1339,8 +1339,12 @@ function hitChance(base,kind,tg,src){let c=base+(src&&B.P[src]?B.P[src].accB:0);
  if(weather==='fog')c-=kind==='gun'?25:15;if(weather==='rain'&&kind==='gun')c-=20;if(weather==='storm'&&kind==='gun')c-=25;
  if(isFoe(tg)&&B.E[tg].fx.revealed)c+=15;if(src&&B.P[src]&&B.P[src].fx.unlucky)c-=25;if(isFoe(tg)&&B.E[tg].dodge)c-=B.E[tg].dodge;return Math.max(5,Math.min(100,c));}
 const roll=c=>Math.random()*100<c;
+// Body moves add your strength, Spirit moves multiply by your Spirit, whatever the damage looks like when it lands.
+// hit.w is how much of your strength one hit carries (set in cooldowns.js): a flurry shares it out, a move with a cooldown gets more
+let HITW=1;
+const calcHit=(h,mul,tg,k)=>{HITW=h.w||1;try{return calc(h.base*mul,h.el,'',tg,k,h.sc);}finally{HITW=1;}};
 function calc(base,el,kind,tg,src,scale){let v=base;const sub=[];const S=src&&B.P[src];
- if(S){if(el==='phys')v+=S.phyB*(scale==='phy'?1.5:1)+S.dmgB;else v*=S.spiM;v*=S.pow||1;if(S.fx.rage){v*=1.3;sub.push('+30% rage');}}
+ if(S){if(el==='phys')v=scale==='spi'?v*S.spiM+S.dmgB*HITW:v+(S.phyB*(scale==='phy'?1.5:1)+S.dmgB)*HITW;else v*=S.spiM;v*=S.pow||1;if(S.fx.rage){v*=1.3;sub.push('+30% rage');}}
  if(el==='phys'&&weather==='rain'&&(kind==='blade'||kind==='blunt')){v*=1.2;sub.push('+20% rain');}
  if(el==='mind'&&weather==='fog'){v*=1.3;sub.push('+30% fog');}
  if(weather==='storm'){v*=1.15;sub.push('+15% storm');}
@@ -1369,6 +1373,7 @@ function applyHit(k,v){
  else if(st.mind<=0){if(wears(st,'lucid')){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)||!st.m||!st.m.path){if(isFoe(k)){st.gone=1;st.mindKill=1;}st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
   else{st.brokeR=B.round;st.fx.panic=2;st.fx.exposed=Math.max(st.fx.exposed||0,3);st.sp=Math.floor(st.sp/2);st.mind=Math.round(st.mmax*.25);num(k,'Mind Broken!',EL.mind);setTimeout(()=>num(k,'Exposed · half Spirit lost','#ff8090'),500);}}}
  if(isFoe(k)&&st.boss&&!st.fx.enraged&&st.hp>0&&st.hp<st.max/2){st.fx.enraged=1;st.moves.push('smash','roar');banner(`${st.n} loses all control!`,'#ff3040');shakeT=20;fxAura(U[k],'#ff4020',1600);}
+ if(!B.over&&(!aliveE().length||!aliveP().length))endWatch();
  render();
 }
 const ATKSP=.1; // a basic attack gives back this share of your Spirit
@@ -1379,7 +1384,7 @@ function pickSkill(i){if(!B||B.busy||B.over||!B.actor)return;const a=actorSkills
  B.sel={a,list,i:Math.max(0,start)};B.ai=i;render();}
 function moveSel(d){if(!B.sel)return;B.sel.i=(B.sel.i+d+B.sel.list.length)%B.sel.list.length;render();}
 function confirmSel(k){if(!B.sel)return;const tg=k||B.sel.list[B.sel.i];const a=B.sel.a;B.sel=null;if(isFoe(tg))B.target=tg;perform(a,tg);}
-function mkHits(h,tg,k){return Array.from({length:h.n||1},()=>{if(!roll(hitChance(h.acc,h.el==='phys'?'blade':'mind',tg,k)))return {txt:h.el==='phys'?'Miss':'Resisted'};const c=calc(h.base,h.el,'',tg,k,h.sc);return h.el==='mind'?{m:c.v,sub:c.sub}:{h:c.v,el:h.el,sub:c.sub};});}
+function mkHits(h,tg,k){return Array.from({length:h.n||1},()=>{if(!roll(hitChance(h.acc,h.el==='phys'?'blade':'mind',tg,k)))return {txt:h.el==='phys'?'Miss':'Resisted'};const c=calcHit(h,1,tg,k);return h.el==='mind'?{m:c.v,sub:c.sub}:{h:c.v,el:h.el,sub:c.sub};});}
 
 // ======================= CUSTOM VFX =======================
 const FX2=[];
@@ -1602,7 +1607,7 @@ async function enemyAct(k){
  const taunter=aliveP().find(x=>B.P[x].fx.taunt);
  const targets=M.all?aliveP():[taunter||(typeof pickTarget==='function'?pickTarget():rand(aliveP()))];if(!targets[0])return;
  const vals=targets.map(tk=>{const tp=B.P[tk];if(tp.fx.sense&&!M.all&&!M.pierce){delete tp.fx.sense;actEv(tp.m,'dodge');return {txt:'Dodged!'};}
-  const hc=(weather==='fog'?75:90)-(e.fx.blind?20:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}const c=calc(e.atk*M.m,M.el,'',tk,k);
+  const hc=(weather==='fog'?75:90)-(e.fx.blind?30:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}const c=calc(e.atk*M.m,M.el,'',tk,k);
   if(M.el==='mind')return {m:c.v,sub:c.sub};const o={h:c.v,el:'phys',sub:c.sub};if(M.mind)o.m=Math.round(e.atk*M.mind);return o;});
  if(mv==='smash'){const d=U[targets[0]];fxAura(src,'#ff3020',700);await wait(500);lungeTo(src,d,44,70);await wait(330);impact(hd(d).x,hd(d).y+60,'#ff4020',1);applyHit(targets[0],vals[0]);await wait(700);return;}
  if(mv==='roar'){anim(src,'curse',60);for(let i=0;i<3;i++)setTimeout(()=>fx2({k:'shock',x:src.x,y:src.y-90,col:'#ff5030',r0:20,r1:420,life:34,w:6}),i*150);shakeT=14;await wait(600);targets.forEach((tk,i)=>applyHit(tk,vals[i]));await wait(500);return;}
@@ -2608,7 +2613,7 @@ const _v9Round=v9Round;v9Round=function(){_v9Round();for(const [k,e] of Object.e
 const _custom=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k];
  if(a.custom==='rain'){const v=playVfx('callrain',src,src,a,[k]);await wait(v.ms*.6);weather='rain';banner('Rain','#c8d0e0');await wait(v.ms*.4);p.fx.rage=Math.max(p.fx.rage||0,2);num(k,'Rage',STATUS.rage.c);return 'done';}
  if(a.custom==='dream'){const E=B.E[tg],asleep=!!E.fx.panic;const h=mkHits(a.hit,tg,k)[0];if(asleep&&h.m){h.m*=2;h.sub=(h.sub?h.sub+' ':'')+'×2 asleep';}const v=playVfx('dreaminv',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,h);});await wait(v.ms);return 'done';}
- if(a.custom==='decrypt'){const E=B.E[tg];const v=playVfx('decrypt',src,dst,a,[tg]);await wait(v.ms);const took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard','trap'].includes(s)&&s!=='trap');for(const s of took)delete E.fx[s];E.fx.exposed=Math.max(E.fx.exposed||0,2);E.fx.revealed=Math.max(E.fx.revealed||0,1);
+ if(a.custom==='decrypt'){const E=B.E[tg];const v=playVfx('decrypt',src,dst,a,[tg]);await wait(v.ms);const took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard','trap'].includes(s)&&s!=='trap');for(const s of took)delete E.fx[s];E.fx.exposed=Math.max(E.fx.exposed||0,3);E.fx.revealed=Math.max(E.fx.revealed||0,3);
   num(tg,took.length?`Decoded: ${took.map(s=>STATUS[s].n).join(', ')}`:'Decoded','#e0e0a0');num(tg,'Exposed',STATUS.exposed.c);return 'done';}
  return _custom(a,k,tg,src,dst,tgs);};
 // ---- women's looks: their own hair and hats, a cut that doesn't read as a man's ----
@@ -3671,7 +3676,7 @@ const _customV12=customMove;customMove=async function(a,k,tg,src,dst,tgs){const 
   const v=playVfx('mirrorrec',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,el==='mind'?{m:c.v*2,sub:mv.n}:{h:c.v*2,el:'phys',sub:mv.n});});await wait(v.ms);return 'done';}
  if(a.custom==='prometh'){const E=B.E[tg],took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));for(const s of took){p.fx[s]=E.fx[s];delete E.fx[s];}
   if(took.length)setTimeout(()=>num(k,'Stole '+took.map(s=>STATUS[s].n).join(', '),'#ff8040'),900);return null;}
- if(a.custom==='theft'){p.fx.rage=Math.max(p.fx.rage||0,2);setTimeout(()=>num(k,'Rage',STATUS.rage.c),1100);return null;}
+ if(a.custom==='theft'){p.fx.rage=Math.max(p.fx.rage||0,3);setTimeout(()=>num(k,'Rage',STATUS.rage.c),1100);return null;}
  if(a.custom==='void'){const E=B.E[tg];const v=playVfx('voidseal',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.panic=1;num(tg,'Void',STATUS.panic.c);return 'done';}
  if(a.custom==='barrage'){const v=playVfx('scrollbarrage',src,dst,a,[tg]);const els=[['phys','burn','Fire'],['spirit',null,'Ice'],['spirit',null,'Lightning']];
   els.forEach(([el,st,lab],i)=>at(v.impact[i],()=>{if(!B||B.over)return;const t=B.E[tg]&&B.E[tg].hp>0?tg:aliveE()[0];if(!t)return;const h=mkHits({el,base:9,acc:100,sc:'spi'},t,k)[0];h.sub=lab;applyHit(t,h);if(st&&h.h&&B.E[t]){B.E[t].fx.bleed=2;}}));await wait(v.ms);return 'done';}
@@ -3709,7 +3714,7 @@ async function rogueSkill(k){const e=B.E[k],seq=MOBS[e.id].seq||9,P=PATHS[e.path
  const id=rand(pool),S=SKILLS[id];e.q.shift();e.q.push(rand(e.moves));
  const tgs=S.tg==='foes'?aliveP():[pickTarget()];if(!tgs[0])return true;
  const vals=tgs.map(tk=>{const tp=B.P[tk];if(tp.fx.sense&&S.tg!=='foes'){delete tp.fx.sense;actEv(tp.m,'dodge');return {txt:'Dodged!'};}
-  const hc=(weather==='fog'?75:90)-(e.fx.blind?20:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}
+  const hc=(weather==='fog'?75:90)-(e.fx.blind?30:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}
   const el=S.hit.el==='mind'?'mind':S.hit.el,c=calc(e.atk*1.1*(S.hit.base/12)*(S.tg==='foes'?.8:1),el,'',tk,k);return el==='mind'?{m:c.v,sub:S.n}:{h:c.v,el,sub:S.n};});
  num(k,S.n,P.eye);await wait(350);const v=playVfx(S.vfx,U[k],U[tgs[0]],S,tgs);const times=v.impact||[v.ms*.6];
  tgs.forEach((t,i)=>at(times[0]+i*60,()=>{if(B&&!B.over)applyHit(t,vals[i]);}));await wait(v.ms);
@@ -4069,7 +4074,7 @@ const ADD={fool:[[2,'flamejump','dmgtransfer','illusion2']],red:[[2,'firearmor',
 for(const [p,L] of Object.entries(ADD))for(const [i,...ids] of L){const a=PATHS[p].sk[i];for(const id of ids)if(!a.includes(id))a.push(id);}
 const _customV15=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k];
  if(a.custom==='selfst'){p.fx[a.selfSt.k]=Math.max(p.fx[a.selfSt.k]||0,a.selfSt.v);setTimeout(()=>num(k,STATUS[a.selfSt.k].n,STATUS[a.selfSt.k].c),900);return null;}
- if(a.custom==='interfere'){const E=B.E[tg];const v=playVfx('interfere',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.blind=Math.max(E.fx.blind||0,2);num(tg,'Interfered · Blinded',STATUS.blind.c);return 'done';}
+ if(a.custom==='interfere'){const E=B.E[tg];const v=playVfx('interfere',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.blind=Math.max(E.fx.blind||0,3);num(tg,'Interfered · Blinded',STATUS.blind.c);return 'done';}
  if(a.custom==='distort'){const E=B.E[tg],map={ward:'exposed',guard:'exposed',rage:'weak',enraged:'weak',sense:'blind'},did=[];for(const [b,w] of Object.entries(map))if(E.fx[b]){delete E.fx[b];E.fx[w]=Math.max(E.fx[w]||0,2);did.push(STATUS[w].n);}
   if(did.length)setTimeout(()=>num(tg,'Distorted: '+[...new Set(did)].join(', '),'#8ab0a0'),1000);return null;}
  return _customV15(a,k,tg,src,dst,tgs);};
@@ -5846,7 +5851,7 @@ const _custom53=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
   if(E.hp<E.max*.25&&!E.boss){applyHit(tg,{h:E.hp,el:'phys',sub:'reaped'});num(tg,'Reaped','#ff6040');}
   else{const c=calc(18,'phys','blade',tg,k,'phy');const mul=E.boss&&E.hp<E.max*.25?3:1;applyHit(tg,{h:c.v*mul,el:'phys',sub:mul>1?'×3 reaping':c.sub});if(dz5(tg)){E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+1);num(tg,'Weak Point',STATUS.weakpt.c);}}
   await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='weakinv'){const v=await fx('weakinv');await wait(v.ms);if(!dz5(tg))return 'done';E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+3);E.fx.revealed=Math.max(E.fx.revealed||0,2);num(tg,`Weak Point ×${E.fx.weakpt}`,STATUS.weakpt.c);return 'done';}
+ if(a.custom==='weakinv'){const v=await fx('weakinv');await wait(v.ms);if(!dz5(tg))return 'done';E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+3);E.fx.revealed=Math.max(E.fx.revealed||0,3);num(tg,`Weak Point ×${E.fx.weakpt}`,STATUS.weakpt.c);return 'done';}
  if(a.custom==='dreamwalk'){const v=await fx('dreamwalk');await wait(500);let mine=Math.round(p.mind*.4+p.spiM*20),theirs=E.mind;banner('The dream','#a080e0');
   for(let i=0;i<3&&dz5(tg);i++){const hit=calc(14,'mind','',tg,k).v,back=Math.round(E.atk*.8);theirs-=hit;mine-=back;
    applyHit(tg,{m:hit,sub:'dream'});await wait(380);p.mind=Math.max(1,p.mind-back);num(k,'-'+back,EL.mind,'dream');await wait(380);if(theirs<=0)break;}
@@ -5876,7 +5881,7 @@ const _custom53=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  if(a.custom==='starpillar'){const n=p.fx.stars||0;delete p.fx.stars;a._stars=n;const v=await fx('starpillar');await wait(v.impact[0]);
   for(const t of aliveE()){const c=calc(7*(1+n),'spirit','',t,k);applyHit(t,{h:c.v,el:'spirit',sub:n?`${n} stars`:'no stars'});if(n>=3&&dz5(t)&&Math.random()<.6){B.E[t].fx.panic=Math.max(B.E[t].fx.panic||0,1);num(t,'Starlight Cage',STATUS.panic.c);}}
   await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='predict'){for(const x of aliveP())B.P[x].fx.foresight=2;for(const t of aliveE())B.E[t].fx.revealed=Math.max(B.E[t].fx.revealed||0,2);const v=await fx('predict');num(k,'Foresight',STATUS.foresight.c);await wait(v.ms);return 'done';}
+ if(a.custom==='predict'){for(const x of aliveP())B.P[x].fx.foresight=2;for(const t of aliveE())B.E[t].fx.revealed=Math.max(B.E[t].fx.revealed||0,3);const v=await fx('predict');num(k,'Foresight',STATUS.foresight.c);await wait(v.ms);return 'done';}
  if(a.custom==='graze'){const v=await fx('graze');await wait(v.impact[0]);if(!dz5(tg))return 'done';
   if(E.hp<=E.max*.3&&!E.boss){const mv=E.moves.filter(x=>MOVES[x]&&!MOVES[x].self).sort((x,y)=>(MOVES[y].m||1)-(MOVES[x].m||1))[0]||'strike';G.graze=G.graze||{};G.graze[p.m.id]={mv,from:E.n};
    applyHit(tg,{h:E.hp,el:'spirit',sub:'grazed'});num(k,'Soul: '+(MOVES[mv]||MOVES.strike).n,'#c02838');p.hp=Math.min(p.max,p.hp+Math.round(p.max*.15));save();}
@@ -7184,12 +7189,12 @@ const _custom59=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  if(a.custom==='wrath'){for(const s of ['panic','weak','blind'])delete p.fx[s];if(p.m.path==='tyrant')p.fx.grudge=Math.min(5,(p.fx.grudge||0)+2);return null;}
  if(a.custom==='ragingblow'){const n=p.fx.grudge||0;delete p.fx.grudge;const hits=mkHits({...a.hit,acc:n>=3?100:a.hit.acc},tg,k);if(n)for(const h of hits)if(h.h){h.h=Math.round(h.h*(1+.2*n));h.sub=(h.sub?h.sub+' ':'')+`+${20*n}% grudge`;}
   const v=playVfx('raging',src,dst,a,tgs),t=(v.impact||[v.ms*.6])[0];if(v.q){queue(tg,hits);await wait(v.ms);return 'done';}await wait(t);if(B&&!B.over)hits.forEach(h=>applyHit(tg,h));await wait(v.ms-t);return 'done';}
- if(a.custom==='rain'){const v=playVfx('callrain',src,src,a,[k]);await wait(v.ms*.6);weather='rain';banner('Rain','#c8d0e0');for(const x of aliveP()){const Q=B.P[x],g=W_(9);Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'rain');}p.fx.rage=Math.max(p.fx.rage||0,2);render();await wait(v.ms*.4);return 'done';}
+ if(a.custom==='rain'){const v=playVfx('callrain',src,src,a,[k]);await wait(v.ms*.6);weather='rain';banner('Rain','#c8d0e0');for(const x of aliveP()){const Q=B.P[x],g=W_(9);Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'rain');}p.fx.rage=Math.max(p.fx.rage||0,3);render();await wait(v.ms*.4);return 'done';}
  if(a.custom==='azurewave'){p.fx.taunt=Math.max(p.fx.taunt||0,2);return null;}
  if(a.custom==='galestep'){p.fx.taunt=Math.max(p.fx.taunt||0,2);p.fx.sense=1;return null;}
  if(a.custom==='oceansong'){const r=await _custom59(a,k,tg,src,dst,tgs);if(p.fx.songwar){p.fx.taunt=Math.max(p.fx.taunt||0,2);num(k,'Provoking',STATUS.taunt.c);}return r;}
- if(a.custom==='rageroar'){const v=playVfx('rageroar',src,dst,a,tgs);await wait(v.impact[0]);p.fx.taunt=2;p.fx.rage=Math.max(p.fx.rage||0,2);for(const t of aliveE()){B.E[t].fx.weak=Math.max(B.E[t].fx.weak||0,1);}num(k,'Provoking',STATUS.taunt.c);await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='stormwall'){for(const x of aliveP())ward(B.P[x],12);for(const t of aliveE())B.E[t].fx.blind=Math.max(B.E[t].fx.blind||0,1);p.fx.taunt=2;const v=playVfx('stormwall',src,dst,a,tgs);num(k,'Provoking',STATUS.taunt.c);await wait(v.ms);return 'done';}
+ if(a.custom==='rageroar'){const v=playVfx('rageroar',src,dst,a,tgs);await wait(v.impact[0]);p.fx.taunt=2;p.fx.rage=Math.max(p.fx.rage||0,3);for(const t of aliveE()){B.E[t].fx.weak=Math.max(B.E[t].fx.weak||0,2);}num(k,'Provoking',STATUS.taunt.c);await wait(v.ms-v.impact[0]);return 'done';}
+ if(a.custom==='stormwall'){for(const x of aliveP())ward(B.P[x],12);for(const t of aliveE())B.E[t].fx.blind=Math.max(B.E[t].fx.blind||0,2);p.fx.taunt=2;const v=playVfx('stormwall',src,dst,a,tgs);num(k,'Provoking',STATUS.taunt.c);await wait(v.ms);return 'done';}
  if(a.custom==='breakwater'){p.fx.taunt=3;p.fx.breakwater=3;ward(p,30);const v=playVfx('breakwater',src,src,a,[k]);num(k,'Water Curtain',STATUS.breakwater.c);await wait(v.ms);return 'done';}
  return _custom59(a,k,tg,src,dst,tgs);};
 const _playVfx59=playVfx;playVfx=function(kind,src,dst,a,tgs){if(!src)return _playVfx59(kind,src,dst,a,tgs);const bs=bodyOf(src),hs=hd(src),f=faceOf(src);
@@ -7439,15 +7444,15 @@ const STRAIN={shroom:['Mushroom Bull','#c0a0e0'],thorn:['Thorn Bull','#c08040'],
 const _customL6=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.custom!=='l6')return _customL6(a,k,tg,src,dst,tgs);const p=B.P[k],E=B.E[tg],id=a.id,W=n=>Math.round(n*fixOf(p));
  const show=async(s=src,d=dst,t=tgs)=>{const v=playVfx(id,s,d,a,t);await wait(v.ms);return v;},ok=t=>B&&!B.over&&B.E[t]&&B.E[t].hp>0;
  if(id==='tamebeast'||id==='crossbreed'){const s=id==='crossbreed'?rand(Object.keys(STRAIN)):null;p.strain=s;p.fx.beast=4;p.beastD=calc(s==='thorn'?15:11,'phys','',aliveE()[0],k,'spi').v;await show(src,src,[k]);num(k,s?STRAIN[s][0]:'A beast at your side',s?STRAIN[s][1]:STATUS.beast.c);return 'done';}
- if(id==='beastgaze'){await show();if(ok(tg)){const b=isBeast(E.id);E.fx.weak=Math.max(E.fx.weak||0,1);if(b&&!E.boss||Math.random()<.45){E.fx.panic=1;num(tg,b?'Cowed':'Frozen in place',STATUS.panic.c);}else num(tg,'Resisted','#9a96a4');}return 'done';}
+ if(id==='beastgaze'){await show();if(ok(tg)){const b=isBeast(E.id);E.fx.weak=Math.max(E.fx.weak||0,2);if(b&&!E.boss||Math.random()<.45){E.fx.panic=1;num(tg,b?'Cowed':'Frozen in place',STATUS.panic.c);}else num(tg,'Resisted','#9a96a4');}return 'done';}
  if(id==='profelixir'||id==='treatment'){tgs.forEach(curePick);return null;}
  if(id==='fullmoon'){await show(src,src,[k]);p.fx.moonlit=4;num(k,'Full Moon',STATUS.moonlit.c);return 'done';}
  if(id==='moonflash'){p.fx.sense=1;return null;}
- if(id==='swampcall'){await show();for(const t of tgs)if(ok(t)){slow6(t);B.E[t].fx.exposed=Math.max(B.E[t].fx.exposed||0,2);if(Math.random()<.3){B.E[t].fx.panic=1;num(t,'Sinking',STATUS.panic.c);}}return 'done';}
+ if(id==='swampcall'){await show();for(const t of tgs)if(ok(t)){slow6(t);B.E[t].fx.exposed=Math.max(B.E[t].fx.exposed||0,3);if(Math.random()<.3){B.E[t].fx.panic=1;num(t,'Sinking',STATUS.panic.c);}}return 'done';}
  if(id==='temperance'){await show(src,src,[k]);p.fx.guard=1;addFx(k,'binds',2,5);return 'done';}
- if(id==='slowpress'){await show();if(ok(tg)){slow6(tg);E.fx.exposed=Math.max(E.fx.exposed||0,2);num(tg,STATUS.exposed.n,STATUS.exposed.c);}return 'done';}
+ if(id==='slowpress'){await show();if(ok(tg)){slow6(tg);E.fx.exposed=Math.max(E.fx.exposed||0,3);num(tg,STATUS.exposed.n,STATUS.exposed.c);}return 'done';}
  if(id==='worddie'){const v=playVfx(id,src,dst,a,[tg]),h=mkHits(a.hit,tg,k)[0],t0=(v.impact||[v.ms*.6])[0];await wait(t0);if(ok(tg)){applyHit(tg,h);if(ok(tg)&&!E.boss&&!h.txt&&E.hp<E.max*.2){num(tg,'Die.','#ff3040');applyHit(tg,{h:E.hp,el:'spirit',sub:'as told'});}}await wait(v.ms-t0);return 'done';}
- if(id==='ratiocinate'||id==='analysis'){await show();if(ok(tg)){if(id==='analysis')E.fx.weak=Math.max(E.fx.weak||0,2);else E.fx.revealed=Math.max(E.fx.revealed||0,3);addFx(tg,'weakpt',2,5);}return 'done';}
+ if(id==='ratiocinate'||id==='analysis'){await show();if(ok(tg)){if(id==='analysis')E.fx.weak=Math.max(E.fx.weak||0,3);else E.fx.revealed=Math.max(E.fx.revealed||0,3);addFx(tg,'weakpt',2,5);}return 'done';}
  if(id==='reconstruct'){const v=playVfx(id,src,dst,a,[tg]),t0=(v.impact||[v.ms*.6])[0],d=(E._t6||0)+(E._t6b||0);await wait(t0);if(ok(tg))applyHit(tg,{h:Math.max(calc(6,'spirit','',tg,k,'spi').v,Math.round(d*(E.boss?.3:.45))),el:'spirit',sub:'it happens again',dot:1});await wait(v.ms-t0);return 'done';}
  if(id==='imitation'){const M=MOVES[E&&E.q&&E.q[0]]||MOVES.strike,el=M.el==='mind'?'mind':M.el==='phys'||!M.el?'phys':'spirit',v=playVfx(id,src,dst,a,[tg]),t0=(v.impact||[v.ms*.6])[0];num(k,'Imitation: '+M.n,'#d8e4f0');await wait(t0);if(ok(tg))applyHit(tg,mkHits({el,base:22,acc:100,sc:'spi'},tg,k)[0]);await wait(v.ms-t0);return 'done';}
  if(id==='danintuit'){await show(src,src,[k]);p.fx.sense=1;addFx(k,'luck',1,5);return 'done';}
@@ -9699,12 +9704,11 @@ const _calcB2=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcB2(base
  if(SUNHIT.has(CURSK)){const n=CURSK==='holylight'?p._dl||0:p.fx.daylight||0;if(n)up(1+.1*n,`+${10*n}% daylight`);}
  if(DEATHHIT.has(CURSK)&&E.fx.grave)up(1+.15*E.fx.grave,`+${15*E.fx.grave}% grave`);
  if((CURSK==='dawnsword'||CURSK==='giantstr')&&p.fx.ward>0){const w=Math.round(p.fx.ward*.5);r.v+=w;r.sub=(r.sub?r.sub+' ':'')+`+${w} ward`;}
- if(CURSK==='pugcombo')r.v=Math.round(r.v*.6);if(CURSK==='dooruppercut')r.v=Math.round(r.v*.7);
- if(CURSK==='doorbarrage'){r.v=Math.round(r.v*.2);if(p.fx.doors)up(1+.25*p.fx.doors,`+${25*p.fx.doors}% doors`);if(E.fx.panic)up(1.3,'+30% dazed');}return r;};
+ if(CURSK==='doorbarrage'){if(p.fx.doors)up(1+.25*p.fx.doors,`+${25*p.fx.doors}% doors`);if(E.fx.panic)up(1.3,'+30% dazed');}return r;};
 const digGrave=(tg,n)=>{const E=B&&B.E[tg];if(!E||E.hp<=0||E.gone)return;E.fx.grave=Math.min(3,(E.fx.grave||0)+n);num(tg,`Grave ×${E.fx.grave}`,STATUS.grave.c);};
 const _customB2=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k],c=a&&a.custom;
  if(c==='dooruppercut'){addDoor(k);return null;}
- if(c==='doorbarrage'){const hs=mkHits(a.hit,tg,k),L=hs[hs.length-1],E=B.E[tg];if(L.h){L.h=Math.round(L.h*3.4);L.sub=(L.sub?L.sub+' ':'')+'from above';}const v=playVfx('doorbarrage',src,dst,a,[tg]),T=v.impact||[v.ms*.6];hs.forEach((h,i)=>at(T[Math.min(i,T.length-1)]+(T.length<2?i*60:0),()=>{if(B&&!B.over&&E&&E.hp>0)applyHit(tg,h);}));await wait(v.ms);return 'done';}
+ if(c==='doorbarrage'){const hs=mkHits(a.hit,tg,k),L=hs[hs.length-1],E=B.E[tg];if(L.h){L.h=Math.round(L.h*2.5);L.sub=(L.sub?L.sub+' ':'')+'from above';}const v=playVfx('doorbarrage',src,dst,a,[tg]),T=v.impact||[v.ms*.6];hs.forEach((h,i)=>at(T[Math.min(i,T.length-1)]+(T.length<2?i*60:0),()=>{if(B&&!B.over&&E&&E.hp>0)applyHit(tg,h);}));await wait(v.ms);return 'done';}
  if(c==='releasespirits'&&p.fx.spirits>0){const n=p.fx.spirits;delete p.fx.spirits;globalThis.FXN=n;const v=playVfx('releasespirits',src,dst,a,tgs),T=v.impact||[v.ms*.6];for(let i=0;i<n;i++)at(T[Math.min(i,T.length-1)]+(T.length<2?i*90:0),()=>{if(!B||B.over)return;let t=tgs[i%tgs.length];if(!t||!B.E[t]||B.E[t].hp<=0)t=aliveE()[0];if(t)applyHit(t,{h:calc(10,'spirit','',t,k).v,el:'spirit',sub:'spirit'});});await wait(v.ms);return 'done';}
  return _customB2(a,k,tg,src,dst,tgs);};
 const _performB2=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.P[k],id=a&&a.id;if(!p)return _performB2(a,tg);
@@ -9799,7 +9803,7 @@ const _calcB3=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcB3(base
  if(MULTI[CURSK])r.v=Math.max(1,Math.round(r.v*MULTI[CURSK][1]));if(LAWHIT.has(CURSK)&&E.fx.jurisd)up(1.25,'+25% jurisdiction');return r;};
 const _customB3=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.custom!=='appraise')return _customB3(a,k,tg,src,dst,tgs);
  const E=B.E[tg],v=playVfx('appraise',src,dst,a,[tg]);await wait(v.ms);if(!E||E.hp<=0)return 'done';const took=['ward','rage','enraged','sense','guard'].filter(s=>E.fx[s]);for(const s of took)delete E.fx[s];
- E.fx.exposed=Math.max(E.fx.exposed||0,2);E.fx.revealed=Math.max(E.fx.revealed||0,1);num(tg,took.length?`Struck off: ${took.map(s=>STATUS[s].n).join(', ')}`:'Exposed',STATUS.exposed.c);return 'done';};
+ E.fx.exposed=Math.max(E.fx.exposed||0,3);E.fx.revealed=Math.max(E.fx.revealed||0,3);num(tg,took.length?`Struck off: ${took.map(s=>STATUS[s].n).join(', ')}`:'Exposed',STATUS.exposed.c);return 'done';};
 const HERMITSK=new Set(PATHS.hermit.sk.flat());
 const _performB3=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.P[k],id=a&&a.id;if(!p)return _performB3(a,tg);
  if(HERMITSK.has(id)){if(p._lastSp===id)delete p.fx.insight;else if(p._lastSp)p.fx.insight=Math.min(4,(p.fx.insight||0)+1);p._lastSp=id;if(p.fx.insight)num(k,`Insight ×${p.fx.insight}`,STATUS.insight.c);}
@@ -9826,7 +9830,7 @@ const S1FORM={tyrant:1,death:1,sun:1,red:1,giant:1};
 const s1Up=x=>B&&!B.over&&B.E[x]&&B.E[x].hp>0&&!B.E[x].gone;
 // plays the effect, spreads the damage over its impacts, then runs fn on each target still standing
 async function s1Hit(a,k,T,src,dst,mul,fn){const v=playVfx(a.vfx,src,dst,a,T),I=v.impact&&v.impact.length?v.impact:[v.ms*.6],n=I.length;let was=0,sum=0;
- for(let i=0;i<n;i++){await wait(Math.max(1,I[i]-was));was=I[i];const last=i===n-1,sh=n===1?1:last?.4:.6/(n-1);for(const x of T)if(s1Up(x)){const q=calc(a.hit.base*mul,a.hit.el,'',x,k,a.hit.sc),h=Math.max(1,Math.round(q.v*sh));sum+=h;applyHit(x,{h,el:a.hit.el,sub:last?q.sub:''});if(last&&fn&&s1Up(x))fn(x,B.E[x]);}}
+ for(let i=0;i<n;i++){await wait(Math.max(1,I[i]-was));was=I[i];const last=i===n-1,sh=n===1?1:last?.4:.6/(n-1);for(const x of T)if(s1Up(x)){const q=calcHit(a.hit,mul,x,k),h=Math.max(1,Math.round(q.v*sh));sum+=h;applyHit(x,{h,el:a.hit.el,sub:last?q.sub:''});if(last&&fn&&s1Up(x))fn(x,B.E[x]);}}
  await wait(Math.max(1,v.ms-was));return sum;}
 const _customS1=customMove;customMove=async function(a,k,tg,src,dst,tgs){const c=a&&a.custom,P=B.P[k];
  if(c==='mythform'&&S1FORM[P.m.path]){const id='form_'+P.m.path,v=playVfx(id,src,src,{...a,id,vfx:id},[k]);await wait(v.ms*.42);P.formed=1;P.fx.mythic=FORMR+1;num(k,FORM4[P.m.path].n,'#ffe0a0');await wait(v.ms*.58);return 'done';}
@@ -10009,9 +10013,8 @@ const _v9RoundS4b=v9Round;v9Round=function(){_v9RoundS4b();if(!B||B.over)return;
  for(const [k,p] of Object.entries(B.P)){if(p.fx.misfield){if(p.hp>0)for(const x of aliveE()){B.E[x].fx.unlucky=Math.max(B.E[x].fx.unlucky||0,2);const u=U[x];if(u){const h=hd(u);for(let i=0;i<3;i++)fx2({k:'debris',x:h.x+(i-1)*14,y:h.y-70-i*12,vx:0,vy:4,life:26,col:i%2?'#a06a50':'#b0b8d8',s:6});}applyHit(x,{h:calc(16,'phys','',x,k,'spi').v,el:'phys',sub:rand(ACCID),dot:1});}dn(p,'misfield');}dn(p,'blessed4');}
  for(const [x,e] of Object.entries(B.E)){if(e.fx.swamped){if(s1Up(x)&&B.P[e.swampOf]){const u=U[x];if(u)for(let i=0;i<8;i++)fx2({k:'ember',x:u.x+(Math.random()-.5)*60,y:u.y-4,vx:0,vy:-1-Math.random()*2,life:28,col:i%2?'#e0ff90':'#80d030'});applyHit(x,{h:calc(8,'spirit','',x,e.swampOf,'spi').v,el:'spirit',sub:'acid',dot:1});}dn(e,'swamped');}
   for(const f of ['bonded','imperative','greed'])dn(e,f);}};
-// a slow hit (an echo, a burn, a returned blow) can finish the fight while the game is waiting for you: notice, and end it
+// a slow hit (an echo, a burn, a returned blow) can finish the fight while the game is waiting for you: notice, and end it (called from the bottom of applyHit in battle.js, where every hit ends up)
 let endT=0;const endWatch=()=>{if(endT||!B||B.over)return;const o=B;let n=0;const go=()=>{endT=0;if(B!==o||o.over||aliveE().length&&aliveP().length)return;if(o.busy&&n++<20){endT=setTimeout(go,300);return;}checkEnd();};endT=setTimeout(go,450);};
-const _applyHitEnd=applyHit;applyHit=function(k,v){const r=_applyHitEnd.apply(this,arguments);if(B&&!B.over&&(!aliveE().length||!aliveP().length))endWatch();return r;};
 // ======================= CRAFTING: potions, supplies and armour in one place =======================
 // ---- supplies you can only make yourself ----
 Object.assign(MATS,{
@@ -10807,7 +10810,7 @@ body #title .svw{justify-content:flex-start;margin:0;gap:12px;max-width:none}bod
 body #title .mver{position:fixed;right:20px;bottom:14px;font-size:14px;color:#c4baa8;text-shadow:0 1px 2px #000,0 0 8px #000}
 @media(max-width:700px){body #title .mshade{background:#0c0d1099}}`;document.head.appendChild(st);}
 // the version shown on the menu. Raise it for each release and tag the commit with the same number
-const GAMEVER='1.1';
+const GAMEVER='1.1.1';
 let TMENU='main',MENUPIC=null,MENURAF=0;
 const MNW=480,MNH=270;
 function menuPic(){if(MENUPIC)return MENUPIC;const g=214,p=PlacePainter(MNW,MNH,g,4242),smoke=[];
@@ -14335,6 +14338,36 @@ for(const p in PATHS)(PATHS[p].sk||[]).forEach((L,i)=>(L||[]).forEach(id=>{const
 for(const p in FORM4){const id=FORM4[p].mv;SKILLS[id].cd=id in COOLX?COOLX[id]:2;COOLS.add(id);}
 const _performCd=perform;perform=function(a,tg){const p=B&&B.P[B.actor],rd=B&&B.round,go=p&&a&&!a.cdL&&!B.busy&&COOLS.has(a.id);
  if(go){p.cdn=p.cdn||{};p.cdn[a.id]=Math.max(p.cdn[a.id]||0,rd+SKILLS[a.id].cd);}return _performCd(a,tg);};
+// ---- a move with a cooldown should beat the ones you can press every round ----
+for(const [id,b] of Object.entries({airbullet:19,flamejump:9}))SKILLS[id].hit.base=b;
+for(const [id,m] of Object.entries({blazingspear:1.6,fireball:1.25,fireravens:1.4,windblades:1.4,waterwhip:1.4,widowsilk:1.6,blackflame:1.4,icespear:1.4,plantsnare:1.2,nitro:1.15,torture:1.6,darkhorror:1.8,wraithpossess:1.5,cursepull:1.2,fleshcull:.72,longnight:.85})){const h=SKILLS[id].hit;h.base=Math.round(h.base*m);}
+
+// ---- how much of your strength each hit of a move carries: a flurry shares it between its hits, and a move you have to wait for hits harder ----
+for(const p in PATHS)for(const id of [...(PATHS[p].sk||[]).flat(),FORM4[p]&&FORM4[p].mv]){const a=SKILLS[id],h=a&&a.hit;if(!h||h.el!=='phys')continue;
+ const n=h.n||1,c=a.cd||0;h.w=(c>=3?2:c?1.5:1)*(n>1?1.15:1)/n;}
+// ======================= buffs and debuffs worth a turn =======================
+// A status loses a round at the end of the round it was cast in, so "1 round" was often over before anyone could use it.
+// Moves that deal no damage get one round more (Revealed: at least 3). Riders on attacks stay as they were.
+const SUPNAME={exposed:'Exposed',revealed:'Revealed',blind:'Blinded',weak:'Weakened',rage:'Rage'};
+const supLonger=(k,v)=>k==='revealed'?Math.max(3,v+1):k==='weak'?Math.max(v,Math.min(3,v+1)):v+1;
+for(const p in PATHS)for(const id of (PATHS[p].sk||[]).flat()){const a=SKILLS[id];if(!a||a.hit||a._sup)continue;a._sup=1;
+ for(const f of ['st','also'])if(a[f]&&SUPNAME[a[f].k])a[f]={...a[f],v:supLonger(a[f].k,a[f].v)};}
+SKILLS.illusion2.sp=5;SKILLS.illusion2.st={k:'blind',v:3};   // the same bargain as Door's Flash
+// the words say what the numbers do
+for(const [id,ls] of Object.entries({
+ track:[['Exposed 2','Exposed 3']],observe:[['weak point exposed','Revealed 3, Exposed 2']],weakspot:[['Exposed 2','Exposed 3']],pry:[['Exposed 1','Exposed 2'],['Revealed 3','Revealed 4']],
+ crystalball:[['Revealed 2, Exposed 1','Revealed 3, Exposed 2']],undeadlore:[['Revealed 2, Exposed 2','Revealed 3, Exposed 3']],recognize:[['Revealed 3, Exposed 2','Revealed 4, Exposed 3']],deathmark:[['Exposed 3, Weakened 2','Exposed 4, Weakened 3']],
+ disarm:[['exposed 1','Exposed 2']],nightwatch:[['Revealed 1','Revealed 3']],darkvision:[['Revealed 3','Revealed 4']],recall:[['Revealed 2','Revealed 3']],aurasense:[['Revealed 2','Revealed 3']],superobs:[['Revealed 3','Revealed 4']],
+ vision:[['See its next moves · +15% hit on it','Revealed 3: see its next moves, and your party hits it more often and 15% harder']],
+ illusion2:[['Blinded 1','Blinded 3']],flash:[['Blinded 2','Blinded 3']],interfere:[['Blinded 2','Blinded 3']],stormwall:[['Blinded 1','Blinded 2']],
+ eloquence:[['Weakened 2','Weakened 3']],bribeweak:[['Weakened 2','Weakened 3']],order:[['Weakened 1','Weakened 2']],conspiracy:[['Exposed 2, Revealed 2','Exposed 3, Revealed 3']],weakinv:[['revealed 2','Revealed 3']],rageroar:[['Weakened 1','Weakened 2'],['Rage 2','Rage 3']],beastgaze:[['Weakened 1','Weakened 2']],analysis:[['Weakened 2','Weakened 3']],
+ slowpress:[['exposed 2','Exposed 3']],swampcall:[['exposed 2','Exposed 3']],decrypt:[['Exposed 2','Exposed 3']],appraise:[['Exposed 2, Revealed 1','Exposed 3, Revealed 3']],
+ fury:[['Rage 3','Rage 4']],callrain:[['Rage 2','Rage 3']],theftstr:[['Rage 2','Rage 3']],shadowhide:[['Rage 1','Rage 2']],scholarguard:[['Rage 1','Rage 2']],moontonic:[['Rage 2','Rage 3']],
+ courage:[['for 2 rounds','for 3 rounds']],holyoath:[['damage 3 rounds','damage 4 rounds']],notarize:[['Rage 2','Rage 3']],overclock:[['Rage 2','Rage 3']],predict:[['Revealed 2','Revealed 3']]}))
+ for(const [x,y] of ls){const a=SKILLS[id];if(!a.d.includes(x))console.warn('support text',id,a.d);a.d=a.d.replace(x,y);}
+STATUS.revealed.d='Next moves visible. Your party hits it 15% more often, and 15% harder.';STATUS.blind.d='−30% hit.';
+const _calcSup=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcSup(base,el,kind,tg,src,scale);
+ if(B&&B.P[src]&&B.E[tg]&&B.E[tg].fx.revealed){r.v=Math.max(1,Math.round(r.v*1.15));r.sub=(r.sub?r.sub+' ':'')+'+15% revealed';}return r;};
 // ======================= who may travel where, by the best Sequence in the active party =======================
 const RSEQ={sea:8,bayam:8,amantha:7,berserk:5,balam:5};
 const bestSeq=()=>Math.min(10,...actP().filter(m=>!m.merc).map(seqOf));

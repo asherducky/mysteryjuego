@@ -29,7 +29,7 @@ async function rogueSkill(k){const e=B.E[k],seq=MOBS[e.id].seq||9,P=PATHS[e.path
  const id=rand(pool),S=SKILLS[id];e.q.shift();e.q.push(rand(e.moves));
  const tgs=S.tg==='foes'?aliveP():[pickTarget()];if(!tgs[0])return true;
  const vals=tgs.map(tk=>{const tp=B.P[tk];if(tp.fx.sense&&S.tg!=='foes'){delete tp.fx.sense;actEv(tp.m,'dodge');return {txt:'Dodged!'};}
-  const hc=(weather==='fog'?75:90)-(e.fx.blind?20:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}
+  const hc=(weather==='fog'?75:90)-(e.fx.blind?30:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}
   const el=S.hit.el==='mind'?'mind':S.hit.el,c=calc(e.atk*1.1*(S.hit.base/12)*(S.tg==='foes'?.8:1),el,'',tk,k);return el==='mind'?{m:c.v,sub:S.n}:{h:c.v,el,sub:S.n};});
  num(k,S.n,P.eye);await wait(350);const v=playVfx(S.vfx,U[k],U[tgs[0]],S,tgs);const times=v.impact||[v.ms*.6];
  tgs.forEach((t,i)=>at(times[0]+i*60,()=>{if(B&&!B.over)applyHit(t,vals[i]);}));await wait(v.ms);

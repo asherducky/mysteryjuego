@@ -62,12 +62,11 @@ const _calcB2=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcB2(base
  if(SUNHIT.has(CURSK)){const n=CURSK==='holylight'?p._dl||0:p.fx.daylight||0;if(n)up(1+.1*n,`+${10*n}% daylight`);}
  if(DEATHHIT.has(CURSK)&&E.fx.grave)up(1+.15*E.fx.grave,`+${15*E.fx.grave}% grave`);
  if((CURSK==='dawnsword'||CURSK==='giantstr')&&p.fx.ward>0){const w=Math.round(p.fx.ward*.5);r.v+=w;r.sub=(r.sub?r.sub+' ':'')+`+${w} ward`;}
- if(CURSK==='pugcombo')r.v=Math.round(r.v*.6);if(CURSK==='dooruppercut')r.v=Math.round(r.v*.7);
- if(CURSK==='doorbarrage'){r.v=Math.round(r.v*.2);if(p.fx.doors)up(1+.25*p.fx.doors,`+${25*p.fx.doors}% doors`);if(E.fx.panic)up(1.3,'+30% dazed');}return r;};
+ if(CURSK==='doorbarrage'){if(p.fx.doors)up(1+.25*p.fx.doors,`+${25*p.fx.doors}% doors`);if(E.fx.panic)up(1.3,'+30% dazed');}return r;};
 const digGrave=(tg,n)=>{const E=B&&B.E[tg];if(!E||E.hp<=0||E.gone)return;E.fx.grave=Math.min(3,(E.fx.grave||0)+n);num(tg,`Grave ×${E.fx.grave}`,STATUS.grave.c);};
 const _customB2=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k],c=a&&a.custom;
  if(c==='dooruppercut'){addDoor(k);return null;}
- if(c==='doorbarrage'){const hs=mkHits(a.hit,tg,k),L=hs[hs.length-1],E=B.E[tg];if(L.h){L.h=Math.round(L.h*3.4);L.sub=(L.sub?L.sub+' ':'')+'from above';}const v=playVfx('doorbarrage',src,dst,a,[tg]),T=v.impact||[v.ms*.6];hs.forEach((h,i)=>at(T[Math.min(i,T.length-1)]+(T.length<2?i*60:0),()=>{if(B&&!B.over&&E&&E.hp>0)applyHit(tg,h);}));await wait(v.ms);return 'done';}
+ if(c==='doorbarrage'){const hs=mkHits(a.hit,tg,k),L=hs[hs.length-1],E=B.E[tg];if(L.h){L.h=Math.round(L.h*2.5);L.sub=(L.sub?L.sub+' ':'')+'from above';}const v=playVfx('doorbarrage',src,dst,a,[tg]),T=v.impact||[v.ms*.6];hs.forEach((h,i)=>at(T[Math.min(i,T.length-1)]+(T.length<2?i*60:0),()=>{if(B&&!B.over&&E&&E.hp>0)applyHit(tg,h);}));await wait(v.ms);return 'done';}
  if(c==='releasespirits'&&p.fx.spirits>0){const n=p.fx.spirits;delete p.fx.spirits;globalThis.FXN=n;const v=playVfx('releasespirits',src,dst,a,tgs),T=v.impact||[v.ms*.6];for(let i=0;i<n;i++)at(T[Math.min(i,T.length-1)]+(T.length<2?i*90:0),()=>{if(!B||B.over)return;let t=tgs[i%tgs.length];if(!t||!B.E[t]||B.E[t].hp<=0)t=aliveE()[0];if(t)applyHit(t,{h:calc(10,'spirit','',t,k).v,el:'spirit',sub:'spirit'});});await wait(v.ms);return 'done';}
  return _customB2(a,k,tg,src,dst,tgs);};
 const _performB2=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.P[k],id=a&&a.id;if(!p)return _performB2(a,tg);

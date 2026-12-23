@@ -10,3 +10,10 @@ for(const p in PATHS)(PATHS[p].sk||[]).forEach((L,i)=>(L||[]).forEach(id=>{const
 for(const p in FORM4){const id=FORM4[p].mv;SKILLS[id].cd=id in COOLX?COOLX[id]:2;COOLS.add(id);}
 const _performCd=perform;perform=function(a,tg){const p=B&&B.P[B.actor],rd=B&&B.round,go=p&&a&&!a.cdL&&!B.busy&&COOLS.has(a.id);
  if(go){p.cdn=p.cdn||{};p.cdn[a.id]=Math.max(p.cdn[a.id]||0,rd+SKILLS[a.id].cd);}return _performCd(a,tg);};
+// ---- a move with a cooldown should beat the ones you can press every round ----
+for(const [id,b] of Object.entries({airbullet:19,flamejump:9}))SKILLS[id].hit.base=b;
+for(const [id,m] of Object.entries({blazingspear:1.6,fireball:1.25,fireravens:1.4,windblades:1.4,waterwhip:1.4,widowsilk:1.6,blackflame:1.4,icespear:1.4,plantsnare:1.2,nitro:1.15,torture:1.6,darkhorror:1.8,wraithpossess:1.5,cursepull:1.2,fleshcull:.72,longnight:.85})){const h=SKILLS[id].hit;h.base=Math.round(h.base*m);}
+
+// ---- how much of your strength each hit of a move carries: a flurry shares it between its hits, and a move you have to wait for hits harder ----
+for(const p in PATHS)for(const id of [...(PATHS[p].sk||[]).flat(),FORM4[p]&&FORM4[p].mv]){const a=SKILLS[id],h=a&&a.hit;if(!h||h.el!=='phys')continue;
+ const n=h.n||1,c=a.cd||0;h.w=(c>=3?2:c?1.5:1)*(n>1?1.15:1)/n;}

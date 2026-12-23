@@ -64,8 +64,12 @@ function hitChance(base,kind,tg,src){let c=base+(src&&B.P[src]?B.P[src].accB:0);
  if(weather==='fog')c-=kind==='gun'?25:15;if(weather==='rain'&&kind==='gun')c-=20;if(weather==='storm'&&kind==='gun')c-=25;
  if(isFoe(tg)&&B.E[tg].fx.revealed)c+=15;if(src&&B.P[src]&&B.P[src].fx.unlucky)c-=25;if(isFoe(tg)&&B.E[tg].dodge)c-=B.E[tg].dodge;return Math.max(5,Math.min(100,c));}
 const roll=c=>Math.random()*100<c;
+// Body moves add your strength, Spirit moves multiply by your Spirit, whatever the damage looks like when it lands.
+// hit.w is how much of your strength one hit carries (set in cooldowns.js): a flurry shares it out, a move with a cooldown gets more
+let HITW=1;
+const calcHit=(h,mul,tg,k)=>{HITW=h.w||1;try{return calc(h.base*mul,h.el,'',tg,k,h.sc);}finally{HITW=1;}};
 function calc(base,el,kind,tg,src,scale){let v=base;const sub=[];const S=src&&B.P[src];
- if(S){if(el==='phys')v+=S.phyB*(scale==='phy'?1.5:1)+S.dmgB;else v*=S.spiM;v*=S.pow||1;if(S.fx.rage){v*=1.3;sub.push('+30% rage');}}
+ if(S){if(el==='phys')v=scale==='spi'?v*S.spiM+S.dmgB*HITW:v+(S.phyB*(scale==='phy'?1.5:1)+S.dmgB)*HITW;else v*=S.spiM;v*=S.pow||1;if(S.fx.rage){v*=1.3;sub.push('+30% rage');}}
  if(el==='phys'&&weather==='rain'&&(kind==='blade'||kind==='blunt')){v*=1.2;sub.push('+20% rain');}
  if(el==='mind'&&weather==='fog'){v*=1.3;sub.push('+30% fog');}
  if(weather==='storm'){v*=1.15;sub.push('+15% storm');}
@@ -94,6 +98,7 @@ function applyHit(k,v){
  else if(st.mind<=0){if(wears(st,'lucid')){st.mind=1;num(k,'Clear-headed','#e0d090');}else if(isFoe(k)||!st.m||!st.m.path){if(isFoe(k)){st.gone=1;st.mindKill=1;}st.hp=0;st.mind=0;U[k].dying=1;num(k,'Mind Shattered!','#ff3060');shakeT=10;}else{st.breaks=(st.breaks||0)+1;if(st.breaks>=2){st.hp=0;st.mind=0;U[k].dying=1;num(k,'Lost Control!','#ff3060');shakeT=12;flash=.3;flashCol='120,0,40';}
   else{st.brokeR=B.round;st.fx.panic=2;st.fx.exposed=Math.max(st.fx.exposed||0,3);st.sp=Math.floor(st.sp/2);st.mind=Math.round(st.mmax*.25);num(k,'Mind Broken!',EL.mind);setTimeout(()=>num(k,'Exposed · half Spirit lost','#ff8090'),500);}}}
  if(isFoe(k)&&st.boss&&!st.fx.enraged&&st.hp>0&&st.hp<st.max/2){st.fx.enraged=1;st.moves.push('smash','roar');banner(`${st.n} loses all control!`,'#ff3040');shakeT=20;fxAura(U[k],'#ff4020',1600);}
+ if(!B.over&&(!aliveE().length||!aliveP().length))endWatch();
  render();
 }
 const ATKSP=.1; // a basic attack gives back this share of your Spirit
@@ -104,5 +109,5 @@ function pickSkill(i){if(!B||B.busy||B.over||!B.actor)return;const a=actorSkills
  B.sel={a,list,i:Math.max(0,start)};B.ai=i;render();}
 function moveSel(d){if(!B.sel)return;B.sel.i=(B.sel.i+d+B.sel.list.length)%B.sel.list.length;render();}
 function confirmSel(k){if(!B.sel)return;const tg=k||B.sel.list[B.sel.i];const a=B.sel.a;B.sel=null;if(isFoe(tg))B.target=tg;perform(a,tg);}
-function mkHits(h,tg,k){return Array.from({length:h.n||1},()=>{if(!roll(hitChance(h.acc,h.el==='phys'?'blade':'mind',tg,k)))return {txt:h.el==='phys'?'Miss':'Resisted'};const c=calc(h.base,h.el,'',tg,k,h.sc);return h.el==='mind'?{m:c.v,sub:c.sub}:{h:c.v,el:h.el,sub:c.sub};});}
+function mkHits(h,tg,k){return Array.from({length:h.n||1},()=>{if(!roll(hitChance(h.acc,h.el==='phys'?'blade':'mind',tg,k)))return {txt:h.el==='phys'?'Miss':'Resisted'};const c=calcHit(h,1,tg,k);return h.el==='mind'?{m:c.v,sub:c.sub}:{h:c.v,el:h.el,sub:c.sub};});}
 

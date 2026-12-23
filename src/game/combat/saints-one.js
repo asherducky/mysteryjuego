@@ -16,7 +16,7 @@ const S1FORM={tyrant:1,death:1,sun:1,red:1,giant:1};
 const s1Up=x=>B&&!B.over&&B.E[x]&&B.E[x].hp>0&&!B.E[x].gone;
 // plays the effect, spreads the damage over its impacts, then runs fn on each target still standing
 async function s1Hit(a,k,T,src,dst,mul,fn){const v=playVfx(a.vfx,src,dst,a,T),I=v.impact&&v.impact.length?v.impact:[v.ms*.6],n=I.length;let was=0,sum=0;
- for(let i=0;i<n;i++){await wait(Math.max(1,I[i]-was));was=I[i];const last=i===n-1,sh=n===1?1:last?.4:.6/(n-1);for(const x of T)if(s1Up(x)){const q=calc(a.hit.base*mul,a.hit.el,'',x,k,a.hit.sc),h=Math.max(1,Math.round(q.v*sh));sum+=h;applyHit(x,{h,el:a.hit.el,sub:last?q.sub:''});if(last&&fn&&s1Up(x))fn(x,B.E[x]);}}
+ for(let i=0;i<n;i++){await wait(Math.max(1,I[i]-was));was=I[i];const last=i===n-1,sh=n===1?1:last?.4:.6/(n-1);for(const x of T)if(s1Up(x)){const q=calcHit(a.hit,mul,x,k),h=Math.max(1,Math.round(q.v*sh));sum+=h;applyHit(x,{h,el:a.hit.el,sub:last?q.sub:''});if(last&&fn&&s1Up(x))fn(x,B.E[x]);}}
  await wait(Math.max(1,v.ms-was));return sum;}
 const _customS1=customMove;customMove=async function(a,k,tg,src,dst,tgs){const c=a&&a.custom,P=B.P[k];
  if(c==='mythform'&&S1FORM[P.m.path]){const id='form_'+P.m.path,v=playVfx(id,src,src,{...a,id,vfx:id},[k]);await wait(v.ms*.42);P.formed=1;P.fx.mythic=FORMR+1;num(k,FORM4[P.m.path].n,'#ffe0a0');await wait(v.ms*.58);return 'done';}

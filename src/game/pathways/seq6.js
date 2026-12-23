@@ -148,7 +148,7 @@ const _customV12=customMove;customMove=async function(a,k,tg,src,dst,tgs){const 
   const v=playVfx('mirrorrec',src,dst,a,[tg]);at(v.impact[0],()=>{if(B&&!B.over)applyHit(tg,el==='mind'?{m:c.v*2,sub:mv.n}:{h:c.v*2,el:'phys',sub:mv.n});});await wait(v.ms);return 'done';}
  if(a.custom==='prometh'){const E=B.E[tg],took=Object.keys(E.fx).filter(s=>['ward','rage','enraged','sense','guard'].includes(s));for(const s of took){p.fx[s]=E.fx[s];delete E.fx[s];}
   if(took.length)setTimeout(()=>num(k,'Stole '+took.map(s=>STATUS[s].n).join(', '),'#ff8040'),900);return null;}
- if(a.custom==='theft'){p.fx.rage=Math.max(p.fx.rage||0,2);setTimeout(()=>num(k,'Rage',STATUS.rage.c),1100);return null;}
+ if(a.custom==='theft'){p.fx.rage=Math.max(p.fx.rage||0,3);setTimeout(()=>num(k,'Rage',STATUS.rage.c),1100);return null;}
  if(a.custom==='void'){const E=B.E[tg];const v=playVfx('voidseal',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.panic=1;num(tg,'Void',STATUS.panic.c);return 'done';}
  if(a.custom==='barrage'){const v=playVfx('scrollbarrage',src,dst,a,[tg]);const els=[['phys','burn','Fire'],['spirit',null,'Ice'],['spirit',null,'Lightning']];
   els.forEach(([el,st,lab],i)=>at(v.impact[i],()=>{if(!B||B.over)return;const t=B.E[tg]&&B.E[tg].hp>0?tg:aliveE()[0];if(!t)return;const h=mkHits({el,base:9,acc:100,sc:'spi'},t,k)[0];h.sub=lab;applyHit(t,h);if(st&&h.h&&B.E[t]){B.E[t].fx.bleed=2;}}));await wait(v.ms);return 'done';}

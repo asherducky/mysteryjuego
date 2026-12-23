@@ -31,12 +31,12 @@ const _custom59=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  if(a.custom==='wrath'){for(const s of ['panic','weak','blind'])delete p.fx[s];if(p.m.path==='tyrant')p.fx.grudge=Math.min(5,(p.fx.grudge||0)+2);return null;}
  if(a.custom==='ragingblow'){const n=p.fx.grudge||0;delete p.fx.grudge;const hits=mkHits({...a.hit,acc:n>=3?100:a.hit.acc},tg,k);if(n)for(const h of hits)if(h.h){h.h=Math.round(h.h*(1+.2*n));h.sub=(h.sub?h.sub+' ':'')+`+${20*n}% grudge`;}
   const v=playVfx('raging',src,dst,a,tgs),t=(v.impact||[v.ms*.6])[0];if(v.q){queue(tg,hits);await wait(v.ms);return 'done';}await wait(t);if(B&&!B.over)hits.forEach(h=>applyHit(tg,h));await wait(v.ms-t);return 'done';}
- if(a.custom==='rain'){const v=playVfx('callrain',src,src,a,[k]);await wait(v.ms*.6);weather='rain';banner('Rain','#c8d0e0');for(const x of aliveP()){const Q=B.P[x],g=W_(9);Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'rain');}p.fx.rage=Math.max(p.fx.rage||0,2);render();await wait(v.ms*.4);return 'done';}
+ if(a.custom==='rain'){const v=playVfx('callrain',src,src,a,[k]);await wait(v.ms*.6);weather='rain';banner('Rain','#c8d0e0');for(const x of aliveP()){const Q=B.P[x],g=W_(9);Q.hp=Math.min(Q.max,Q.hp+g);num(x,'+'+g,EL.heal,'rain');}p.fx.rage=Math.max(p.fx.rage||0,3);render();await wait(v.ms*.4);return 'done';}
  if(a.custom==='azurewave'){p.fx.taunt=Math.max(p.fx.taunt||0,2);return null;}
  if(a.custom==='galestep'){p.fx.taunt=Math.max(p.fx.taunt||0,2);p.fx.sense=1;return null;}
  if(a.custom==='oceansong'){const r=await _custom59(a,k,tg,src,dst,tgs);if(p.fx.songwar){p.fx.taunt=Math.max(p.fx.taunt||0,2);num(k,'Provoking',STATUS.taunt.c);}return r;}
- if(a.custom==='rageroar'){const v=playVfx('rageroar',src,dst,a,tgs);await wait(v.impact[0]);p.fx.taunt=2;p.fx.rage=Math.max(p.fx.rage||0,2);for(const t of aliveE()){B.E[t].fx.weak=Math.max(B.E[t].fx.weak||0,1);}num(k,'Provoking',STATUS.taunt.c);await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='stormwall'){for(const x of aliveP())ward(B.P[x],12);for(const t of aliveE())B.E[t].fx.blind=Math.max(B.E[t].fx.blind||0,1);p.fx.taunt=2;const v=playVfx('stormwall',src,dst,a,tgs);num(k,'Provoking',STATUS.taunt.c);await wait(v.ms);return 'done';}
+ if(a.custom==='rageroar'){const v=playVfx('rageroar',src,dst,a,tgs);await wait(v.impact[0]);p.fx.taunt=2;p.fx.rage=Math.max(p.fx.rage||0,3);for(const t of aliveE()){B.E[t].fx.weak=Math.max(B.E[t].fx.weak||0,2);}num(k,'Provoking',STATUS.taunt.c);await wait(v.ms-v.impact[0]);return 'done';}
+ if(a.custom==='stormwall'){for(const x of aliveP())ward(B.P[x],12);for(const t of aliveE())B.E[t].fx.blind=Math.max(B.E[t].fx.blind||0,2);p.fx.taunt=2;const v=playVfx('stormwall',src,dst,a,tgs);num(k,'Provoking',STATUS.taunt.c);await wait(v.ms);return 'done';}
  if(a.custom==='breakwater'){p.fx.taunt=3;p.fx.breakwater=3;ward(p,30);const v=playVfx('breakwater',src,src,a,[k]);num(k,'Water Curtain',STATUS.breakwater.c);await wait(v.ms);return 'done';}
  return _custom59(a,k,tg,src,dst,tgs);};
 const _playVfx59=playVfx;playVfx=function(kind,src,dst,a,tgs){if(!src)return _playVfx59(kind,src,dst,a,tgs);const bs=bodyOf(src),hs=hd(src),f=faceOf(src);

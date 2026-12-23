@@ -83,7 +83,7 @@ const _calcB3=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcB3(base
  if(MULTI[CURSK])r.v=Math.max(1,Math.round(r.v*MULTI[CURSK][1]));if(LAWHIT.has(CURSK)&&E.fx.jurisd)up(1.25,'+25% jurisdiction');return r;};
 const _customB3=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.custom!=='appraise')return _customB3(a,k,tg,src,dst,tgs);
  const E=B.E[tg],v=playVfx('appraise',src,dst,a,[tg]);await wait(v.ms);if(!E||E.hp<=0)return 'done';const took=['ward','rage','enraged','sense','guard'].filter(s=>E.fx[s]);for(const s of took)delete E.fx[s];
- E.fx.exposed=Math.max(E.fx.exposed||0,2);E.fx.revealed=Math.max(E.fx.revealed||0,1);num(tg,took.length?`Struck off: ${took.map(s=>STATUS[s].n).join(', ')}`:'Exposed',STATUS.exposed.c);return 'done';};
+ E.fx.exposed=Math.max(E.fx.exposed||0,3);E.fx.revealed=Math.max(E.fx.revealed||0,3);num(tg,took.length?`Struck off: ${took.map(s=>STATUS[s].n).join(', ')}`:'Exposed',STATUS.exposed.c);return 'done';};
 const HERMITSK=new Set(PATHS.hermit.sk.flat());
 const _performB3=perform;perform=async function(a,tg){const k=B&&B.actor,p=k&&B.P[k],id=a&&a.id;if(!p)return _performB3(a,tg);
  if(HERMITSK.has(id)){if(p._lastSp===id)delete p.fx.insight;else if(p._lastSp)p.fx.insight=Math.min(4,(p.fx.insight||0)+1);p._lastSp=id;if(p.fx.insight)num(k,`Insight ×${p.fx.insight}`,STATUS.insight.c);}

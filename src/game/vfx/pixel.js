@@ -81,7 +81,7 @@ async function enemyAct(k){
  const taunter=aliveP().find(x=>B.P[x].fx.taunt);
  const targets=M.all?aliveP():[taunter||(typeof pickTarget==='function'?pickTarget():rand(aliveP()))];if(!targets[0])return;
  const vals=targets.map(tk=>{const tp=B.P[tk];if(tp.fx.sense&&!M.all&&!M.pierce){delete tp.fx.sense;actEv(tp.m,'dodge');return {txt:'Dodged!'};}
-  const hc=(weather==='fog'?75:90)-(e.fx.blind?20:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}const c=calc(e.atk*M.m,M.el,'',tk,k);
+  const hc=(weather==='fog'?75:90)-(e.fx.blind?30:0)-(e.fx.unlucky?25:0)-tp.spd*.6;if(!roll(Math.max(35,hc))){actEv(tp.m,'dodge');return {txt:'Miss'};}const c=calc(e.atk*M.m,M.el,'',tk,k);
   if(M.el==='mind')return {m:c.v,sub:c.sub};const o={h:c.v,el:'phys',sub:c.sub};if(M.mind)o.m=Math.round(e.atk*M.mind);return o;});
  if(mv==='smash'){const d=U[targets[0]];fxAura(src,'#ff3020',700);await wait(500);lungeTo(src,d,44,70);await wait(330);impact(hd(d).x,hd(d).y+60,'#ff4020',1);applyHit(targets[0],vals[0]);await wait(700);return;}
  if(mv==='roar'){anim(src,'curse',60);for(let i=0;i<3;i++)setTimeout(()=>fx2({k:'shock',x:src.x,y:src.y-90,col:'#ff5030',r0:20,r1:420,life:34,w:6}),i*150);shakeT=14;await wait(600);targets.forEach((tk,i)=>applyHit(tk,vals[i]));await wait(500);return;}

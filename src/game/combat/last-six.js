@@ -61,15 +61,15 @@ const STRAIN={shroom:['Mushroom Bull','#c0a0e0'],thorn:['Thorn Bull','#c08040'],
 const _customL6=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.custom!=='l6')return _customL6(a,k,tg,src,dst,tgs);const p=B.P[k],E=B.E[tg],id=a.id,W=n=>Math.round(n*fixOf(p));
  const show=async(s=src,d=dst,t=tgs)=>{const v=playVfx(id,s,d,a,t);await wait(v.ms);return v;},ok=t=>B&&!B.over&&B.E[t]&&B.E[t].hp>0;
  if(id==='tamebeast'||id==='crossbreed'){const s=id==='crossbreed'?rand(Object.keys(STRAIN)):null;p.strain=s;p.fx.beast=4;p.beastD=calc(s==='thorn'?15:11,'phys','',aliveE()[0],k,'spi').v;await show(src,src,[k]);num(k,s?STRAIN[s][0]:'A beast at your side',s?STRAIN[s][1]:STATUS.beast.c);return 'done';}
- if(id==='beastgaze'){await show();if(ok(tg)){const b=isBeast(E.id);E.fx.weak=Math.max(E.fx.weak||0,1);if(b&&!E.boss||Math.random()<.45){E.fx.panic=1;num(tg,b?'Cowed':'Frozen in place',STATUS.panic.c);}else num(tg,'Resisted','#9a96a4');}return 'done';}
+ if(id==='beastgaze'){await show();if(ok(tg)){const b=isBeast(E.id);E.fx.weak=Math.max(E.fx.weak||0,2);if(b&&!E.boss||Math.random()<.45){E.fx.panic=1;num(tg,b?'Cowed':'Frozen in place',STATUS.panic.c);}else num(tg,'Resisted','#9a96a4');}return 'done';}
  if(id==='profelixir'||id==='treatment'){tgs.forEach(curePick);return null;}
  if(id==='fullmoon'){await show(src,src,[k]);p.fx.moonlit=4;num(k,'Full Moon',STATUS.moonlit.c);return 'done';}
  if(id==='moonflash'){p.fx.sense=1;return null;}
- if(id==='swampcall'){await show();for(const t of tgs)if(ok(t)){slow6(t);B.E[t].fx.exposed=Math.max(B.E[t].fx.exposed||0,2);if(Math.random()<.3){B.E[t].fx.panic=1;num(t,'Sinking',STATUS.panic.c);}}return 'done';}
+ if(id==='swampcall'){await show();for(const t of tgs)if(ok(t)){slow6(t);B.E[t].fx.exposed=Math.max(B.E[t].fx.exposed||0,3);if(Math.random()<.3){B.E[t].fx.panic=1;num(t,'Sinking',STATUS.panic.c);}}return 'done';}
  if(id==='temperance'){await show(src,src,[k]);p.fx.guard=1;addFx(k,'binds',2,5);return 'done';}
- if(id==='slowpress'){await show();if(ok(tg)){slow6(tg);E.fx.exposed=Math.max(E.fx.exposed||0,2);num(tg,STATUS.exposed.n,STATUS.exposed.c);}return 'done';}
+ if(id==='slowpress'){await show();if(ok(tg)){slow6(tg);E.fx.exposed=Math.max(E.fx.exposed||0,3);num(tg,STATUS.exposed.n,STATUS.exposed.c);}return 'done';}
  if(id==='worddie'){const v=playVfx(id,src,dst,a,[tg]),h=mkHits(a.hit,tg,k)[0],t0=(v.impact||[v.ms*.6])[0];await wait(t0);if(ok(tg)){applyHit(tg,h);if(ok(tg)&&!E.boss&&!h.txt&&E.hp<E.max*.2){num(tg,'Die.','#ff3040');applyHit(tg,{h:E.hp,el:'spirit',sub:'as told'});}}await wait(v.ms-t0);return 'done';}
- if(id==='ratiocinate'||id==='analysis'){await show();if(ok(tg)){if(id==='analysis')E.fx.weak=Math.max(E.fx.weak||0,2);else E.fx.revealed=Math.max(E.fx.revealed||0,3);addFx(tg,'weakpt',2,5);}return 'done';}
+ if(id==='ratiocinate'||id==='analysis'){await show();if(ok(tg)){if(id==='analysis')E.fx.weak=Math.max(E.fx.weak||0,3);else E.fx.revealed=Math.max(E.fx.revealed||0,3);addFx(tg,'weakpt',2,5);}return 'done';}
  if(id==='reconstruct'){const v=playVfx(id,src,dst,a,[tg]),t0=(v.impact||[v.ms*.6])[0],d=(E._t6||0)+(E._t6b||0);await wait(t0);if(ok(tg))applyHit(tg,{h:Math.max(calc(6,'spirit','',tg,k,'spi').v,Math.round(d*(E.boss?.3:.45))),el:'spirit',sub:'it happens again',dot:1});await wait(v.ms-t0);return 'done';}
  if(id==='imitation'){const M=MOVES[E&&E.q&&E.q[0]]||MOVES.strike,el=M.el==='mind'?'mind':M.el==='phys'||!M.el?'phys':'spirit',v=playVfx(id,src,dst,a,[tg]),t0=(v.impact||[v.ms*.6])[0];num(k,'Imitation: '+M.n,'#d8e4f0');await wait(t0);if(ok(tg))applyHit(tg,mkHits({el,base:22,acc:100,sc:'spi'},tg,k)[0]);await wait(v.ms-t0);return 'done';}
  if(id==='danintuit'){await show(src,src,[k]);p.fx.sense=1;addFx(k,'luck',1,5);return 'done';}

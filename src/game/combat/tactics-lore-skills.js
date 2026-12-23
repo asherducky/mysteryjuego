@@ -82,7 +82,7 @@ const ADD={fool:[[2,'flamejump','dmgtransfer','illusion2']],red:[[2,'firearmor',
 for(const [p,L] of Object.entries(ADD))for(const [i,...ids] of L){const a=PATHS[p].sk[i];for(const id of ids)if(!a.includes(id))a.push(id);}
 const _customV15=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p=B.P[k];
  if(a.custom==='selfst'){p.fx[a.selfSt.k]=Math.max(p.fx[a.selfSt.k]||0,a.selfSt.v);setTimeout(()=>num(k,STATUS[a.selfSt.k].n,STATUS[a.selfSt.k].c),900);return null;}
- if(a.custom==='interfere'){const E=B.E[tg];const v=playVfx('interfere',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.blind=Math.max(E.fx.blind||0,2);num(tg,'Interfered · Blinded',STATUS.blind.c);return 'done';}
+ if(a.custom==='interfere'){const E=B.E[tg];const v=playVfx('interfere',src,dst,a,[tg]);await wait(v.ms);for(const s of ['ward','rage','enraged','sense','guard','taunt'])delete E.fx[s];E.fx.blind=Math.max(E.fx.blind||0,3);num(tg,'Interfered · Blinded',STATUS.blind.c);return 'done';}
  if(a.custom==='distort'){const E=B.E[tg],map={ward:'exposed',guard:'exposed',rage:'weak',enraged:'weak',sense:'blind'},did=[];for(const [b,w] of Object.entries(map))if(E.fx[b]){delete E.fx[b];E.fx[w]=Math.max(E.fx[w]||0,2);did.push(STATUS[w].n);}
   if(did.length)setTimeout(()=>num(tg,'Distorted: '+[...new Set(did)].join(', '),'#8ab0a0'),1000);return null;}
  return _customV15(a,k,tg,src,dst,tgs);};

@@ -244,6 +244,7 @@ vfx/rework/play-saints-2.js
 vfx/rework/play-saints-3.js
 vfx/rework/play-saints-4.js
 combat/cooldowns.js
+combat/support.js
 regions/travel-locks.js
 art/icons-missing.js
 ui/tarot.js

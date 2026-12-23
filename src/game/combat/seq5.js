@@ -47,7 +47,7 @@ const _custom53=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
   if(E.hp<E.max*.25&&!E.boss){applyHit(tg,{h:E.hp,el:'phys',sub:'reaped'});num(tg,'Reaped','#ff6040');}
   else{const c=calc(18,'phys','blade',tg,k,'phy');const mul=E.boss&&E.hp<E.max*.25?3:1;applyHit(tg,{h:c.v*mul,el:'phys',sub:mul>1?'×3 reaping':c.sub});if(dz5(tg)){E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+1);num(tg,'Weak Point',STATUS.weakpt.c);}}
   await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='weakinv'){const v=await fx('weakinv');await wait(v.ms);if(!dz5(tg))return 'done';E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+3);E.fx.revealed=Math.max(E.fx.revealed||0,2);num(tg,`Weak Point ×${E.fx.weakpt}`,STATUS.weakpt.c);return 'done';}
+ if(a.custom==='weakinv'){const v=await fx('weakinv');await wait(v.ms);if(!dz5(tg))return 'done';E.fx.weakpt=Math.min(5,(E.fx.weakpt||0)+3);E.fx.revealed=Math.max(E.fx.revealed||0,3);num(tg,`Weak Point ×${E.fx.weakpt}`,STATUS.weakpt.c);return 'done';}
  if(a.custom==='dreamwalk'){const v=await fx('dreamwalk');await wait(500);let mine=Math.round(p.mind*.4+p.spiM*20),theirs=E.mind;banner('The dream','#a080e0');
   for(let i=0;i<3&&dz5(tg);i++){const hit=calc(14,'mind','',tg,k).v,back=Math.round(E.atk*.8);theirs-=hit;mine-=back;
    applyHit(tg,{m:hit,sub:'dream'});await wait(380);p.mind=Math.max(1,p.mind-back);num(k,'-'+back,EL.mind,'dream');await wait(380);if(theirs<=0)break;}
@@ -77,7 +77,7 @@ const _custom53=customMove;customMove=async function(a,k,tg,src,dst,tgs){const p
  if(a.custom==='starpillar'){const n=p.fx.stars||0;delete p.fx.stars;a._stars=n;const v=await fx('starpillar');await wait(v.impact[0]);
   for(const t of aliveE()){const c=calc(7*(1+n),'spirit','',t,k);applyHit(t,{h:c.v,el:'spirit',sub:n?`${n} stars`:'no stars'});if(n>=3&&dz5(t)&&Math.random()<.6){B.E[t].fx.panic=Math.max(B.E[t].fx.panic||0,1);num(t,'Starlight Cage',STATUS.panic.c);}}
   await wait(v.ms-v.impact[0]);return 'done';}
- if(a.custom==='predict'){for(const x of aliveP())B.P[x].fx.foresight=2;for(const t of aliveE())B.E[t].fx.revealed=Math.max(B.E[t].fx.revealed||0,2);const v=await fx('predict');num(k,'Foresight',STATUS.foresight.c);await wait(v.ms);return 'done';}
+ if(a.custom==='predict'){for(const x of aliveP())B.P[x].fx.foresight=2;for(const t of aliveE())B.E[t].fx.revealed=Math.max(B.E[t].fx.revealed||0,3);const v=await fx('predict');num(k,'Foresight',STATUS.foresight.c);await wait(v.ms);return 'done';}
  if(a.custom==='graze'){const v=await fx('graze');await wait(v.impact[0]);if(!dz5(tg))return 'done';
   if(E.hp<=E.max*.3&&!E.boss){const mv=E.moves.filter(x=>MOVES[x]&&!MOVES[x].self).sort((x,y)=>(MOVES[y].m||1)-(MOVES[x].m||1))[0]||'strike';G.graze=G.graze||{};G.graze[p.m.id]={mv,from:E.n};
    applyHit(tg,{h:E.hp,el:'spirit',sub:'grazed'});num(k,'Soul: '+(MOVES[mv]||MOVES.strike).n,'#c02838');p.hp=Math.min(p.max,p.hp+Math.round(p.max*.15));save();}

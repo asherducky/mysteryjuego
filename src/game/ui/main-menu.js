@@ -13,7 +13,7 @@ body #title .svw{justify-content:flex-start;margin:0;gap:12px;max-width:none}bod
 body #title .mver{position:fixed;right:20px;bottom:14px;font-size:14px;color:#c4baa8;text-shadow:0 1px 2px #000,0 0 8px #000}
 @media(max-width:700px){body #title .mshade{background:#0c0d1099}}`;document.head.appendChild(st);}
 // the version shown on the menu. Raise it for each release and tag the commit with the same number
-const GAMEVER='1.1';
+const GAMEVER='1.1.1';
 let TMENU='main',MENUPIC=null,MENURAF=0;
 const MNW=480,MNH=270;
 function menuPic(){if(MENUPIC)return MENUPIC;const g=214,p=PlacePainter(MNW,MNH,g,4242),smoke=[];
