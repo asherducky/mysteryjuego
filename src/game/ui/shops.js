@@ -26,19 +26,19 @@ function pVenue(){const v=VENUES[VEN],gather=v.kind==='gather',stock=venueStock(
  const say=v.say[rotation()%v.say.length];AFTER.push(()=>drawRoom('vscene',gather?'gather':'market'));
  const forms=[...formStock(VEN),...(typeof venueRare==='function'?venueRare(VEN):[])].map(([f,p])=>formulaRow(f,p)).join('');
  const sell=gather?Object.entries(G.mats).filter(([k,n])=>n>0&&MATS[k].char).map(([k,n])=>`<div class="item"><span>${matIcon(k,20)} ${MATS[k].n} ×${n}</span><button onclick="sellChar('${k}')">Sell ${cash(MATS[k].sell,12)}</button></div>`).join(''):'';
- const allies=gather?allyOffers(VEN).map(o=>{const done=G.deals[o.id];const P=o.p&&PATHS[o.p];const ok=can(o.price)&&hasMat(o.mat)&&G.party.length<ROSTER;
+ const allies=gather?allyOffers(VEN).map(o=>{const done=G.deals[o.id];const P=o.p&&PATHS[o.p];const ok=can(o.price)&&hasMat(o.mat)&&rosterN()<ROSTER;
   return `<div class="item"><span><span style="color:#e8e2d4">${o.name}</span>, ${P?`a Sequence ${o.sq} ${P.seq[9-o.sq]}`:'a mundane fighter'}<br><span class="small">"I'll join you for ${cash(o.price,12)} and one ${MATS[o.mat].n}."${P?` · ${o.dig}% digested`:''} · you have ${G.mats[o.mat]||0}</span></span>${done?'<span class="small">agreed</span>':`<button ${ok?'':'disabled'} onclick="makeDeal('${o.id}')">Agree</button>`}</div>`;}).join(''):'';
  return `<h2>${v.n}</h2><p class="small">${cash(G.money)} · New stock and requests in <span data-until="${next}">…</span> ${backT}</p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say"><span style="color:#c9a24a;font-style:normal">${v.host}:</span> ${say}</div>
  <div class="grid2" style="margin-top:12px;grid-template-columns:${gather?'1fr 1fr':'1fr'}">
   <div class="box"><b>For sale</b> <span class="small">· click an item to look at it</span><div class="inv">${stock.map(id=>buyTile(id,v.pool[id])).join('')}</div>${forms?`<h3>Formulas</h3>${forms}`:''}</div>
-  ${gather?`<div class="box"><b>Requests</b><p class="small">Beyonders looking for a partner. Make the deal and they join your party for good.</p>${allies}${G.party.length>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}
+  ${gather?`<div class="box"><b>Requests</b><p class="small">Beyonders looking for a partner. Make the deal and they join your party for good.</p>${allies}${rosterN()>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}
    <h3>Sell characteristics</h3><p class="small">Only gatherings buy Beyonder Characteristics.</p>${sell||'<p class="small">You have none.</p>'}</div>`:''}</div>`;}
 function formulaRow(f,p){const path=f.replace(/\d/g,''),s=+f.slice(-1);const nm=PATHS[path].seq[seqIdx(s)];
  return `<div class="item"><span>${nm} formula <span class="small">· ${PATHS[path].n} Seq ${s}</span></span>${G.formulas[f]?'<span class="small">known</span>':`<button ${!can(p)?'disabled':''} onclick="buyFormula('${f}',${p})">${cash(p,12)}</button>`}</div>`;}
 function buyFormula(f,c){if(!can(c))return;G.money-=c;G.formulas[f]=1;save();const path=f.replace(/\d/g,'');toast(`You learned the ${PATHS[path].seq[seqIdx(+f.slice(-1))]} formula.`);page();}
 function sellChar(k){if(!hasMat(k))return;G.mats[k]--;G.money+=MATS[k].sell;save();page();}
-function makeDeal(id){const o=allyOffers(VEN).find(x=>x.id===id);if(!o||G.party.length>=ROSTER||!can(o.price)||!hasMat(o.mat))return;
+function makeDeal(id){const o=allyOffers(VEN).find(x=>x.id===id);if(!o||rosterN()>=ROSTER||!can(o.price)||!hasMat(o.mat))return;
  G.money-=o.price;G.mats[o.mat]--;G.deals[id]=1;G.merc++;
  const m={id:'a'+G.merc,name:o.name,ally:1,look:o.look,weapon:rand(['cane','knife','revolver']),body:'wool',acc:null,art:null,path:o.p,seq:o.p?(o.sq||9):0,dig:o.p?o.dig:0,slots:[],trait:rollTrait(),st:{phy:3,end:3,mnd:3,spi:0,spd:3}};
  const c=capsOf(m);for(const k in STATS)m.st[k]=Math.max(0,c[k]-1-Math.random());autoSlot(m);

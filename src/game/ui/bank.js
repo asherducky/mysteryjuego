@@ -7,8 +7,8 @@ const BANK_OPEN=5,BANK_FEE=.01,FRONT_CUT=.05,INT_WINS=10,INT_RATE=.01,INT_MAX=5,
 const BANKX={
  acct:{n:'Accountant',c:300,t:1,d:'Mr. Pell keeps your books. Withdrawals are free.'},
  front:{n:'Front company',c:200,t:2,need:'acct',d:`Pell sets up an import firm that buys nothing. Black markets take your account, plus ${FRONT_CUT*100}% for the trouble. Gatherings stay cash only.`},
- credit:{n:'Letter of credit',c:500,t:2,flag:'bcredit',ask:'Miss Hollis in Pritz Harbor can get the papers stamped',d:'Honoured in Sonia, Bayam and the Amantha Mountains. Shops there take your account, and you can bank at the store counter.'}};
-QUESTS.bk1={by:'hollis',t:1,n:'Paper that travels',d:'"A letter of credit needs a harbour stamp, and the man with the stamp needs the flats made safe."',need:{kind:'win',loc:'pflats',n:4},rw:{money:60,tp:3,flags:['bcredit'],txt:'stamped papers'},note:'Lets the bank sell you a letter of credit.'};
+ credit:{n:'Letter of credit',c:500,t:2,flag:'bcredit',ask:'Miss Hollis in Pritz Harbor can get the papers stamped',d:'Honoured in every town outside Loen. Shops there take your account, and you can bank at the store counter.'}};
+QUESTS.bkc1={by:'hollis',t:1,n:'Paper that travels',d:'"A letter of credit needs a harbour stamp, and the man with the stamp needs the flats made safe."',need:{kind:'win',loc:'pflats',n:4},rw:{money:60,tp:3,flags:['bcredit'],txt:'stamped papers'},note:'Lets the bank sell you a letter of credit.'};
 const bankHas=x=>!!(G&&G.bank&&G.bank[x]);
 const bankIn=()=>BANKLOEN.includes(G.region)||bankHas('credit')&&!REGIONS[G.region].notown;   // the account is good in this town
 const bankCounter=()=>G.region!=='tingen'&&bankIn();                                        // a desk inside another building

@@ -8,7 +8,8 @@ const TSTYLE={tingen:{sky:['#1a2130','#3a4456','#6e7480','#a0968a'],far:'#474f5e
  hornacis:{sky:['#28303c','#56646e','#98a09c'],far:'#5e6a72',mid:'#46525a',wall:['#4a4640','#46505a'],floor:'#4a4844',lamp:'#ffd27a'},
  amantha:{sky:['#141c30','#30405a','#6a7c94','#a8b4c0'],far:'#5a6a80',mid:'#46566a',wall:['#4c5462','#525a66','#48565c','#565a68'],floor:'#aab8c8',lamp:'#ffb860',snow:1,roof:'#2c3644'},
  berserk:{sky:['#120e24','#2c2848','#5a4a78','#a88a90'],far:'#3a3450',mid:'#2c2a3e',wall:['#7a6a58','#5a5a68','#6a5848','#4e5a5a'],floor:'#4a4440',lamp:'#ffc070',sea:1,plank:1,roof:'#5a2c2c'},
- balam:{sky:['#2c4048','#5c7c70','#a8b088','#ecd8a0'],far:'#4c6454',mid:'#3c5244',wall:['#d0b890','#b89870','#a8a888','#c8a080'],floor:'#7c6848',lamp:'#ffd080',sea:1,palm:1,roof:'#7c3c2c'}};
+ balam:{sky:['#2c4048','#5c7c70','#a8b088','#ecd8a0'],far:'#4c6454',mid:'#3c5244',wall:['#d0b890','#b89870','#a8a888','#c8a080'],floor:'#7c6848',lamp:'#ffd080',sea:1,palm:1,roof:'#7c3c2c'},
+ wbalam:{sky:['#3a3a34','#7a6a48','#c08a50','#f0c070'],far:'#4a5434',mid:'#3a4a2c',wall:['#8a6a48','#7a7048','#94785a','#6a6a4a'],floor:'#6a5438',lamp:'#ffc060',sea:1,palm:1,roof:'#5a5a34'}};
 const TPIC={};
 // One street per town, and only places worth a door of their own. Smaller counters are tabs inside (see PLACET in ui/town-menu.js).
 // A street wider than the picture (TW) slides sideways.

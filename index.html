@@ -1187,19 +1187,19 @@ function pVenue(){const v=VENUES[VEN],gather=v.kind==='gather',stock=venueStock(
  const say=v.say[rotation()%v.say.length];AFTER.push(()=>drawRoom('vscene',gather?'gather':'market'));
  const forms=[...formStock(VEN),...(typeof venueRare==='function'?venueRare(VEN):[])].map(([f,p])=>formulaRow(f,p)).join('');
  const sell=gather?Object.entries(G.mats).filter(([k,n])=>n>0&&MATS[k].char).map(([k,n])=>`<div class="item"><span>${matIcon(k,20)} ${MATS[k].n} ×${n}</span><button onclick="sellChar('${k}')">Sell ${cash(MATS[k].sell,12)}</button></div>`).join(''):'';
- const allies=gather?allyOffers(VEN).map(o=>{const done=G.deals[o.id];const P=o.p&&PATHS[o.p];const ok=can(o.price)&&hasMat(o.mat)&&G.party.length<ROSTER;
+ const allies=gather?allyOffers(VEN).map(o=>{const done=G.deals[o.id];const P=o.p&&PATHS[o.p];const ok=can(o.price)&&hasMat(o.mat)&&rosterN()<ROSTER;
   return `<div class="item"><span><span style="color:#e8e2d4">${o.name}</span>, ${P?`a Sequence ${o.sq} ${P.seq[9-o.sq]}`:'a mundane fighter'}<br><span class="small">"I'll join you for ${cash(o.price,12)} and one ${MATS[o.mat].n}."${P?` · ${o.dig}% digested`:''} · you have ${G.mats[o.mat]||0}</span></span>${done?'<span class="small">agreed</span>':`<button ${ok?'':'disabled'} onclick="makeDeal('${o.id}')">Agree</button>`}</div>`;}).join(''):'';
  return `<h2>${v.n}</h2><p class="small">${cash(G.money)} · New stock and requests in <span data-until="${next}">…</span> ${backT}</p>
  <canvas class="scene" id="vscene" width="1128" height="200" style="margin-top:10px"></canvas><div class="say"><span style="color:#c9a24a;font-style:normal">${v.host}:</span> ${say}</div>
  <div class="grid2" style="margin-top:12px;grid-template-columns:${gather?'1fr 1fr':'1fr'}">
   <div class="box"><b>For sale</b> <span class="small">· click an item to look at it</span><div class="inv">${stock.map(id=>buyTile(id,v.pool[id])).join('')}</div>${forms?`<h3>Formulas</h3>${forms}`:''}</div>
-  ${gather?`<div class="box"><b>Requests</b><p class="small">Beyonders looking for a partner. Make the deal and they join your party for good.</p>${allies}${G.party.length>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}
+  ${gather?`<div class="box"><b>Requests</b><p class="small">Beyonders looking for a partner. Make the deal and they join your party for good.</p>${allies}${rosterN()>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}
    <h3>Sell characteristics</h3><p class="small">Only gatherings buy Beyonder Characteristics.</p>${sell||'<p class="small">You have none.</p>'}</div>`:''}</div>`;}
 function formulaRow(f,p){const path=f.replace(/\d/g,''),s=+f.slice(-1);const nm=PATHS[path].seq[seqIdx(s)];
  return `<div class="item"><span>${nm} formula <span class="small">· ${PATHS[path].n} Seq ${s}</span></span>${G.formulas[f]?'<span class="small">known</span>':`<button ${!can(p)?'disabled':''} onclick="buyFormula('${f}',${p})">${cash(p,12)}</button>`}</div>`;}
 function buyFormula(f,c){if(!can(c))return;G.money-=c;G.formulas[f]=1;save();const path=f.replace(/\d/g,'');toast(`You learned the ${PATHS[path].seq[seqIdx(+f.slice(-1))]} formula.`);page();}
 function sellChar(k){if(!hasMat(k))return;G.mats[k]--;G.money+=MATS[k].sell;save();page();}
-function makeDeal(id){const o=allyOffers(VEN).find(x=>x.id===id);if(!o||G.party.length>=ROSTER||!can(o.price)||!hasMat(o.mat))return;
+function makeDeal(id){const o=allyOffers(VEN).find(x=>x.id===id);if(!o||rosterN()>=ROSTER||!can(o.price)||!hasMat(o.mat))return;
  G.money-=o.price;G.mats[o.mat]--;G.deals[id]=1;G.merc++;
  const m={id:'a'+G.merc,name:o.name,ally:1,look:o.look,weapon:rand(['cane','knife','revolver']),body:'wool',acc:null,art:null,path:o.p,seq:o.p?(o.sq||9):0,dig:o.p?o.dig:0,slots:[],trait:rollTrait(),st:{phy:3,end:3,mnd:3,spi:0,spd:3}};
  const c=capsOf(m);for(const k in STATS)m.st[k]=Math.max(0,c[k]-1-Math.random());autoSlot(m);
@@ -1617,7 +1617,7 @@ async function enemyAct(k){
 }
 function victory(){
  const mult=weather==='crimson'?2:1;
- for(const e of Object.values(B.E)){const M=MOBS[e.id];B.loot.money+=(M.gold+Math.floor(Math.random()*12)/12)*mult;
+ for(const e of Object.values(B.E)){if(e.tamed)continue;const M=MOBS[e.id];B.loot.money+=(M.gold+Math.floor(Math.random()*12)/12)*mult;
   for(const [m,c] of M.drop||[])if(Math.random()<(B.lone?1-(1-c)*(1-c):c))B.loot.mats[m]=(B.loot.mats[m]||0)+mult;
   for(const [a,c] of M.art||[])if(Math.random()<c)B.loot.items.push(a);
   const chars=[[e.path&&'c_'+e.path+(M.rogue>1?M.rogue:9),.5],[M.char9&&'c_'+rand(PK)+'9',M.char9]];
@@ -2292,7 +2292,7 @@ function pBar(){const ask=cdLeft('ask');AFTER.push(()=>drawRoom('vscene','bar'))
  <div class="box" style="margin-top:12px"><div class="item"><span><b>Ask around</b><br><span class="small">Hear about useful people, pick up gossip, or find trouble.</span></span><button ${ask?'disabled':''} onclick="askAround()">${ask?cdSpan('ask'):'Ask around'}</button></div>
  ${here.map(c=>`<div class="item"><span><b>${CONTACTS[c].n}</b> is here <span class="small">· ${trustBar(c)}</span></span><button onclick="CON='${c}';page('contact')">Talk</button></div>`).join('')}</div>
  ${hires.length?`<div class="box" style="margin-top:12px"><b>Fighters for hire</b>${hires.map(([c,s])=>{const lock=trustOf(c)<s.t;const cls=[].concat(s.cls);
-  return cls.map(k=>{const M=MERCS[k];return `<div class="item"><span>${itemIcon(M.weapon,18)} ${M.n} <span class="small">· through ${CONTACTS[c].n} · ${ITEMS[M.weapon].n} · ${M.skills.map(x=>SKILLS[x].n).join(', ')}</span></span>${lock?`<span class="small">Trust ${s.t}</span>`:hireBtns(k,0)}</div>`;}).join('');}).join('')}${G.party.length>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}</div>`:''}`;}
+  return cls.map(k=>{const M=MERCS[k];return `<div class="item"><span>${itemIcon(M.weapon,18)} ${M.n} <span class="small">· through ${CONTACTS[c].n} · ${ITEMS[M.weapon].n} · ${M.skills.map(x=>SKILLS[x].n).join(', ')}</span></span>${lock?`<span class="small">Trust ${s.t}</span>`:hireBtns(k,0)}</div>`;}).join('');}).join('')}${rosterN()>=ROSTER?'<p class="small" style="color:#e8a49a">Your roster is full.</p>':''}</div>`:''}`;}
 // training hall: Hester's lessons need trust 3, Aldous's study needs trust 1
 MENTORS.tingen=MENTORS.tingen.map(t=>t.id==='hspirit'?{...t,req:()=>trustOf('hester')>=3,reqd:'Madame Hester, trust 3'}:t);
 MENTORS.tingen.push({id:'study',n:'Study with Professor Aldous',stat:'mnd',cost:3,gain:.6,req:()=>trustOf('aldous')>=1,reqd:'Professor Aldous, trust 1'});
@@ -2890,16 +2890,17 @@ const _pIndexV10=pIndex;pIndex=function(){
 // ---------- active lineup: the roster can be bigger than the 3 who fight ----------
 const ROSTER=6;
 function actP(){if(!G)return [];if(G.act&&!Array.isArray(G.act))G.act=null;G.act=(G.act||G.party.slice(0,3).map(m=>m.id)).filter((id,i,a)=>a.indexOf(id)===i&&G.party.some(m=>m.id===id)).slice(0,3);
- if(!G.act.length&&G.party.length)G.act=[G.party[0].id];return G.act.map(id=>G.party.find(m=>m.id===id));}
+ {const L=G.act.map(id=>G.party.find(m=>m.id===id));if(L.some(m=>m.beast))G.act=L.filter(m=>beastOK(m,L)).map(m=>m.id);} // beasts: only beside a Moon Beyonder, and not while hurt
+ if(!G.act.length&&G.party.length)G.act=[(G.party.find(m=>!m.beast)||G.party[0]).id];return G.act.map(id=>G.party.find(m=>m.id===id));}
 const inLine=m=>actP().includes(m);
 function toLine(id){actP();if(G.act.includes(id)){if(G.act.length<=1){toast('Someone has to fight.');return;}G.act=G.act.filter(x=>x!==id);}else{if(G.act.length>=3){toast('The lineup is full (3). Bench someone first.');return;}G.act.push(id);}save();page();}
 
 // ---------- mercenary contracts ----------
-function hire(k,n=5){const c=MERCS[k],cost=n>5?c.cost*2:c.cost;if(!can(cost))return;if(G.party.length>=ROSTER){toast(`Your roster is full (${ROSTER}). Dismiss someone first.`);return;}
+function hire(k,n=5){const c=MERCS[k],cost=n>5?c.cost*2:c.cost;if(!can(cost))return;if(rosterN()>=ROSTER){toast(`Your roster is full (${ROSTER}). Dismiss someone first.`);return;}
  G.money-=cost;G.merc++;const m={id:'m'+G.merc,name:`${rand(NAMES)} the ${c.n}`,merc:1,cls:k,weapon:c.weapon,body:c.body,acc:null,art:null,look:{hair:rand(HAIRS),skin:rand(SKINS)},left:n};
  G.party.push(m);actP();if(G.act.length<3)G.act.push(m.id);save();toast(`${c.n} hired for ${n} fights.`);page();}
-function hireBtns(k,off){const c=MERCS[k];return `<span style="display:flex;gap:6px"><button ${off||!can(c.cost)||G.party.length>=ROSTER?'disabled':''} onclick="hire('${k}',5)" data-tip="${esc('<b>Short contract</b><div class=small>5 fights</div>')}">5 fights · ${cash(c.cost,12)}</button><button ${off||!can(c.cost*2)||G.party.length>=ROSTER?'disabled':''} onclick="hire('${k}',12)" data-tip="${esc('<b>Long contract</b><div class=small>12 fights</div>')}">12 fights · ${cash(c.cost*2,12)}</button></span>`;}
-function tickContracts(){if(!B)return;const gone=[];for(const p of Object.values(B.P)){const m=p.m;if(!m.merc)continue;m.left=(m.left==null?5:m.left)-1;if(m.left<=0)gone.push(m);}
+function hireBtns(k,off){const c=MERCS[k];return `<span style="display:flex;gap:6px"><button ${off||!can(c.cost)||rosterN()>=ROSTER?'disabled':''} onclick="hire('${k}',5)" data-tip="${esc('<b>Short contract</b><div class=small>5 fights</div>')}">5 fights · ${cash(c.cost,12)}</button><button ${off||!can(c.cost*2)||rosterN()>=ROSTER?'disabled':''} onclick="hire('${k}',12)" data-tip="${esc('<b>Long contract</b><div class=small>12 fights</div>')}">12 fights · ${cash(c.cost*2,12)}</button></span>`;}
+function tickContracts(){if(!B)return;const gone=[];for(const p of Object.values(B.P)){const m=p.m;if(!m.merc||m.beast)continue;m.left=(m.left==null?5:m.left)-1;if(m.left<=0)gone.push(m);}
  if(gone.length){G.party=G.party.filter(m=>!gone.includes(m));actP();save();setTimeout(()=>toast(`Contract over: ${gone.map(m=>m.name).join(', ')} ${gone.length>1?'leave':'leaves'} the party.`),1300);}}
 const _victoryV10=victory;victory=function(){const r=_victoryV10.apply(this,arguments);tickContracts();duelWon();save();return r;};
 const _defeatV10=defeat;defeat=function(){const r=_defeatV10.apply(this,arguments);tickContracts();duelLost();save();return r;};
@@ -2970,6 +2971,8 @@ function mendSave(g){if(!g||!g.flags)return g;const F=g.flags;g.met=g.met||{};g.
  if(g.met.varre){g.met.aldous=1;g.tp.aldous=Math.max(g.tp.aldous||0,g.tp.varre||0);}
  if(g.stolen){g.money=(g.money||0)+(g.stolen.money||0);if(g.stolen.f){g.formulas=g.formulas||{};g.formulas[g.stolen.f]=1;}}
  delete g.stolen;delete g.raid;for(const f of ['vdeal','vofferN','betrayed','suspect','raid_tris','raid_dog','raid_varre','raid_revenge'])delete F[f];
+ // Miss Hollis's bank quest and Dr. Merrow's first one shared the id bk1 until v1.2
+ if(g.q.bk1&&!g.q.bkc1&&(F.bcredit||!g.met.merrow)){g.q.bkc1=g.q.bk1;if(!F.starlake)delete g.q.bk1;}
  for(const id in g.met)if(!CONTACTS[id])delete g.met[id];for(const id in g.tp)if(!CONTACTS[id])delete g.tp[id];for(const id in g.q)if(!QUESTS[id])delete g.q[id];
  for(const o of [g.kills,g.seen])if(o)for(const m of ['tris','devildog','varre'])delete o[m];
  return g;}
@@ -3731,6 +3734,7 @@ const _meleeMob=melee;melee=function(src,tg,kind){const e=CURMV&&U[CURMV.k]===sr
  if(!fx||!MOBFX[fx])return _meleeMob(src,tg,kind);MOBFX[fx](src,tg,()=>hurtHook(tg));};
 const _curseMob=curse;curse=function(src,tg){const e=CURMV&&U[CURMV.k]===src?B.E[CURMV.k]:null;const mv=e&&MOVES[CURMV.mv];
  const fx=mv&&(mv.fx||({wail:'wail',ink:'ink',wave:'wave',curse:src.model||src.hound?'gaze':null})[CURMV.mv]);if(!fx||!MOBFX[fx])return _curseMob(src,tg);MOBFX[fx](src,tg,()=>hurtHook(tg));};
+let MFXT=null;const splash=()=>MFXT?MFXT():aliveP(); // who a big move washes over: you, unless a tamed beast is the one doing it
 const MOBFX=(()=>{const bd=u=>bodyOf(u),h=u=>hd(u),dr=(s,t)=>t.x>s.x?1:-1,E=u=>u.eyec||'#ff4040',C=u=>u.col||'#3a3040';
  const hitAt=(ms,fn,hit)=>at(ms,()=>{fn&&fn();hit();});
  const sparks=(x,y,n,col,sp=5)=>{for(let i=0;i<n;i++)fx2({k:'ember',x,y,vx:(Math.random()-.5)*sp,vy:-1-Math.random()*sp*.6,life:24,col:Array.isArray(col)?col[i%col.length]:col});};
@@ -3776,23 +3780,23 @@ const MOBFX=(()=>{const bd=u=>bodyOf(u),h=u=>hd(u),dr=(s,t)=>t.x>s.x?1:-1,E=u=>u
   drain:(s,t,hit)=>{const hs=h(s),b=bd(t);fx2({k:'dim',v:.25,life:80});fx2({k:'ribbon',x0:hs.x,y0:hs.y,x1:b.x,y1:b.y,col:E(s),life:50});
    hitAt(500,()=>{for(let i=0;i<14;i++)at(i*30,()=>fx2({k:'orb',x0:b.x+(Math.random()-.5)*30,y0:b.y+(Math.random()-.5)*30,x1:hs.x,y1:hs.y+20,arc:30,r:1,at:.8,pal:['#ffffff',E(s),'#400010'],life:24}));fx2({k:'halo',x:hs.x,y:hs.y+20,col:E(s),life:50});},hit);},
   shriek:(s,t,hit)=>{const hs=h(s),d=dr(s,t);fx2({k:'offs',u:s,keys:[[0,0,0],[.2,0,-8],[.6,0,-8],[1,0,0]],life:40});for(let i=0;i<4;i++)at(i*110,()=>fx2({k:'wave2',x:hs.x,y:hs.y,r:500,dir:d,col:i%2?E(s):'#e0e0f0',life:28}));
-   hitAt(500,()=>{shakeT=6;for(const k2 of aliveP())fx2({k:'offs',u:U[k2],keys:[[0,0,0],[.25,-4,0],[.5,4,0],[1,0,0]],life:26});},hit);},
+   hitAt(500,()=>{shakeT=6;for(const k2 of splash())fx2({k:'offs',u:U[k2],keys:[[0,0,0],[.25,-4,0],[.5,4,0],[1,0,0]],life:26});},hit);},
   spore:(s,t,hit)=>{const b=bd(s);for(let i=0;i<40;i++)at(i*15,()=>fx2({k:'ember',x:b.x+(Math.random()-.5)*40,y:b.y,vx:(t.x>s.x?1:-1)*(2+Math.random()*4),vy:-.5-Math.random(),life:60,col:i%3?C(s):E(s)}));
    fx2({k:'dim',v:.2,life:70});hitAt(700,null,hit);},
   chime:(s,t,hit)=>{const hs=h(s);fx2({k:'pix',r:'bell',pal:{k:'#4a4a6a',w:'#e0f0ff'},x:hs.x,y:hs.y-60,life:60,s:4,fadeIn:1});for(let i=0;i<5;i++)at(200+i*120,()=>fx2({k:'shock',x:hs.x,y:hs.y-40,col:i%2?'#c0e0ff':'#ffffff',r0:10,r1:420,life:30,w:2}));
-   hitAt(620,()=>{for(const k2 of aliveP())fx2({k:'pix',r:'note',pal:{k:'#c0e0ff',w:'#ffffff'},x:h(U[k2]).x,y:h(U[k2]).y-60,life:30,s:3});},hit);},
+   hitAt(620,()=>{for(const k2 of splash())fx2({k:'pix',r:'note',pal:{k:'#c0e0ff',w:'#ffffff'},x:h(U[k2]).x,y:h(U[k2]).y-60,life:30,s:3});},hit);},
   riddle:(s,t,hit)=>{const hs=h(s),ht=h(t);fx2({k:'glyphs',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,life:40});fx2({k:'pix',r:'qmark',pal:{k:'#2a2010',w:'#e0d090'},x:ht.x,y:ht.y-80,life:60,s:4,fadeIn:1});
    hitAt(700,()=>{fx2({k:'shout',x:ht.x,y:ht.y,col:'#e0d090',dir:1,life:26});fx2({k:'offs',u:t,keys:[[0,0,0],[.25,-5,0],[.5,5,0],[1,0,0]],life:30});},hit);},
   lull:(s,t,hit)=>{const hs=h(s),ht=h(t);fx2({k:'dim',v:.3,life:80});fx2({k:'ribbon',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,col:'#a0b8ff',life:60});hitAt(650,()=>{if(typeof fxZzz==='function')fxZzz(t);fx2({k:'halo',x:ht.x,y:ht.y,col:'#a0b8ff',life:40});},hit);},
   charm:(s,t,hit)=>{const hs=h(s),ht=h(t);for(let i=0;i<6;i++)at(i*70,()=>fx2({k:'orb',x0:hs.x,y0:hs.y,x1:ht.x,y1:ht.y,arc:30+i*8,r:1,at:.7,pal:['#ffffff','#ff90c0','#a02060'],life:24}));
    hitAt(600,()=>{fx2({k:'pix',r:'heart',pal:{k:'#6a1030',w:'#ff90c0'},x:ht.x,y:ht.y-70,life:40,s:3,fadeIn:1});fx2({k:'halo',x:ht.x,y:ht.y,col:'#ff90c0',life:36});},hit);},
   tide:(s,t,hit)=>{const d=dr(s,t);for(let i=0;i<3;i++)at(i*100,()=>fx2({k:'wave2',x:s.x,y:s.y-30,r:600,dir:d,col:i%2?'#80c0ff':'#2a6aa0',life:34}));
-   hitAt(500,()=>{shakeT=10;for(const k2 of aliveP()){const b=bd(U[k2]);for(let i=0;i<8;i++)fx2({k:'debris',x:b.x,y:b.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,life:30,col:i%2?'#80c0ff':'#ffffff',s:2});}},hit);},
-  wail:(s,t,hit)=>{const hs=h(s);for(let i=0;i<3;i++)at(i*160,()=>fx2({k:'shock',x:hs.x,y:hs.y,col:i%2?E(s):'#c8c0d8',r0:10,r1:380,life:30,w:3}));hitAt(560,()=>{for(const k2 of aliveP())fx2({k:'offs',u:U[k2],keys:[[0,0,0],[.3,-4,0],[.6,4,0],[1,0,0]],life:24});},hit);},
+   hitAt(500,()=>{shakeT=10;for(const k2 of splash()){const b=bd(U[k2]);for(let i=0;i<8;i++)fx2({k:'debris',x:b.x,y:b.y,vx:(Math.random()-.5)*5,vy:-2-Math.random()*3,life:30,col:i%2?'#80c0ff':'#ffffff',s:2});}},hit);},
+  wail:(s,t,hit)=>{const hs=h(s);for(let i=0;i<3;i++)at(i*160,()=>fx2({k:'shock',x:hs.x,y:hs.y,col:i%2?E(s):'#c8c0d8',r0:10,r1:380,life:30,w:3}));hitAt(560,()=>{for(const k2 of splash())fx2({k:'offs',u:U[k2],keys:[[0,0,0],[.3,-4,0],[.6,4,0],[1,0,0]],life:24});},hit);},
   ink:(s,t,hit)=>{const hs=h(s),b=bd(t);for(let i=0;i<16;i++)at(i*20,()=>fx2({k:'orb',x0:hs.x,y0:hs.y+20,x1:b.x+(Math.random()-.5)*50,y1:b.y+(Math.random()-.5)*50,arc:30,r:3,at:.7,pal:['#3a3048','#1a1420','#08060c'],life:22}));
    hitAt(520,()=>{fx2({k:'dim',v:.35,life:40});},hit);},
   wave:(s,t,hit)=>{const hs=h(s);fx2({k:'dim',v:.3,life:80});for(let i=0;i<5;i++)at(i*100,()=>fx2({k:'shock',x:hs.x,y:hs.y,col:i%2?'#c040ff':E(s),r0:10,r1:420,life:32,w:4}));
-   hitAt(600,()=>{for(const k2 of aliveP())fx2({k:'glyphs',x0:hs.x,y0:hs.y,x1:h(U[k2]).x,y1:h(U[k2]).y,life:20});},hit);}
+   hitAt(600,()=>{for(const k2 of splash())fx2({k:'glyphs',x0:hs.x,y0:hs.y,x1:h(U[k2]).x,y1:h(U[k2]).y,life:20});},hit);}
  };})();
 
 // ======================= v12 VFX: Sequence 6 (bigger, layered) =======================
@@ -4163,7 +4167,7 @@ const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n),fled=G&&G
 
 // ---- mercenaries are fragile hired hands ----
 const MERCHP={thug:12,deckhand:11,marksman:9,doctor:8};
-const _startFightSeq=startFight;startFight=function(l){const r=_startFightSeq(l);if(B)for(const P of Object.values(B.P))if(P.m&&P.m.merc){const h=MERCHP[P.m.cls]||15;P.max=h;P.hp=Math.min(P.hp,h);}if(typeof render==='function')render();return r;};
+const _startFightSeq=startFight;startFight=function(l){const r=_startFightSeq(l);if(B)for(const P of Object.values(B.P))if(P.m&&P.m.merc&&!P.m.beast){const h=MERCHP[P.m.cls]||15;P.max=h;P.hp=Math.min(P.hp,h);}if(typeof render==='function')render();return r;};
 
 // ======================= v16: weapon specials, martial styles, battle items, flee, new shops, the jeweller =======================
 // ---- weapons ----
@@ -4933,8 +4937,8 @@ function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor
  const used=new Set();const idx=id=>{const i=list.findIndex((a,j)=>a.id===id&&!used.has(j));if(i>=0)used.add(i);return i;};
  const ph=t=>{const d=document.createElement('div');d.className='sk skph';d.textContent=t;return d;};
  const cell=(id,t)=>{const i=id?idx(id):-1;return i>=0?i:t;};
- const merc=m.merc?(m.slots||knownSkills(m)):[];
- const rows=[[cell('atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
+ const merc=m.beast?[...MERCS[m.cls].skills]:m.merc?(m.slots||knownSkills(m)):[];
+ const rows=[[cell(m.beast?merc.shift():'atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
   m.merc?[0,1,2,3].map(i=>merc[i]?cell(merc[i],'—'):'—'):[0,1,2,3].map(i=>i<n?(sl[i]?cell(sl[i],'Empty slot'):'Empty slot'):'Locked'),
   [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':!(m.path&&m.seq<=4&&FORM4[m.path])?'Form · Seq 4':P.fx.mythic?cell(FORM4[m.path].mv,'Form'):P.formed?'Form spent':cell('mythform','Form'),art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
  const items=list.map((a,i)=>(a.custom==='item'||a.id==='use_potion')&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));
@@ -5003,9 +5007,9 @@ const _pApoth33=pApoth;pApoth=function(){let h=_pApoth33();const i=h.indexOf('<d
 // ---------- PARTY: buttons below the stats; edit looks for allies ----------
 editLook=function(id){const m=(id&&G.party.find(x=>x.id===id))||me();CC={id:m.id,name:m.name,look:{...m.look},weapon:m.weapon};page('create');};
 saveLook=function(){const m=(CC&&CC.id&&G.party.find(x=>x.id===CC.id))||me();m.name=(CC.name||'').trim()||m.name;m.look=CC.look;CC=null;save();page('party');};
-pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all=[...line,...res];
- AFTER.push(()=>all.forEach((m,i)=>{const u=partyUnit(m,0);u.x=80;u.y=215;drawPreview('pv'+i,u);}));
- const card=(m,i)=>{const d=derived(m),on=line.includes(m);
+pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)&&!m.beast),pen=beasts().filter(m=>!line.includes(m)),all=[...line,...res];
+ AFTER.push(()=>all.forEach((m,i)=>{if(m.beast)return;const u=partyUnit(m,0);u.x=80;u.y=215;drawPreview('pv'+i,u);}));
+ const card=(m,i)=>{if(m.beast)return beastCard(m,'pv'+i,true);const d=derived(m),on=line.includes(m);
   const pw_=PW===m.id?`<div class="box" style="margin-top:8px;border-color:#e8a49a"><b>Part ways with ${m.name.split(' ')[0]}?</b><p class="small">Leave peacefully and they hand back your gear. Or fight them: win, and you take their Beyonder Characteristic and everything they wear. Lose, and they walk away with it all.</p>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button onclick="partWays('${m.id}')">Part peacefully</button><button class="gold" onclick="duel('${m.id}')">Fight them</button><button onclick="PW=null;page()">Cancel</button></div></div>`:'';
   const top=m.merc?'':`<div class="v33btns"><button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button><button onclick="AB='${m.id}';page('abil')">Abilities</button>${(G.pots||[]).some(p=>potFor(p.f,m))?`<button class="gold" onclick="EQM='${m.id}';INV='gear';page('equip')">Drink potion</button>`:''}</div>`;
@@ -5016,7 +5020,8 @@ pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all
   <p class="small">${IC('hp',13)} ${d.hp} &nbsp; ${IC('mind',13)} ${d.mind}${d.sp?` &nbsp; ${IC('sp',13)} ${d.sp}`:''}</p>${m.merc?'':statBlock(m)}${top}${bot}${pw_}</div>`;};
  return `<h2>Party</h2><p class="small">Up to 3 fight at once; up to ${ROSTER} can travel with you. Beyonder allies come from deals at gatherings and stay for good. Mercenaries work on contracts counted in fights.</p>
  <h3>Lineup <span class="small">· ${line.length}/3</span></h3><div class="grid3">${line.map((m,i)=>card(m,i)).join('')}</div>
- ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}`;};
+ ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}
+ ${pen.length||beasts().length?`<h3>Beasts <span class="small">· ${beasts().length}/${BEASTMAX} · up to ${BEASTLINE} can fight, beside a Moon Beyonder</span></h3>${pen.length?`<div class="grid3">${pen.map((m,i)=>beastCard(m,'bst'+i,false)).join('')}</div>`:''}`:''}`;};
 
 // ---------- GATHERINGS: sell copies of formulas you know ----------
 const FSELL={9:15,8:35,7:90,6:220,5:500,4:1200};
@@ -5378,7 +5383,7 @@ const _pMap42=pMap;pMap=function(){const h=_pMap42();return h.replace('<div id="
 // country names don't push towns around
 mapDeclutter=(function(_m){return function(){const l=$('maplayer');if(!l)return;const w=[...l.querySelectorAll('.wlab')];w.forEach(e=>e.remove());try{_m();}finally{w.forEach(e=>l.appendChild(e));}};})(mapDeclutter);
 
-// ===== v43: no route lines; everything but Loen greyed out (no content there yet) =====
+// ===== v43: no route lines; countries without content greyed out (no content there yet) =====
 drawMap=(function(_d){return function(id){const keep=MAPWAY.splice(0),xs={};for(const k in REGIONS){xs[k]=REGIONS[k].x;REGIONS[k].x=NaN;}try{_d(id);}finally{MAPWAY.push(...keep);for(const k in xs)REGIONS[k].x=xs[k];}
  const c=$(id);if(!c)return;const x=c.getContext('2d'),cp=c.width/GW,img=x.getImageData(0,0,c.width,c.height),d=img.data;
  for(let py=0;py<c.height;py++){const gy=Math.floor(py/cp);for(let px=0;px<c.width;px++){const gx=Math.floor(px/cp),v=WGRID[gy*GW+gx];if(!v||v==='loen'||wLive(gx,gy,v))continue;
@@ -5386,9 +5391,9 @@ drawMap=(function(_d){return function(id){const keep=MAPWAY.splice(0),xs={};for(
  x.putImageData(img,0,0);};})(drawMap);
 
 // places with content keep their colour: the Rorsted islands (Bayam) and the Sonia Sea islands
-function wLive(gx,gy,v){const X=gx*4,Y=280+gy*4;if(v==='sonia')return true;if(v!=='isle')return false;return (X>=700&&X<=1000&&Y>=830&&Y<=985)||(X>=1020&&X<=1185&&Y>=660&&Y<=880);}
+function wLive(gx,gy,v){const X=gx*4,Y=280+gy*4;if(v==='sonia'||v==='balam')return true;if(v!=='isle')return false;return (X>=700&&X<=1000&&Y>=830&&Y<=985)||(X>=1020&&X<=1185&&Y>=660&&Y<=880);}
 (function(){const s=document.createElement('style');s.textContent=`#maplayer .wlab.land.grey{color:#9a96a0}`;document.head.appendChild(s);})();
-wLabels=(function(_w){return function(){return _w().replace(/class="wlab land"([^>]*)>(?!LOEN<)/g,'class="wlab land grey"$1>');};})(wLabels);
+wLabels=(function(_w){return function(){return _w().replace(/class="wlab land"([^>]*)>(?!LOEN<|BALAM<)/g,'class="wlab land grey"$1>');};})(wLabels);
 
 // ===== v44: town dots belong to their names, no stray specks =====
 // fill tiny pockets of 'sea' stranded inland
@@ -5555,8 +5560,8 @@ const BANK_OPEN=5,BANK_FEE=.01,FRONT_CUT=.05,INT_WINS=10,INT_RATE=.01,INT_MAX=5,
 const BANKX={
  acct:{n:'Accountant',c:300,t:1,d:'Mr. Pell keeps your books. Withdrawals are free.'},
  front:{n:'Front company',c:200,t:2,need:'acct',d:`Pell sets up an import firm that buys nothing. Black markets take your account, plus ${FRONT_CUT*100}% for the trouble. Gatherings stay cash only.`},
- credit:{n:'Letter of credit',c:500,t:2,flag:'bcredit',ask:'Miss Hollis in Pritz Harbor can get the papers stamped',d:'Honoured in Sonia, Bayam and the Amantha Mountains. Shops there take your account, and you can bank at the store counter.'}};
-QUESTS.bk1={by:'hollis',t:1,n:'Paper that travels',d:'"A letter of credit needs a harbour stamp, and the man with the stamp needs the flats made safe."',need:{kind:'win',loc:'pflats',n:4},rw:{money:60,tp:3,flags:['bcredit'],txt:'stamped papers'},note:'Lets the bank sell you a letter of credit.'};
+ credit:{n:'Letter of credit',c:500,t:2,flag:'bcredit',ask:'Miss Hollis in Pritz Harbor can get the papers stamped',d:'Honoured in every town outside Loen. Shops there take your account, and you can bank at the store counter.'}};
+QUESTS.bkc1={by:'hollis',t:1,n:'Paper that travels',d:'"A letter of credit needs a harbour stamp, and the man with the stamp needs the flats made safe."',need:{kind:'win',loc:'pflats',n:4},rw:{money:60,tp:3,flags:['bcredit'],txt:'stamped papers'},note:'Lets the bank sell you a letter of credit.'};
 const bankHas=x=>!!(G&&G.bank&&G.bank[x]);
 const bankIn=()=>BANKLOEN.includes(G.region)||bankHas('credit')&&!REGIONS[G.region].notown;   // the account is good in this town
 const bankCounter=()=>G.region!=='tingen'&&bankIn();                                        // a desk inside another building
@@ -6827,6 +6832,42 @@ Object.assign(QUESTS,{
  bq2:{by:'quill',t:1,after:'bq1',n:'Forest, one, unclaimed',d:'"Somebody has filed for ownership of the silver wood. They signed with a hoof. Go and see, twice, and bring me a description."',need:{kind:'win',loc:'canopy',n:2},rw:{money:3000,tp:5,flags:['idolvalley']},note:'Opens the Valley of Idols.'},
  bq3:{by:'quill',t:2,after:'bq2',n:'The complainant',d:'"The statue says its neighbours stare. I am obliged to investigate. You are obliged by me."',need:{kind:'win',loc:'idolvalley',n:2},rw:{money:3600,tp:8}},
  bi9:{by:'itzel',t:1,n:'Going downstairs',d:'"There is no cellar in my house. I counted the steps anyway. Clear the road twice for me, and I\'ll show you where they start."',need:{kind:'win',loc:'coffinroad',n:2},rw:{money:2400,tp:5,flags:['sulfurstair']},note:'Opens the Sulphur Stair.'}});
+// ======================= Balam in two: the East keeps the dead, the West gets the wild country and its war =======================
+// The Sulphur Stair goes to Hanth, beside the Goat Wood and the Black Chapel. Area ids, flags and quests keep their names, so old saves carry on.
+REGIONS.balam.d='A Loen colony on land that still worships Death. Your money works here, the soldiers speak your language, and people are carried past you in coffins and nod politely. Sequence 5 and 4 dangers.';
+REGIONS.wbalam={n:'West Balam',d:'Jungle, burnt hills and too many generals. Everyone here is fighting over the land, and the land has started to join in. Sequence 4 dangers.',x:76,y:113,weather:{rain:40,storm:15},locs:[],contacts:['matlal'],town:{sky:'#5a5a3a',bld:['#8a6a48','#7a7048','#94785a','#6a6a4a']}};
+{const mv=(id,to)=>{const L=REGIONS.balam.locs,i=L.findIndex(l=>l.id===id);REGIONS[to].locs.push(L.splice(i,1)[0]);};
+ for(const id of ['smokehills','canopy','terraces','starlake'])mv(id,'wbalam');mv('sulfurstair','berserk');
+ const at=(r,id,pool,o)=>Object.assign(REGIONS[r].locs.find(l=>l.id===id),{pool:pool.split(' ')},o||{});
+ // the East: the dead, the drowned, and what was built over them
+ at('balam','underriver','darkbrain shadowknight gravepuppet');
+ at('balam','swallowed','sacredmummy ankhgate soulsnatcher');
+ at('balam','feverquarter','plaguemother sanguineearl soulsnatcher');
+ // the West: fire and war in the hills, giants on the terraces, great beasts in the trees and by the water
+ at('wbalam','smokehills','magmagiant catastrophe crimsongiant dragoneat oldbrass',{open:undefined,rumor:undefined,d:'Black ground, red cracks, and two armies dug in on either side of them. Neither will say what is winning.'});
+ at('wbalam','canopy','fourape silverunicorn silverhunter woodspirit treementor');
+ at('wbalam','terraces','desolateservant giantpriest witchspirit puppetinsect');
+ at('wbalam','starlake','goldphoenix threenaga moonguardian eldermind brillspirit');
+ // the stair under Hanth
+ at('berserk','sulfurstair','archdemon desiredemon',{rumor:'Mother Consuelo hears people going downstairs at night. Her church is all on one floor. (Her trust.)'});}
+MENTORS.wbalam=MENTORS.balam;
+DIRECT['balam-wbalam']=ROUTES['balam-wbalam']={cost:40,n:'Coast steamer west, to Behrens Harbour'};rebuildRoutes();
+MAPWAY.push(['balam','wbalam',[[92,117]]]);
+const _townWb=townBuildings;townBuildings=function(){const b=_townWb();if(G.region!=='wbalam')return b;const N={bar:'The Neutral Table',shop:'Army Surplus, Both Armies',apoth:'The Jungle Stall',train:'The Parade Ground'};return b.map(x=>N[x.id]?{...x,n:N[x.id]}:x);};
+VENUES.dock_wbalam={n:'The Spoils Market',region:'wbalam',kind:'market',host:'A quartermaster with two different uniforms',say:['"It fell off a cart. The cart fell off a cliff."','"Which side are you on? No, don\'t tell me. The price is better."'],
+ pool:{magmaheart:1100,warsoil:800,starwater:900,oldember:900,goldorange:900,camelliaoil:800,mistletoe:700,moonfloweroil:800,balmoil:700,water:4}};
+const _pageWb=page;page=function(t){if(G&&G.region==='wbalam'&&G.unlocked&&!G.unlocked.dock_wbalam)G.unlocked.dock_wbalam=1;return _pageWb(t);};
+CONTACTS.matlal={n:'General Matlal',role:'Commands one of the armies, Behrens Harbour',meet:'"There are four generals in this town and one good chair," says the person sitting in it. "Matlal. What are you selling, or who are you shooting?"',req:()=>G.region==='wbalam'||!!G.met.matlal,hint:'Someone in West Balam always has the good chair.',offers:[]};
+PEOPLE.matlal={at:'bar',look:{coat:'#4a5a2a',trim:'#d8a840',hat:'cap',hair:'#1c1418',skin:'#a87048'},likes:['warsoil','magmaheart','goldorange'],
+ bio:['Matlal has won eleven battles for the same hill. It is not a good hill.','Every general here says the others started it. Matlal says so too, but kindly.','The medals are real. Matlal awarded most of them to the mule.'],svc:[]};
+Object.assign(QUESTS,{
+ bm1:{by:'matlal',t:0,n:'Both sides of the hill',d:'"My men won\'t go up. Theirs won\'t either. We have started playing cards. Go and clear it, twice, before somebody makes peace."',need:{kind:'win',loc:'smokehills',n:2},rw:{money:2400,tp:4,flags:['canopy']},note:'Opens the Silver Canopy.'},
+ bm2:{by:'matlal',t:1,after:'bm1',n:'A company, missing',d:'"I sent sixty men into the silver wood to cut it down. The wood is still there."',need:{kind:'win',loc:'canopy',n:2},rw:{money:3000,tp:5,flags:['terraces','starlake']},note:'Opens the Hungry Terraces and the Lake of Held Stars.'},
+ bm3:{by:'matlal',t:2,after:'bm2',n:'An army marches on maize',d:'"Ninety years of harvest, and nobody guarding it. I would like it to be ours. See who disagrees."',need:{kind:'win',loc:'terraces',n:2},rw:{money:3600,tp:8}}});
+QUESTS.bh1.note='';QUESTS.bh1.rw.flags=[];
+QUESTS.bh2.d='"There is a hill in West Balam. I lost a battle on it, and it isn\'t even ours. I want to know what beat us. I want it to be something large."';
+QUESTS.bk1.note='Opens the Lake of Held Stars, in West Balam.';QUESTS.bc1.note='Opens the Hungry Terraces, in West Balam.';QUESTS.bq1.note='Opens the Silver Canopy, in West Balam.';
+Object.assign(QUESTS.bi9,{by:'consuelo',after:'bs1',d:'"There is no cellar under my church. I hear people going down to it anyway. Clear the wood twice for me, and I\'ll show you where the steps start."',need:{kind:'win',loc:'goatwood',n:2}});
 // ======================= Sequence 4, batch one: Tyrant, Death, Sun, Red Priest, Twilight Giant =======================
 Object.assign(STATUS,{
  hurricane:{g:'🌀',c:'#90e0f0',n:'Hurricane',d:'At the end of each round it strikes every foe, harder every time. Tsunami spends it.',u:'rounds'},
@@ -6845,7 +6886,7 @@ addSeq4('tyrant',{d:'Cataclysmic Interrer: a Saint. Hurricane, tsunami and earth
 addSeq4('death',{d:'Undying: a Saint. Death has their name written down, and keeps losing the page.',
  sk:{witherwind:{n:'Withering Wind',sp:9,tg:'foes',tag:'Heavy Spirit · All · Weaken · Grave',d:'Everything it touches gets old. Weakened 2 · Grave +1 on every foe',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint1',vfx:'witherwind'},
   underseal:{n:'Underworld Seal',sp:11,tg:'foe',tag:'Heavy Spirit · Seal',d:'A door shuts on its powers: for 2 turns it can only use a plain Strike (bosses 1 turn)',hit:{el:'spirit',base:32,acc:100,sc:'spi'},custom:'saint1',vfx:'underseal'}},
- acts:[['Let the wind blow 5 times','skill:witherwind',5],['Seal 4 foes','skill:underseal',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Let the wind blow 5 times','skill:witherwind',5],['Seal 4 foes','skill:underseal',4],['Win 3 fights in Balam','balam',3]],
  main:{serpentgall:['Feathered Serpent Gallbladder','organ','#408060'],cicadamolt:['Immortal Cicada Molt','organ','#d8c890']},extra:['spiderlily','Red Spider Lily Essential Oil','oil','#c01020'],
  rit:[['A funeral by the black water: in a fight Where Death Sank',c=>c.b&&c.loc&&c.loc.id==='bsunk'],['Nearly buried: below a quarter of your HP',c=>c.b&&c.P&&c.P.hp<c.P.max*.25]],
  form:{n:'Feathered Serpent',d:'Dark green, very long, and older than the word for it.',sk:{serpentcoil:{n:'Coils of the Pale Serpent',sp:9,tg:'foe',tag:'Huge Spirit · Drain',d:'It is held, and then it is bitten. You heal 40% of the damage',hit:{el:'spirit',base:50,acc:100,sc:'spi'},custom:'saint1',vfx:'serpentcoil'}}}});
@@ -6882,7 +6923,7 @@ Object.assign(STATUS,{
 addSeq4('door',{d:'Secrets Sorcerer: a Saint. There is a door in everything, and they keep some of them shut.',
  sk:{conceal4:{n:'Space Concealment',sp:9,tg:'ally',tag:'Hide · 2 Rounds · Heal · Door',d:'You put an ally behind a door. For 2 rounds they can\'t be picked, take 50% less damage and deal +25% · heals 20% HP · Door +1',custom:'saint2',vfx:'conceal4'},
   exile:{n:'Exile',sp:12,tg:'foe',tag:'Huge Spirit · Daze · Expose',d:'A door opens under it, and closes. It comes back later, and worse for it. It loses its next turn · Exposed 2 · +12% for each Door standing open',hit:{el:'spirit',base:38,acc:100,sc:'spi'},custom:'saint2',vfx:'exile'}},
- acts:[['Conceal someone 5 times','skill:conceal4',5],['Exile 4 foes','skill:exile',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Conceal someone 5 times','skill:conceal4',5],['Exile 4 foes','skill:exile',4],['Win 3 fights in Balam','balam',3]],
  main:{phoenixeye:['Golden Phoenix Eye','eye','#ffc040'],ankhstone:['Foundation of an Ankh Gate','crystal','#60a8d0']},extra:['starwater','Lake Water That Held the Stars','vial','#8090e0'],
  rit:[['With as little help as possible: no more than two of you, in a fight with a Sequence 4 foe',c=>saintFoe(c)&&Object.keys(B.P).length<=2],['The door half shut on it: that foe is below a third of its HP',c=>c.b&&c.foes.some(e=>e.seq<=4&&e.hp<e.max/3)]],
  form:{n:'Door of Stars',d:'Doors inside doors, and starlight crawling out of all of them.',sk:{thousanddoors:{n:'A Thousand Doors',sp:9,tg:'foes',tag:'Heavy Spirit · All · 3 Doors',d:'Every one of them opens on the same bad place. Opens all 3 Doors',hit:{el:'spirit',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'thousanddoors'}}}});
@@ -6896,7 +6937,7 @@ addSeq4('error',{d:'Parasite: a Saint. They never have a house of their own. The
 addSeq4('vis',{d:'Manipulator: a Saint. A crowd is only one person with a great many feet.',
  sk:{mentalplague:{n:'Mental Plague',sp:10,tg:'foes',tag:'Medium Mind · All · 3 Rounds',d:'You think something unpleasant, and let it out. It hurts every foe\'s Mind each round, more every time',hit:{el:'mind',base:12,acc:100,sc:'spi'},custom:'saint2',vfx:'mentalplague'},
   mindstorm:{n:'Mind Storm',sp:12,tg:'foes',tag:'Heavy Mind · All',d:'The sea under everyone\'s thoughts stands up. +35% against foes with Mental Plague, asleep or Dazed',hit:{el:'mind',base:24,acc:100,sc:'spi'},custom:'saint2',vfx:'mindstorm'}},
- acts:[['Spread 4 Mental Plagues','skill:mentalplague',4],['Raise 5 Mind Storms','skill:mindstorm',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Spread 4 Mental Plagues','skill:mentalplague',4],['Raise 5 Mind Storms','skill:mindstorm',5],['Win 3 fights in Balam','balam',3]],
  main:{elderbrain:['Elderly Mind Dragon\'s Brain','organ','#c8c0e8'],treeheart:['Tree Mentor\'s Heart','organ','#80a050']},extra:['strongtears','Seven Tears, All Meant','vial','#90c8f0'],
  rit:[['In front of a crowd: a fight in East Balam with 3 foes',c=>c.b&&G.region==='balam'&&Object.keys(B.E).length>=3],['Calmer than any of them: your Mind above 80%',c=>c.b&&c.P&&c.P.mind>=c.P.mmax*.8]],
  form:{n:'Mind Dragon',d:'Grey-white scales, gold eyes. Everyone remembers it differently, and nobody well.',sk:{dragonmind:{n:'Breath of the Mind Dragon',sp:9,tg:'foes',tag:'Huge Mind · All · Sleep',d:'It breathes out, and they forget what they were angry about. 40% each falls asleep for a round',hit:{el:'mind',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'dragonmind'}}}});
@@ -6917,7 +6958,7 @@ addSeq4('tower',{d:'Prophet: a Saint. They have read the last page. They are pol
 addSeq4('dark',{d:'Nightwatcher: a Saint. It is always late where they are standing.',
  sk:{nightdomain:{n:'Night Domain',sp:10,tg:'party',tag:'Party · 3 Rounds · Unlucky',d:'You bring the night in and shut the door. Your party deals +15% damage and takes 15% less, and every foe is Unlucky',custom:'saint2',vfx:'nightdomain'},
   hairbind:{n:'Hair Entanglement',sp:11,tg:'foes',tag:'Heavy Spirit · All · Bind',d:'Long, black, cold, and not only yours. 50% each foe is Bound for a turn',hit:{el:'spirit',base:22,acc:100,sc:'spi'},custom:'saint2',vfx:'hairbind'}},
- acts:[['Bring the night 4 times','skill:nightdomain',4],['Entangle foes 5 times','skill:hairbind',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Bring the night 4 times','skill:nightdomain',4],['Entangle foes 5 times','skill:hairbind',5],['Win 3 fights in Balam','balam',3]],
  main:{darkbrainm:['Dark Brain','organ','#5a4a90'],moonguardheart:['Malignant Moon Guardian\'s Heart','organ','#c02848']},extra:['oldember','Embers of a Ten-Year Fire','powder','#ff8030'],
  rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['While something sleeps: a foe asleep, Bound or Dazed',c=>c.b&&c.foes.some(e=>e.fx.panic)]],
  form:{n:'Wolf of the Long Night',d:'Too many legs, all of them quiet.',sk:{longnight:{n:'The Long Night\'s Hunt',sp:9,tg:'foe',tag:'Huge Physical · ×1.4 vs Dazed or Unlucky',d:'The moon comes up red, and it is already behind them. ×1.4 against foes that are asleep, Dazed or Unlucky',hit:{el:'phys',base:46,acc:100,sc:'spi'},custom:'saint2',vfx:'longnight'}}}});
@@ -6932,7 +6973,7 @@ Object.assign(STATUS,{
 addSeq4('dem',{d:'Demoness of Despair: a Saint. She was in a town once for an afternoon. There is no town now.',
  sk:{plagues4:{n:'The Three Plagues',sp:11,tg:'foes',tag:'Medium Spirit · All · Plague +2 · Weaken',d:'One takes the strength, one stiffens the joints, one is only rot. Plague +2 and Weakened 2 on every foe · 30% each is too stiff to move next turn',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint3',vfx:'plagues4'},
   mirrorself:{n:'Mirror Projection',sp:9,tg:'ally',tag:'Copy · Takes 2 Blows',d:'An ally\'s reflection steps out in front of them. It takes the next 2 blows, and the shards cut whoever threw them: Plague +1',custom:'saint3',vfx:'mirrorself'}},
- acts:[['Spread the Three Plagues 5 times','skill:plagues4',5],['Cast 4 Mirror Projections','skill:mirrorself',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Spread the Three Plagues 5 times','skill:plagues4',5],['Cast 4 Mirror Projections','skill:mirrorself',4],['Win 3 fights in Balam','balam',3]],
  main:{plaguesac:['Plague Mother Serpent Venom Sac','organ','#90b040'],silvercrystal:['Silver Hunter Crystal','crystal','#d0dcec']},extra:['mistletoe','Mistletoe','leaf','#a8c890'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['Let it run its course: every foe standing carries 5 Plague',c=>c.b&&c.foes.length>0&&c.foes.every(e=>(e.fx.plague||0)>=5)]],
  form:{n:'Gorgon',d:'Her hair looks at you first. That is the kinder half.',sk:{gorgongaze:{n:'Gaze of the Gorgon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Stone',d:'They look. Everyone looks. 40% each is stone for a turn · +5% for each Plague on it',hit:{el:'spirit',base:32,acc:100,sc:'spi'},custom:'saint3',vfx:'gorgongaze'}}}});
@@ -6953,14 +6994,14 @@ addSeq4('para',{d:'Alchemist: a Saint. Everything is made of something, and they
 addSeq4('moon',{d:'Shaman King: a Saint. The Moon knows them by name, and is usually pleased.',
  sk:{bloodarrow:{n:'Blood Moon Arrow',sp:12,tg:'foe',tag:'Huge Spirit · Heals Ally',d:'You take a splinter off the moon and send it back by way of somebody\'s chest. Whoever is hurt most heals 35% of the damage',hit:{el:'spirit',base:39,acc:100,sc:'spi'},custom:'saint3',vfx:'bloodarrow'},
   darkgaze:{n:'Gaze of Darkness',sp:10,tg:'foes',tag:'Heavy Mind · All · Blind',d:'You look at them with the other eye. Blinded 2 · half of those with less than half their Mind lose their next turn',hit:{el:'mind',base:21,acc:100,sc:'spi'},custom:'saint3',vfx:'darkgaze'}},
- acts:[['Loose 5 Blood Moon Arrows','skill:bloodarrow',5],['Look at them 5 times','skill:darkgaze',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Loose 5 Blood Moon Arrows','skill:bloodarrow',5],['Look at them 5 times','skill:darkgaze',5],['Win 3 fights in Balam','balam',3]],
  main:{earllegacy:['Legacy of a Sanguine Earl','ring','#c02840'],witchdust:['Dark Spirit of Witchcraft Dust','powder','#6a5890']},extra:['moonfloweroil','Moonflower Oil','oil','#e0d8f0'],
  rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['And your own beside it: your Full Moon is up',c=>c.b&&c.P&&c.P.fx.moonlit>0]],
  form:{n:'The Winged Moon',d:'Wings, claws, and a moon that keeps up with them.',sk:{moonfall:{n:'Fall of the Crimson Moon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Heals Party',d:'It comes down a good deal faster than it went up. The party heals 10% HP',hit:{el:'spirit',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'moonfall'}}}});
 addSeq4('mother',{d:'Classical Alchemist: a Saint. Life is a thing you can do to people.',
  sk:{mutation4:{n:'Mutation',sp:11,tg:'foe',tag:'Heavy Spirit · Mutate · 3 Rounds',d:'You remind its body that it could have been anything. For 3 rounds it deals 25% less damage and takes 20% more',hit:{el:'spirit',base:28,acc:100,sc:'spi'},custom:'saint3',vfx:'mutation4'},
   golem4:{n:'Golem',sp:11,tg:'self',tag:'Summon · 4 Rounds · Guards Party',d:'Stone, Mud or Steel, whatever the ground had in it. The party takes 20% less damage, and every round it hits a foe. Stone Dazes (25%), Mud Slows, Steel hits 50% harder',custom:'saint3',vfx:'golem4'}},
- acts:[['Mutate 5 foes','skill:mutation4',5],['Raise 4 Golems','skill:golem4',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Mutate 5 foes','skill:mutation4',5],['Raise 4 Golems','skill:golem4',4],['Win 3 fights in Balam','balam',3]],
  main:{servantcrystal:['Desolate Servant\'s Life Crystal','crystal','#80c060'],priestheart:['Harvest Giant Priest\'s Heart','organ','#c89040']},extra:['bewilderedsoul','A Bewildered Soul','orb','#d8e8c0'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['Life, made by hand: your crossbred beast is beside you, and nobody in the party is below 80% HP',c=>c.b&&c.P&&c.P.fx.beast>0&&aliveP().every(k=>B.P[k].hp>=B.P[k].max*.8)]],
  form:{n:'The Harvest Mother',d:'Wheat, mushrooms, vines and a heartbeat. It is glad you came.',sk:{greatharvest:{n:'The Great Harvest',sp:9,tg:'foes',tag:'Heavy Physical · All · Heals Party',d:'Everything ripe comes in. The party heals 10% HP',hit:{el:'phys',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'greatharvest'}}}});
@@ -6989,21 +7030,21 @@ addSeq4('chain',{d:'Puppet: a Saint. Whatever you do to them has been done to so
 addSeq4('abyss',{d:'Demon: a Saint. Polite, well dressed, and listening very carefully to what you want.',
  sk:{acidswamp:{n:'Acid Swamp',sp:11,tg:'foes',tag:'Medium Spirit · All · Slow · 3 Rounds',d:'The floor goes soft, and then it goes green. Slowed, and the acid burns every foe again at the end of each round',hit:{el:'spirit',base:15,acc:100,sc:'spi'},custom:'saint4',vfx:'acidswamp'},
   hellfire4:{n:'Hellfire',sp:12,tg:'foe',tag:'Huge Spirit · Burns Mind',d:'It burns the wood, then the man, then what he was thinking. 40% of the damage is dealt to its Mind as well · Desire +1',hit:{el:'spirit',base:38,acc:100,sc:'spi'},custom:'saint4',vfx:'hellfire4'}},
- acts:[['Open the Acid Swamp 5 times','skill:acidswamp',5],['Call Hellfire 5 times','skill:hellfire4',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Open the Acid Swamp 5 times','skill:acidswamp',5],['Call Hellfire 5 times','skill:hellfire4',5],['Win 3 fights in Balam','balam',3]],
  main:{demoncrystal:['Archdemon Blood Crystal','crystal','#d02838'],desirepart:['Tongue of a Desire Demon','organ','#f04878']},extra:['holysymbol','A Holy Symbol, Bent','ring','#d8c060'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['They have to want it: every foe standing carries 5 Desire',c=>c.b&&c.foes.length>0&&c.foes.every(e=>(e.fx.desire||0)>=5)]],
  form:{n:'The Horned Demon',d:'Horns, wings and blue sulfur fire. The voice hasn\'t changed at all.',sk:{foulwords:{n:'Words of Foulness',sp:9,tg:'foes',tag:'Heavy Mind · All · Desire',d:'You say it once, quietly, in a language made for this. Desire +2 on every foe · 30% each loses its next turn',hit:{el:'mind',base:28,acc:100,sc:'spi'},custom:'saint4',vfx:'foulwords'}}}});
 addSeq4('just',{d:'Imperative Mage: a Saint. They say how it is going to be, and the world checks its notes and agrees.',
  sk:{imperative4:{n:'Imperative: No Violence',sp:10,tg:'foes',tag:'Medium Spirit · All · Law · 3 Rounds',d:'"There will be no fighting here." For 3 rounds foes deal 25% less damage, and each is sentenced whenever it strikes someone',hit:{el:'spirit',base:14,acc:100,sc:'spi'},custom:'saint4',vfx:'imperative4'},
   deprive4:{n:'Deprivation',sp:12,tg:'foe',tag:'Huge Mind · Strip',d:'"You no longer have that." Takes every buff off it · 35% it stands there with nothing and loses its turn (bosses 20%) · +25% inside your Jurisdiction',hit:{el:'mind',base:38,acc:100,sc:'spi'},custom:'saint4',vfx:'deprive4'}},
- acts:[['Lay down 5 Imperatives','skill:imperative4',5],['Deprive 5 foes','skill:deprive4',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Lay down 5 Imperatives','skill:imperative4',5],['Deprive 5 foes','skill:deprive4',5],['Win 3 fights in Balam','balam',3]],
  main:{coppercrystal:['Copper-faced Spirit\'s Crystal','crystal','#e09050'],elftooth:['Mask Elf\'s Stone Tooth','fang','#c8d0c0']},extra:['legalcode','The Colony\'s Legal Code','page','#d8c890'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['One defendant, three laws: a foe under Jurisdiction, Forbidden and Punished at once',c=>c.b&&c.foes.some(e=>e.fx.jurisd&&e.fx.punished&&(e.fx.banmind||e.fx.banphys))]],
  form:{n:'Pillar of Law',d:'Brass, taller than the church, and covered in very small writing.',sk:{tenlaws:{n:'Ten Thousand Laws',sp:9,tg:'foes',tag:'Heavy Physical · All · Expose',d:'They are all read out at once. Exposed 2 · +25% inside your Jurisdiction',hit:{el:'phys',base:30,acc:100,sc:'spi'},custom:'saint4',vfx:'tenlaws'}}}});
 addSeq4('emp',{d:'Earl of the Fallen: a Saint. There is a rule against them. They wrote the exception.',
  sk:{exploit4:{n:'Exploit',sp:9,tg:'party',tag:'Stretch Time · Cleanse · Ward',d:'The small print says "until further notice". Your party\'s buffs and the debuffs on foes last 1 round longer, the party\'s debuffs end, and each ally gets a Ward worth 10% of their HP',custom:'saint4',vfx:'exploit4'},
   bestow4:{n:'Bestowment',sp:12,tg:'foe',tag:'Huge Mind · Greed · Sloth',d:'You give it something. Greed: it takes 25% more damage for 3 rounds. Sloth: 35% it doesn\'t bother with its turn (bosses 20%) · +25% and Ward 5 for you against a Weakened foe',hit:{el:'mind',base:35,acc:100,sc:'spi'},custom:'saint4',vfx:'bestow4'}},
- acts:[['Exploit the rules 4 times','skill:exploit4',4],['Bestow something on 5 foes','skill:bestow4',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Exploit the rules 4 times','skill:exploit4',4],['Bestow something on 5 foes','skill:bestow4',5],['Win 3 fights in Balam','balam',3]],
  main:{spiriteyeball:['Woodland Spirit\'s Eyeball','eye','#70a050'],ghosttongue:['Tongue of a Cat-faced Ghost','organ','#b080a0']},extra:['camelliaoil','Camellia Oil','oil','#e8a0a8'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['Pass a bad law: your Disorder rules the fight, and every foe standing is Weakened',c=>c.b&&c.P&&c.P.fx.disorder>0&&c.foes.length>0&&c.foes.every(e=>e.fx.weak)]],
  form:{n:'The Black-Crowned Ape',d:'Too many arms, one crown, and very good manners about both.',sk:{magnify4:{n:'Magnify',sp:9,tg:'foes',tag:'Heavy Physical · All · Prolong',d:'It was a small mistake. It isn\'t now. Every debuff on them lasts 1 round longer · +25% and Ward 5 for you against Weakened foes',hit:{el:'phys',base:30,acc:100,sc:'spi'},custom:'saint4',vfx:'magnify4'}}}});
@@ -7404,7 +7445,7 @@ Object.assign(PROLE,{moon:['support','summoner'],mother:['support','controller']
 ].forEach(([id,p,s,r,n,d])=>PASV[id]={id,p,s,r,n,d});
 DEBUFFS.push('desire','calamity','jinxed');
 const ANIMAL6=/hound|dog|wolf|cat|panther|tiger|bear|bat|bird|crow|raven|parrot|falcon|condor|gull|petrel|rooster|owl|rhino|goat|rabbit|rat|hedgehog|snake|serp|fish|shark|dolphin|whale|marlin|turtle|frog|spider|ape|gorilla|baboon|fox|unicorn|bull|vulture|beast|prowler|whitemane|worm|squid|lavos|carp|jelly|hunter|honeyg|salamander|mosq|larva|insect/;
-const isBeast=id=>ANIMAL6.test(id)&&!MOBS[id].human&&!MOBS[id].undead;
+const isBeast=id=>ANIMAL6.test(id)&&!NOTANIMAL.has(id)&&!MOBS[id].human&&!MOBS[id].undead;
 const addFx=(k,s,n,cap)=>{const S=ST(k);if(!S||S.hp<=0)return 0;S.fx[s]=Math.min(cap,(S.fx[s]||0)+n);num(k,`${STATUS[s].n} ×${S.fx[s]}`,STATUS[s].c);return S.fx[s];};
 const curePick=k=>{const S=ST(k),d=S&&[...DEBUFFS,'unlucky'].find(s=>S.fx[s]);if(d){delete S.fx[d];num(k,STATUS[d].n+' lifts','#d8f0d0');}};
 const _calcL6=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcL6(base,el,kind,tg,src,scale);if(!B)return r;const S=B.P[src],E=B.E[tg],s=[],up=(m,t)=>{r.v*=m;s.push(t);};
@@ -9867,7 +9908,7 @@ const _v9RoundS1=v9Round;v9Round=function(){_v9RoundS1();if(!B||B.over)return;
 // in the form, a basic attack is the form's
 const _basicS1=basicAttack;basicAttack=async function(W_,src,dst,k,tg){const P=B&&B.P[k];if(!P||!P.fx.mythic||!S1FORM[P.m.path])return _basicS1(W_,src,dst,k,tg);const id='blow_'+P.m.path,rolls={[tg]:rollW(W_,{shots:W_.shots,hf:W_.hf,pel:W_.pel,tot:W_.tot},tg,k)};if(ITEMS[P.m.weapon]===W_)wmGain(P.m);
  const v=playVfx(id,src,dst,{id,vfx:id,tg:'foe'},[tg]),i0=v.impact?v.impact[0]:1;await wait(i0);while(B&&!B.over&&rolls[tg].length)applyHit(tg,rolls[tg].shift());await wait(Math.max(1,v.ms-i0));};
-const _victoryS1=victory;victory=function(){if(B){const n=Object.values(B.E).filter(e=>e.seq<=4).length;for(const p of Object.values(B.P))if(!p.m.merc){if(G.region==='balam')actEv(p.m,'balam');for(let i=0;i<n;i++)actEv(p.m,'saintkill');}}return _victoryS1.apply(this,arguments);};
+const _victoryS1=victory;victory=function(){if(B){const n=Object.values(B.E).filter(e=>e.seq<=4).length;for(const p of Object.values(B.P))if(!p.m.merc){if(G.region==='balam'||G.region==='wbalam')actEv(p.m,'balam');for(let i=0;i<n;i++)actEv(p.m,'saintkill');}}return _victoryS1.apply(this,arguments);};
 // ======================= Sequence 4 in a fight, batch two =======================
 for(const [id,p,r,n,d] of [['dr4','door','support','Somewhere Else','+8% damage for each Door standing open.'],['er4','error','striker','Nothing Is Yours','+5% damage for each Spoil you hold.'],
  ['v4','vis','controller','Manipulator','Foes with less than half their Mind deal 25% less damage.'],['hm4','hang','vanguard','Black Knight','+20% damage while you have a Ward.'],
@@ -10653,7 +10694,8 @@ const TSTYLE={tingen:{sky:['#1a2130','#3a4456','#6e7480','#a0968a'],far:'#474f5e
  hornacis:{sky:['#28303c','#56646e','#98a09c'],far:'#5e6a72',mid:'#46525a',wall:['#4a4640','#46505a'],floor:'#4a4844',lamp:'#ffd27a'},
  amantha:{sky:['#141c30','#30405a','#6a7c94','#a8b4c0'],far:'#5a6a80',mid:'#46566a',wall:['#4c5462','#525a66','#48565c','#565a68'],floor:'#aab8c8',lamp:'#ffb860',snow:1,roof:'#2c3644'},
  berserk:{sky:['#120e24','#2c2848','#5a4a78','#a88a90'],far:'#3a3450',mid:'#2c2a3e',wall:['#7a6a58','#5a5a68','#6a5848','#4e5a5a'],floor:'#4a4440',lamp:'#ffc070',sea:1,plank:1,roof:'#5a2c2c'},
- balam:{sky:['#2c4048','#5c7c70','#a8b088','#ecd8a0'],far:'#4c6454',mid:'#3c5244',wall:['#d0b890','#b89870','#a8a888','#c8a080'],floor:'#7c6848',lamp:'#ffd080',sea:1,palm:1,roof:'#7c3c2c'}};
+ balam:{sky:['#2c4048','#5c7c70','#a8b088','#ecd8a0'],far:'#4c6454',mid:'#3c5244',wall:['#d0b890','#b89870','#a8a888','#c8a080'],floor:'#7c6848',lamp:'#ffd080',sea:1,palm:1,roof:'#7c3c2c'},
+ wbalam:{sky:['#3a3a34','#7a6a48','#c08a50','#f0c070'],far:'#4a5434',mid:'#3a4a2c',wall:['#8a6a48','#7a7048','#94785a','#6a6a4a'],floor:'#6a5438',lamp:'#ffc060',sea:1,palm:1,roof:'#5a5a34'}};
 const TPIC={};
 // One street per town, and only places worth a door of their own. Smaller counters are tabs inside (see PLACET in ui/town-menu.js).
 // A street wider than the picture (TW) slides sideways.
@@ -10810,7 +10852,7 @@ body #title .svw{justify-content:flex-start;margin:0;gap:12px;max-width:none}bod
 body #title .mver{position:fixed;right:20px;bottom:14px;font-size:14px;color:#c4baa8;text-shadow:0 1px 2px #000,0 0 8px #000}
 @media(max-width:700px){body #title .mshade{background:#0c0d1099}}`;document.head.appendChild(st);}
 // the version shown on the menu. Raise it for each release and tag the commit with the same number
-const GAMEVER='1.1.1';
+const GAMEVER='1.2';
 let TMENU='main',MENUPIC=null,MENURAF=0;
 const MNW=480,MNH=270;
 function menuPic(){if(MENUPIC)return MENUPIC;const g=214,p=PlacePainter(MNW,MNH,g,4242),smoke=[];
@@ -14368,11 +14410,100 @@ for(const [id,ls] of Object.entries({
 STATUS.revealed.d='Next moves visible. Your party hits it 15% more often, and 15% harder.';STATUS.blind.d='−30% hit.';
 const _calcSup=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcSup(base,el,kind,tg,src,scale);
  if(B&&B.P[src]&&B.E[tg]&&B.E[tg].fx.revealed){r.v=Math.max(1,Math.round(r.v*1.15));r.sub=(r.sub?r.sub+' ':'')+'+15% revealed';}return r;};
+// ======================= taming: a Moon Beyonder wins over a hurt animal, and it fights beside them =======================
+// A tamed beast is a kind of hireling (merc:1), so gear, potions and Sequences leave it alone. beast: its id in MOBS. grow: 0 to 10, one for every fight won.
+// The more hurt it is, the better the odds: 10% at full HP, 80% on its last legs, +10% for each Sequence it is weaker than the Moon Beyonder.
+const BEASTMAX=6,BEASTLINE=2,BEASTGROW=10,BEASTREST=3;
+const NOTANIMAL=new Set(['paperdemon','shapeshift','catastrophe','dreamcatcher','werewolf','pirate','puppetinsect']);  // these only sound like animals
+const beasts=()=>G.party.filter(m=>m.beast),rosterN=()=>G.party.length-beasts().length;
+const canTame=id=>!!MOBS[id]&&isBeast(id)&&!MOBS[id].boss&&!MOBS[id].rogue;
+const moonIn=L=>L.some(m=>m&&m.path==='moon'&&m.seq<=8);
+
+// ---- the odds ----
+// [chance, why not]
+function tameOdds(tg,k){const E=B&&B.E[tg],P=B&&B.P[k];if(!E||!P)return [0,''];
+ if(!canTame(E.id)||E.boss||E.path||B.loc.elite||B.loc.duel)return [0,'not an animal you can tame'];
+ if(E.seq<P.m.seq)return [0,'stronger than you, it won\'t listen'];
+ if(beasts().length>=BEASTMAX)return [0,`you already keep ${BEASTMAX} beasts`];
+ return [Math.min(.9,.1+.7*(1-Math.max(0,E.hp/E.max))+.1*(E.seq-P.m.seq)),''];}
+Object.assign(SKILLS.tamebeast,{tg:'foe',cd:0,tag:'Tame an Animal · or Summon 4 Rounds',d:'You hold out a hand. The more hurt an animal is, the likelier it comes with you for good. If it won\'t, or can\'t, another beast answers and fights beside you for 4 rounds'});
+const _customTame=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.id!=='tamebeast')return _customTame(a,k,tg,src,dst,tgs);
+ const [ch]=tameOdds(tg,k),E=B.E[tg];if(!(ch>0))return _customTame(a,k,k,src,src,[k]);
+ const v=playVfx(a.vfx,src,src,a,[k]);await wait(v.ms);if(!B||B.over||E.hp<=0)return 'done';
+ if(Math.random()<ch){tameIt(tg,k);await wait(900);return 'done';}
+ num(tg,`Won't come (${Math.round(ch*100)}%)`,'#c8b090');const p=B.P[k];p.strain=null;p.fx.beast=4;p.beastD=calc(11,'phys','',tg,k,'spi').v;await wait(300);num(k,'Another beast answers',STATUS.beast.c);return 'done';};
+function tameIt(tg,k){const E=B.E[tg],M=MOBS[E.id],u=U[tg],b=bodyOf(u);E.hp=0;E.gone=1;E.tamed=1;u.dying=1;E.fx={};num(tg,'Tamed!','#ffe090');
+ for(let i=0;i<24;i++)fx2({k:'ember',x:b.x+(Math.random()-.5)*70,y:b.y+(Math.random()-.5)*70,vx:-2-Math.random()*3,vy:-1-Math.random()*2,life:36,col:i%3?'#ffd890':'#ff9080'});fx2({k:'halo',x:b.x,y:b.y,col:'#ffd890',life:44});
+ G.merc++;const m={id:'b'+G.merc,name:M.n,merc:1,beast:E.id,cls:'bst_'+E.id,weapon:'cane',body:'wool',acc:null,art:null,look:{},grow:0,left:1};G.party.push(m);save();
+ setTimeout(()=>toast(`<b style="color:#e0c870">${M.n} is yours.</b><br>Add it to your lineup and name it on the Party page.`),900);}
+
+// ---- what it can do: its own attacks, the plain one free and the rest every other round ----
+const BEASTFX={pounce:'hop',strike:'claw',rend:'claw',smash:'slam',roar:'wail',curse:'gaze',drag:'lash',wail:'wail',ink:'ink',wave:'wave',latch:'bite'};
+const beastMoves=id=>{const L=[...new Set(MOBS[id].moves)].filter(m=>MOVES[m]&&MOVES[m].el&&!MOVES[m].tactic&&!MOVES[m].self);if(!L.length)L.push('bite');
+ return L.sort((a,b)=>(MOVES[a].all?1:0)-(MOVES[b].all?1:0)||MOVES[a].m-MOVES[b].m).slice(0,4);};
+for(const id of Object.keys(MOBS))if(canTame(id)){const M=MOBS[id],mv=beastMoves(id);
+ Object.defineProperty(MERCS,'bst_'+id,{enumerable:false,value:{n:M.n,cost:0,st:{phy:5,end:5,mnd:5,spi:0,spd:5},weapon:'cane',body:'wool',skills:mv.map((m,i)=>i?'bm_'+m:'bf_'+m),look:{}}});
+ mv.forEach((m,i)=>{const V=MOVES[m],sid=(i?'bm_':'bf_')+m,w=V.m>=1.5?'Heavy':'Medium',el=V.el==='phys'?'Physical':V.el==='mind'?'Mind':'Spirit';if(SKILLS[sid])return;
+  SKILLS[sid]={n:V.n,sp:0,cd:i?2:0,tg:V.all?'foes':'foe',tag:`${w} ${el}${V.all?' · All':''}`,d:(V.all?'It goes for every foe at once':'It goes for one foe')+(V.pst&&STATUS[V.pst.k]?`. ${Math.round(V.pst.ch*100)}% ${V.pst.lab||STATUS[V.pst.k].n}`:'')+(V.leech?'. Heals it for half the damage':''),custom:'beastmv',mv:m};if(i)COOLS.add(sid);});}
+const _skillsOfBst=skillsOf;skillsOf=function(m){return m&&m.beast?[...MERCS[m.cls].skills,'guard','flee']:_skillsOfBst(m);};
+const beastBase=m=>{const s=MOBS[m.beast].seq,T=scOf(s),mid=foeMid(s,false);return T.foe*.28*(.8+.02*m.grow)*Math.max(.85,Math.min(1.15,Math.pow(MOBS[m.beast].atk/mid.atk,.6)))/T.pow;};
+const _customBst=customMove;customMove=async function(a,k,tg,src,dst,tgs){if(!a||a.custom!=='beastmv')return _customBst(a,k,tg,src,dst,tgs);
+ const m=B.P[k].m,M=MOVES[a.mv],T=tgs.filter(x=>B.E[x]&&B.E[x].hp>0),phys=M.el==='phys',base=beastBase(m)*M.m;if(!T.length)return 'done';
+ const vals=T.map(x=>{if(!roll(hitChance(94,phys?'blade':'mind',x,k)))return {txt:'Miss'};const c=calc(base,M.el,'',x,k);return M.el==='mind'?{m:c.v,sub:c.sub}:{h:c.v,el:M.el,sub:c.sub};});
+ const fx=MOBFX[M.fx]?M.fx:MOBFX[BEASTFX[a.mv]]?BEASTFX[a.mv]:'bite';queue(T[0],[vals[0]]);MFXT=()=>aliveE();
+ try{MOBFX[fx](src,U[T[0]],()=>hurtHook(U[T[0]]));await wait(1050);if(!B)return 'done';
+  T.slice(1).forEach((x,i)=>applyHit(x,vals[i+1]));let sum=0;
+  T.forEach((x,i)=>{const v=vals[i],E=B.E[x];if(v.txt)return;sum+=(v.h||0)+(v.m||0);if(M.pst&&E.hp>0&&Math.random()<M.pst.ch){E.fx[M.pst.k]=Math.max(E.fx[M.pst.k]||0,M.pst.v);num(x,M.pst.lab||STATUS[M.pst.k].n,STATUS[M.pst.k].c);}});
+  if(M.leech&&sum){const P=B.P[k],g=Math.round(sum*M.leech);P.hp=Math.min(P.max,P.hp+g);num(k,'+'+g,EL.heal,'drained');}await wait(250);}finally{MFXT=null;}
+ return 'done';};
+
+// ---- how strong it is: a little under a person of its Sequence, who also has gear and passives ----
+const _derivedBst=derived;derived=function(m){if(!m||!m.beast||!MOBS[m.beast])return _derivedBst(m);
+ const M=MOBS[m.beast],T=scOf(M.seq),mid=foeMid(M.seq,false),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),hp=T.hp[1]*(.85+.035*m.grow)*cl(Math.pow(M.hp/mid.hp,.6),.85,1.3);
+ return {hp:Math.round(hp),mind:Math.round(hp*cl(Math.pow(M.mind/M.hp,.6),.65,1.2)),sp:0,spd:Math.round(M.spd+(10-M.seq)*4),accB:0,phyB:0,spiM:1,dmgB:0,defP:.05+.04*(10-M.seq),defM:.05+.04*(10-M.seq),pow:T.pow,hpw:T.hp[1]/45};};
+const _seqLabelBst=seqLabel;seqLabel=function(m){return m&&m.beast?`${SEQN(MOBS[m.beast].seq)} · Tamed beast`:_seqLabelBst(m);};
+
+// ---- how it looks on your side of the street ----
+function beastFit(u,w,h){for(const p of [6,5,4,3,2]){u.px=p;sizeUnit(u);if(!u.ww||u.ww*2<=w&&u.hh<=h)break;}return u;}
+const _partyUnitBst=partyUnit;partyUnit=function(m,i){if(!m.beast)return _partyUnitBst(m,i);const p=[[130,512],[250,500],[370,518]][i]||[130,512];
+ return beastFit({...MOBS[m.beast].look,x:p[0],y:p[1],flip:0,key:m.id},210,230);};
+
+// ---- who may stand in the lineup ----
+const beastOK=(m,L)=>!m.beast||!(m.rest>0)&&moonIn(L);
+const _toLineBst=toLine;toLine=function(id){const m=G.party.find(x=>x.id===id),L=actP();if(m&&m.beast&&!L.includes(m)){
+  if(m.rest>0){toast(`${m.name} is hurt. It needs ${m.rest} more fight${m.rest>1?'s':''} of rest.`);return;}
+  if(!moonIn(L)){toast('A beast only follows a Moon Beyonder. Put one in the lineup first.');return;}
+  if(L.filter(x=>x.beast).length>=BEASTLINE){toast(`${BEASTLINE} beasts at a time.`);return;}}
+ return _toLineBst(id);};
+
+// ---- after a fight: it learns, or it needs rest ----
+function beastsAfter(win){if(!B)return;for(const m of beasts()){const p=B.P[m.id];if(!p){if(m.rest>0)m.rest--;continue;}
+  if(p.hp<=0){m.rest=BEASTREST;setTimeout(()=>toast(`${m.name} is hurt and needs ${BEASTREST} fights of rest.`),1500);}else if(win&&m.grow<BEASTGROW&&++m.grow===BEASTGROW)setTimeout(()=>toast(`<b>${m.name} is fully grown.</b>`),1500);}actP();}
+const _victoryBst=victory;victory=function(){beastsAfter(true);return _victoryBst.apply(this,arguments);};
+const _defeatBst=defeat;defeat=function(){beastsAfter(false);return _defeatBst.apply(this,arguments);};
+const _startFightBst=startFight;startFight=function(){const r=_startFightBst.apply(this,arguments);if(B)for(const P of Object.values(B.P))if(P.m.beast)P.seq=MOBS[P.m.beast].seq;return r;};
+
+// ---- the odds, shown while you choose who to hold your hand out to ----
+const _renderTame=render;render=function(){const r=_renderTame.apply(this,arguments);if(B&&B.sel&&B.sel.a.id==='tamebeast'&&MODE==='battle'){const k=B.sel.list[B.sel.i],[c,why]=tameOdds(k,B.actor),h=$('hint');
+  if(h)h.textContent=c>0?`Tame ${NM(k)}: ${Math.round(c*100)}% chance`:`${NM(k)}: ${why}. Calls a beast for 4 rounds`;}return r;};
+
+// ---- the Party page ----
+let BSTGO=null;
+function nameBeast(id,v){const m=G.party.find(x=>x.id===id);if(!m)return;m.name=String(v||'').replace(/[<>&"'`]/g,'').trim().slice(0,18)||MOBS[m.beast].n;save();page();}
+function freeBeast(id){const m=G.party.find(x=>x.id===id);if(!m||!m.beast)return;G.party=G.party.filter(x=>x!==m);BSTGO=null;actP();save();toast(`${m.name} looks back once, and goes.`);page();}
+function beastCard(m,cid,on){const d=derived(m);AFTER.push(()=>{const u=beastFit({...MOBS[m.beast].look,x:80,y:205,flip:0,key:m.id},150,180);drawPreview(cid,u);});
+ return `<div class="box" style="${on?'border-color:#c9a24a55':''}"><div class="ptop"><canvas id="${cid}" width="160" height="230"></canvas></div>
+  <input value="${esc(m.name)}" maxlength="18" aria-label="Name" onchange="nameBeast('${m.id}',this.value)" title="Click to rename" style="width:100%;box-sizing:border-box;color:#c9a24a;font:bold 1em inherit;font-family:inherit;font-size:inherit;background:#0000;border:0;border-bottom:1px dashed #5a4a2a;padding:2px 0;margin-bottom:3px">
+  <div class="small">${m.name===MOBS[m.beast].n?'':MOBS[m.beast].n+' · '}${seqLabel(m)}</div>
+  <p class="small">${IC('hp',13)} ${d.hp} &nbsp; ${IC('mind',13)} ${d.mind}</p>
+  <p class="small">${m.rest>0?`<span style="color:#e8a49a">Hurt: rests for ${m.rest} more fight${m.rest>1?'s':''}</span>`:m.grow>=BEASTGROW?'Fully grown':`Growth ${m.grow}/${BEASTGROW}, one for each win`}</p>
+  <p class="small">${MERCS[m.cls].skills.map(s=>SKILLS[s].n).join(' · ')}</p>
+  <div class="v33btns">${BSTGO===m.id?`<button onclick="freeBeast('${m.id}')">Yes, let it go</button><button onclick="BSTGO=null;page()">Keep it</button>`:`<button class="${on?'':'gold'}" ${!on&&m.rest>0?'disabled':''} onclick="toLine('${m.id}')">${on?'Bench':'Add to lineup'}</button><button onclick="BSTGO='${m.id}';page()">Let it go</button>`}</div></div>`;}
 // ======================= who may travel where, by the best Sequence in the active party =======================
-const RSEQ={sea:8,bayam:8,amantha:7,berserk:5,balam:5};
+const RSEQ={sea:8,bayam:8,amantha:7,berserk:5,balam:5,wbalam:5};
 const bestSeq=()=>Math.min(10,...actP().filter(m=>!m.merc).map(seqOf));
 const regLock=k=>RSEQ[k]&&bestSeq()>RSEQ[k]?RSEQ[k]:0;
-const RLOCKT={sea:'No captain takes ordinary people out there.',bayam:'No captain takes ordinary people out there.',amantha:'The sledge drivers look at you, look at the mountains, and shake their heads.',berserk:'The steamer office looks you over and closes the ledger.',balam:'The steamer office looks you over and closes the ledger.'};
+const RLOCKT={sea:'No captain takes ordinary people out there.',bayam:'No captain takes ordinary people out there.',amantha:'The sledge drivers look at you, look at the mountains, and shake their heads.',berserk:'The steamer office looks you over and closes the ledger.',balam:'The steamer office looks you over and closes the ledger.',wbalam:'The steamer office looks you over and closes the ledger.'};
 const _travelLk=travel;travel=function(k){const s=k!==G.region&&regLock(k);if(s){toast(`${RLOCKT[k]} Someone in your party must be Sequence ${s} or better.`);return;}TRV=k;return _travelLk(k);};
 const _pMapLk=pMap;pMap=function(){let h=_pMapLk();const k=MAPSEL,s=k&&k!==G.region&&regLock(k);
  h=h.replace('Captains only take Sequence 8 and up.','You need someone at Sequence 8.');

@@ -1,8 +1,8 @@
 // ======================= who may travel where, by the best Sequence in the active party =======================
-const RSEQ={sea:8,bayam:8,amantha:7,berserk:5,balam:5};
+const RSEQ={sea:8,bayam:8,amantha:7,berserk:5,balam:5,wbalam:5};
 const bestSeq=()=>Math.min(10,...actP().filter(m=>!m.merc).map(seqOf));
 const regLock=k=>RSEQ[k]&&bestSeq()>RSEQ[k]?RSEQ[k]:0;
-const RLOCKT={sea:'No captain takes ordinary people out there.',bayam:'No captain takes ordinary people out there.',amantha:'The sledge drivers look at you, look at the mountains, and shake their heads.',berserk:'The steamer office looks you over and closes the ledger.',balam:'The steamer office looks you over and closes the ledger.'};
+const RLOCKT={sea:'No captain takes ordinary people out there.',bayam:'No captain takes ordinary people out there.',amantha:'The sledge drivers look at you, look at the mountains, and shake their heads.',berserk:'The steamer office looks you over and closes the ledger.',balam:'The steamer office looks you over and closes the ledger.',wbalam:'The steamer office looks you over and closes the ledger.'};
 const _travelLk=travel;travel=function(k){const s=k!==G.region&&regLock(k);if(s){toast(`${RLOCKT[k]} Someone in your party must be Sequence ${s} or better.`);return;}TRV=k;return _travelLk(k);};
 const _pMapLk=pMap;pMap=function(){let h=_pMapLk();const k=MAPSEL,s=k&&k!==G.region&&regLock(k);
  h=h.replace('Captains only take Sequence 8 and up.','You need someone at Sequence 8.');

@@ -145,8 +145,8 @@ function v33Grid(){const SK=$('skills');V33POS=null;if(!SK||!B||B.over||!B.actor
  const used=new Set();const idx=id=>{const i=list.findIndex((a,j)=>a.id===id&&!used.has(j));if(i>=0)used.add(i);return i;};
  const ph=t=>{const d=document.createElement('div');d.className='sk skph';d.textContent=t;return d;};
  const cell=(id,t)=>{const i=id?idx(id):-1;return i>=0?i:t;};
- const merc=m.merc?(m.slots||knownSkills(m)):[];
- const rows=[[cell('atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
+ const merc=m.beast?[...MERCS[m.cls].skills]:m.merc?(m.slots||knownSkills(m)):[];
+ const rows=[[cell(m.beast?merc.shift():'atk','—'),spec?cell(spec,'No special'):SPEC[m.weapon]&&!m.merc?`Special: Mastery ${wmOf(m)}/${WMAST[0]}`:'No special',cell('guard','—'),cell('flee','—')],
   m.merc?[0,1,2,3].map(i=>merc[i]?cell(merc[i],'—'):'—'):[0,1,2,3].map(i=>i<n?(sl[i]?cell(sl[i],'Empty slot'):'Empty slot'):'Locked'),
   [m.merc?'—':n>=5?(sl[4]?cell(sl[4],'Empty slot'):'Empty slot'):'Slot 5 · Seq 7',m.merc?'—':!(m.path&&m.seq<=4&&FORM4[m.path])?'Form · Seq 4':P.fx.mythic?cell(FORM4[m.path].mv,'Form'):P.formed?'Form spent':cell('mythform','Form'),art?cell(art,'Mystical item'):'Mystical item',{sp:'items'}]];
  const items=list.map((a,i)=>(a.custom==='item'||a.id==='use_potion')&&!used.has(i)?i:-1).filter(i=>i>=0);items.forEach(i=>used.add(i));
@@ -215,9 +215,9 @@ const _pApoth33=pApoth;pApoth=function(){let h=_pApoth33();const i=h.indexOf('<d
 // ---------- PARTY: buttons below the stats; edit looks for allies ----------
 editLook=function(id){const m=(id&&G.party.find(x=>x.id===id))||me();CC={id:m.id,name:m.name,look:{...m.look},weapon:m.weapon};page('create');};
 saveLook=function(){const m=(CC&&CC.id&&G.party.find(x=>x.id===CC.id))||me();m.name=(CC.name||'').trim()||m.name;m.look=CC.look;CC=null;save();page('party');};
-pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all=[...line,...res];
- AFTER.push(()=>all.forEach((m,i)=>{const u=partyUnit(m,0);u.x=80;u.y=215;drawPreview('pv'+i,u);}));
- const card=(m,i)=>{const d=derived(m),on=line.includes(m);
+pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)&&!m.beast),pen=beasts().filter(m=>!line.includes(m)),all=[...line,...res];
+ AFTER.push(()=>all.forEach((m,i)=>{if(m.beast)return;const u=partyUnit(m,0);u.x=80;u.y=215;drawPreview('pv'+i,u);}));
+ const card=(m,i)=>{if(m.beast)return beastCard(m,'pv'+i,true);const d=derived(m),on=line.includes(m);
   const pw_=PW===m.id?`<div class="box" style="margin-top:8px;border-color:#e8a49a"><b>Part ways with ${m.name.split(' ')[0]}?</b><p class="small">Leave peacefully and they hand back your gear. Or fight them: win, and you take their Beyonder Characteristic and everything they wear. Lose, and they walk away with it all.</p>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button onclick="partWays('${m.id}')">Part peacefully</button><button class="gold" onclick="duel('${m.id}')">Fight them</button><button onclick="PW=null;page()">Cancel</button></div></div>`:'';
   const top=m.merc?'':`<div class="v33btns"><button onclick="EQM='${m.id}';INV='gear';page('equip')">Gear</button><button onclick="AB='${m.id}';page('abil')">Abilities</button>${(G.pots||[]).some(p=>potFor(p.f,m))?`<button class="gold" onclick="EQM='${m.id}';INV='gear';page('equip')">Drink potion</button>`:''}</div>`;
@@ -228,7 +228,8 @@ pParty=function(){const line=actP(),res=G.party.filter(m=>!line.includes(m)),all
   <p class="small">${IC('hp',13)} ${d.hp} &nbsp; ${IC('mind',13)} ${d.mind}${d.sp?` &nbsp; ${IC('sp',13)} ${d.sp}`:''}</p>${m.merc?'':statBlock(m)}${top}${bot}${pw_}</div>`;};
  return `<h2>Party</h2><p class="small">Up to 3 fight at once; up to ${ROSTER} can travel with you. Beyonder allies come from deals at gatherings and stay for good. Mercenaries work on contracts counted in fights.</p>
  <h3>Lineup <span class="small">· ${line.length}/3</span></h3><div class="grid3">${line.map((m,i)=>card(m,i)).join('')}</div>
- ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}`;};
+ ${res.length?`<h3>Reserve <span class="small">· not fighting</span></h3><div class="grid3">${res.map((m,i)=>card(m,i+line.length)).join('')}</div>`:''}
+ ${pen.length||beasts().length?`<h3>Beasts <span class="small">· ${beasts().length}/${BEASTMAX} · up to ${BEASTLINE} can fight, beside a Moon Beyonder</span></h3>${pen.length?`<div class="grid3">${pen.map((m,i)=>beastCard(m,'bst'+i,false)).join('')}</div>`:''}`:''}`;};
 
 // ---------- GATHERINGS: sell copies of formulas you know ----------
 const FSELL={9:15,8:35,7:90,6:220,5:500,4:1200};

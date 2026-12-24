@@ -90,7 +90,7 @@ const _pMap42=pMap;pMap=function(){const h=_pMap42();return h.replace('<div id="
 // country names don't push towns around
 mapDeclutter=(function(_m){return function(){const l=$('maplayer');if(!l)return;const w=[...l.querySelectorAll('.wlab')];w.forEach(e=>e.remove());try{_m();}finally{w.forEach(e=>l.appendChild(e));}};})(mapDeclutter);
 
-// ===== v43: no route lines; everything but Loen greyed out (no content there yet) =====
+// ===== v43: no route lines; countries without content greyed out (no content there yet) =====
 drawMap=(function(_d){return function(id){const keep=MAPWAY.splice(0),xs={};for(const k in REGIONS){xs[k]=REGIONS[k].x;REGIONS[k].x=NaN;}try{_d(id);}finally{MAPWAY.push(...keep);for(const k in xs)REGIONS[k].x=xs[k];}
  const c=$(id);if(!c)return;const x=c.getContext('2d'),cp=c.width/GW,img=x.getImageData(0,0,c.width,c.height),d=img.data;
  for(let py=0;py<c.height;py++){const gy=Math.floor(py/cp);for(let px=0;px<c.width;px++){const gx=Math.floor(px/cp),v=WGRID[gy*GW+gx];if(!v||v==='loen'||wLive(gx,gy,v))continue;
@@ -98,9 +98,9 @@ drawMap=(function(_d){return function(id){const keep=MAPWAY.splice(0),xs={};for(
  x.putImageData(img,0,0);};})(drawMap);
 
 // places with content keep their colour: the Rorsted islands (Bayam) and the Sonia Sea islands
-function wLive(gx,gy,v){const X=gx*4,Y=280+gy*4;if(v==='sonia')return true;if(v!=='isle')return false;return (X>=700&&X<=1000&&Y>=830&&Y<=985)||(X>=1020&&X<=1185&&Y>=660&&Y<=880);}
+function wLive(gx,gy,v){const X=gx*4,Y=280+gy*4;if(v==='sonia'||v==='balam')return true;if(v!=='isle')return false;return (X>=700&&X<=1000&&Y>=830&&Y<=985)||(X>=1020&&X<=1185&&Y>=660&&Y<=880);}
 (function(){const s=document.createElement('style');s.textContent=`#maplayer .wlab.land.grey{color:#9a96a0}`;document.head.appendChild(s);})();
-wLabels=(function(_w){return function(){return _w().replace(/class="wlab land"([^>]*)>(?!LOEN<)/g,'class="wlab land grey"$1>');};})(wLabels);
+wLabels=(function(_w){return function(){return _w().replace(/class="wlab land"([^>]*)>(?!LOEN<|BALAM<)/g,'class="wlab land grey"$1>');};})(wLabels);
 
 // ===== v44: town dots belong to their names, no stray specks =====
 // fill tiny pockets of 'sea' stranded inland

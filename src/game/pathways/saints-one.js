@@ -16,7 +16,7 @@ addSeq4('tyrant',{d:'Cataclysmic Interrer: a Saint. Hurricane, tsunami and earth
 addSeq4('death',{d:'Undying: a Saint. Death has their name written down, and keeps losing the page.',
  sk:{witherwind:{n:'Withering Wind',sp:9,tg:'foes',tag:'Heavy Spirit · All · Weaken · Grave',d:'Everything it touches gets old. Weakened 2 · Grave +1 on every foe',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint1',vfx:'witherwind'},
   underseal:{n:'Underworld Seal',sp:11,tg:'foe',tag:'Heavy Spirit · Seal',d:'A door shuts on its powers: for 2 turns it can only use a plain Strike (bosses 1 turn)',hit:{el:'spirit',base:32,acc:100,sc:'spi'},custom:'saint1',vfx:'underseal'}},
- acts:[['Let the wind blow 5 times','skill:witherwind',5],['Seal 4 foes','skill:underseal',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Let the wind blow 5 times','skill:witherwind',5],['Seal 4 foes','skill:underseal',4],['Win 3 fights in Balam','balam',3]],
  main:{serpentgall:['Feathered Serpent Gallbladder','organ','#408060'],cicadamolt:['Immortal Cicada Molt','organ','#d8c890']},extra:['spiderlily','Red Spider Lily Essential Oil','oil','#c01020'],
  rit:[['A funeral by the black water: in a fight Where Death Sank',c=>c.b&&c.loc&&c.loc.id==='bsunk'],['Nearly buried: below a quarter of your HP',c=>c.b&&c.P&&c.P.hp<c.P.max*.25]],
  form:{n:'Feathered Serpent',d:'Dark green, very long, and older than the word for it.',sk:{serpentcoil:{n:'Coils of the Pale Serpent',sp:9,tg:'foe',tag:'Huge Spirit · Drain',d:'It is held, and then it is bitten. You heal 40% of the damage',hit:{el:'spirit',base:50,acc:100,sc:'spi'},custom:'saint1',vfx:'serpentcoil'}}}});

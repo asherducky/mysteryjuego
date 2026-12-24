@@ -23,5 +23,5 @@ const _playSlotFl=playSlot;playSlot=function(n){const r=_playSlotFl(n),fled=G&&G
 
 // ---- mercenaries are fragile hired hands ----
 const MERCHP={thug:12,deckhand:11,marksman:9,doctor:8};
-const _startFightSeq=startFight;startFight=function(l){const r=_startFightSeq(l);if(B)for(const P of Object.values(B.P))if(P.m&&P.m.merc){const h=MERCHP[P.m.cls]||15;P.max=h;P.hp=Math.min(P.hp,h);}if(typeof render==='function')render();return r;};
+const _startFightSeq=startFight;startFight=function(l){const r=_startFightSeq(l);if(B)for(const P of Object.values(B.P))if(P.m&&P.m.merc&&!P.m.beast){const h=MERCHP[P.m.cls]||15;P.max=h;P.hp=Math.min(P.hp,h);}if(typeof render==='function')render();return r;};
 

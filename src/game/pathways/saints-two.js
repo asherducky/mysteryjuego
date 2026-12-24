@@ -10,7 +10,7 @@ Object.assign(STATUS,{
 addSeq4('door',{d:'Secrets Sorcerer: a Saint. There is a door in everything, and they keep some of them shut.',
  sk:{conceal4:{n:'Space Concealment',sp:9,tg:'ally',tag:'Hide · 2 Rounds · Heal · Door',d:'You put an ally behind a door. For 2 rounds they can\'t be picked, take 50% less damage and deal +25% · heals 20% HP · Door +1',custom:'saint2',vfx:'conceal4'},
   exile:{n:'Exile',sp:12,tg:'foe',tag:'Huge Spirit · Daze · Expose',d:'A door opens under it, and closes. It comes back later, and worse for it. It loses its next turn · Exposed 2 · +12% for each Door standing open',hit:{el:'spirit',base:38,acc:100,sc:'spi'},custom:'saint2',vfx:'exile'}},
- acts:[['Conceal someone 5 times','skill:conceal4',5],['Exile 4 foes','skill:exile',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Conceal someone 5 times','skill:conceal4',5],['Exile 4 foes','skill:exile',4],['Win 3 fights in Balam','balam',3]],
  main:{phoenixeye:['Golden Phoenix Eye','eye','#ffc040'],ankhstone:['Foundation of an Ankh Gate','crystal','#60a8d0']},extra:['starwater','Lake Water That Held the Stars','vial','#8090e0'],
  rit:[['With as little help as possible: no more than two of you, in a fight with a Sequence 4 foe',c=>saintFoe(c)&&Object.keys(B.P).length<=2],['The door half shut on it: that foe is below a third of its HP',c=>c.b&&c.foes.some(e=>e.seq<=4&&e.hp<e.max/3)]],
  form:{n:'Door of Stars',d:'Doors inside doors, and starlight crawling out of all of them.',sk:{thousanddoors:{n:'A Thousand Doors',sp:9,tg:'foes',tag:'Heavy Spirit · All · 3 Doors',d:'Every one of them opens on the same bad place. Opens all 3 Doors',hit:{el:'spirit',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'thousanddoors'}}}});
@@ -24,7 +24,7 @@ addSeq4('error',{d:'Parasite: a Saint. They never have a house of their own. The
 addSeq4('vis',{d:'Manipulator: a Saint. A crowd is only one person with a great many feet.',
  sk:{mentalplague:{n:'Mental Plague',sp:10,tg:'foes',tag:'Medium Mind · All · 3 Rounds',d:'You think something unpleasant, and let it out. It hurts every foe\'s Mind each round, more every time',hit:{el:'mind',base:12,acc:100,sc:'spi'},custom:'saint2',vfx:'mentalplague'},
   mindstorm:{n:'Mind Storm',sp:12,tg:'foes',tag:'Heavy Mind · All',d:'The sea under everyone\'s thoughts stands up. +35% against foes with Mental Plague, asleep or Dazed',hit:{el:'mind',base:24,acc:100,sc:'spi'},custom:'saint2',vfx:'mindstorm'}},
- acts:[['Spread 4 Mental Plagues','skill:mentalplague',4],['Raise 5 Mind Storms','skill:mindstorm',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Spread 4 Mental Plagues','skill:mentalplague',4],['Raise 5 Mind Storms','skill:mindstorm',5],['Win 3 fights in Balam','balam',3]],
  main:{elderbrain:['Elderly Mind Dragon\'s Brain','organ','#c8c0e8'],treeheart:['Tree Mentor\'s Heart','organ','#80a050']},extra:['strongtears','Seven Tears, All Meant','vial','#90c8f0'],
  rit:[['In front of a crowd: a fight in East Balam with 3 foes',c=>c.b&&G.region==='balam'&&Object.keys(B.E).length>=3],['Calmer than any of them: your Mind above 80%',c=>c.b&&c.P&&c.P.mind>=c.P.mmax*.8]],
  form:{n:'Mind Dragon',d:'Grey-white scales, gold eyes. Everyone remembers it differently, and nobody well.',sk:{dragonmind:{n:'Breath of the Mind Dragon',sp:9,tg:'foes',tag:'Huge Mind · All · Sleep',d:'It breathes out, and they forget what they were angry about. 40% each falls asleep for a round',hit:{el:'mind',base:30,acc:100,sc:'spi'},custom:'saint2',vfx:'dragonmind'}}}});
@@ -45,7 +45,7 @@ addSeq4('tower',{d:'Prophet: a Saint. They have read the last page. They are pol
 addSeq4('dark',{d:'Nightwatcher: a Saint. It is always late where they are standing.',
  sk:{nightdomain:{n:'Night Domain',sp:10,tg:'party',tag:'Party · 3 Rounds · Unlucky',d:'You bring the night in and shut the door. Your party deals +15% damage and takes 15% less, and every foe is Unlucky',custom:'saint2',vfx:'nightdomain'},
   hairbind:{n:'Hair Entanglement',sp:11,tg:'foes',tag:'Heavy Spirit · All · Bind',d:'Long, black, cold, and not only yours. 50% each foe is Bound for a turn',hit:{el:'spirit',base:22,acc:100,sc:'spi'},custom:'saint2',vfx:'hairbind'}},
- acts:[['Bring the night 4 times','skill:nightdomain',4],['Entangle foes 5 times','skill:hairbind',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Bring the night 4 times','skill:nightdomain',4],['Entangle foes 5 times','skill:hairbind',5],['Win 3 fights in Balam','balam',3]],
  main:{darkbrainm:['Dark Brain','organ','#5a4a90'],moonguardheart:['Malignant Moon Guardian\'s Heart','organ','#c02848']},extra:['oldember','Embers of a Ten-Year Fire','powder','#ff8030'],
  rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['While something sleeps: a foe asleep, Bound or Dazed',c=>c.b&&c.foes.some(e=>e.fx.panic)]],
  form:{n:'Wolf of the Long Night',d:'Too many legs, all of them quiet.',sk:{longnight:{n:'The Long Night\'s Hunt',sp:9,tg:'foe',tag:'Huge Physical · ×1.4 vs Dazed or Unlucky',d:'The moon comes up red, and it is already behind them. ×1.4 against foes that are asleep, Dazed or Unlucky',hit:{el:'phys',base:46,acc:100,sc:'spi'},custom:'saint2',vfx:'longnight'}}}});

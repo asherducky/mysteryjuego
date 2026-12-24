@@ -1,5 +1,21 @@
 # Mystery Juego: Roadmap
 
+## Balam in two (v1.2, Dec 23, 2026)
+- [x] East Balam had 14 areas and no single theme. Now 9, all about Death and the old empire. (`regions/balam-west.js`)
+- [x] **West Balam**, new: the Smoking Hills, Silver Canopy, Hungry Terraces and Lake of Held Stars. Jungle, war and great beasts. Its town is Behrens Harbour, with General Matlal (three quests) and the Spoils Market.
+- [x] The Sulphur Stair moved to the Berserk Sea, with the other demons. Mother Consuelo gives its quest.
+- [x] Creatures moved to where they fit. Every ingredient can still be found.
+- [x] Balam is in colour on the map.
+- [x] Fixed: Miss Hollis's bank quest had been overwritten by one of Dr. Merrow's, so the letter of credit couldn't be earned.
+
+## Taming, first step (v1.2, Dec 23, 2026)
+- [x] **Moon only, from Seq 8.** Beast Taming is now aimed at a foe. On an animal it can bring it home for good: 10% at full HP up to 80% nearly dead, +10% for each Sequence weaker than you, 90% at most. The chance shows before you commit. If it fails, or the target isn't an animal, it calls the 4-round beast as before.
+- [x] 104 animals, up to your own Sequence. Not bosses, elites, people, undead or spirits. A tamed animal drops nothing.
+- [x] They fight with their own art and attacks: a free plain one, stronger ones every other round. Up to 6 kept, 2 fighting, only beside a Moon Beyonder. They don't take hireling places.
+- [x] One growth per win, up to 10. A fallen beast rests for 3 fights and isn't lost. Rename or release on the Party page.
+- [x] Strength, same Sequence: hirelings < new beast < grown beast < a Beyonder ally.
+- [ ] Later: the stable, and Moon's own ways of helping beasts (the plan is under "After that: taming").
+
 ## Move balance (v1.1.1, Dec 23, 2026)
 - **Damage:** a flurry shares your strength between its hits instead of adding all of it to each one. Spirit moves that deal physical damage grow with Spirituality. Cooldown moves carry more strength, so they beat the free ones in most pathways. (`combat/cooldowns.js`)
 - **Support moves:** buffs and debuffs from moves that deal no damage last a round longer. Revealed adds 15% damage, Blinded is −30% hit. (`combat/support.js`)

@@ -91,7 +91,7 @@ async function enemyAct(k){
 }
 function victory(){
  const mult=weather==='crimson'?2:1;
- for(const e of Object.values(B.E)){const M=MOBS[e.id];B.loot.money+=(M.gold+Math.floor(Math.random()*12)/12)*mult;
+ for(const e of Object.values(B.E)){if(e.tamed)continue;const M=MOBS[e.id];B.loot.money+=(M.gold+Math.floor(Math.random()*12)/12)*mult;
   for(const [m,c] of M.drop||[])if(Math.random()<(B.lone?1-(1-c)*(1-c):c))B.loot.mats[m]=(B.loot.mats[m]||0)+mult;
   for(const [a,c] of M.art||[])if(Math.random()<c)B.loot.items.push(a);
   const chars=[[e.path&&'c_'+e.path+(M.rogue>1?M.rogue:9),.5],[M.char9&&'c_'+rand(PK)+'9',M.char9]];

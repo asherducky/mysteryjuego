@@ -118,6 +118,7 @@ regions/balam-deep.js
 regions/balam-bosses.js
 regions/balam-far.js
 regions/balam-last.js
+regions/balam-west.js
 pathways/saints-one.js
 pathways/saints-two.js
 pathways/saints-three.js
@@ -245,6 +246,7 @@ vfx/rework/play-saints-3.js
 vfx/rework/play-saints-4.js
 combat/cooldowns.js
 combat/support.js
+combat/taming.js
 regions/travel-locks.js
 art/icons-missing.js
 ui/tarot.js

@@ -9,7 +9,7 @@ Object.assign(STATUS,{
 addSeq4('dem',{d:'Demoness of Despair: a Saint. She was in a town once for an afternoon. There is no town now.',
  sk:{plagues4:{n:'The Three Plagues',sp:11,tg:'foes',tag:'Medium Spirit · All · Plague +2 · Weaken',d:'One takes the strength, one stiffens the joints, one is only rot. Plague +2 and Weakened 2 on every foe · 30% each is too stiff to move next turn',hit:{el:'spirit',base:18,acc:100,sc:'spi'},custom:'saint3',vfx:'plagues4'},
   mirrorself:{n:'Mirror Projection',sp:9,tg:'ally',tag:'Copy · Takes 2 Blows',d:'An ally\'s reflection steps out in front of them. It takes the next 2 blows, and the shards cut whoever threw them: Plague +1',custom:'saint3',vfx:'mirrorself'}},
- acts:[['Spread the Three Plagues 5 times','skill:plagues4',5],['Cast 4 Mirror Projections','skill:mirrorself',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Spread the Three Plagues 5 times','skill:plagues4',5],['Cast 4 Mirror Projections','skill:mirrorself',4],['Win 3 fights in Balam','balam',3]],
  main:{plaguesac:['Plague Mother Serpent Venom Sac','organ','#90b040'],silvercrystal:['Silver Hunter Crystal','crystal','#d0dcec']},extra:['mistletoe','Mistletoe','leaf','#a8c890'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['Let it run its course: every foe standing carries 5 Plague',c=>c.b&&c.foes.length>0&&c.foes.every(e=>(e.fx.plague||0)>=5)]],
  form:{n:'Gorgon',d:'Her hair looks at you first. That is the kinder half.',sk:{gorgongaze:{n:'Gaze of the Gorgon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Stone',d:'They look. Everyone looks. 40% each is stone for a turn · +5% for each Plague on it',hit:{el:'spirit',base:32,acc:100,sc:'spi'},custom:'saint3',vfx:'gorgongaze'}}}});
@@ -30,14 +30,14 @@ addSeq4('para',{d:'Alchemist: a Saint. Everything is made of something, and they
 addSeq4('moon',{d:'Shaman King: a Saint. The Moon knows them by name, and is usually pleased.',
  sk:{bloodarrow:{n:'Blood Moon Arrow',sp:12,tg:'foe',tag:'Huge Spirit · Heals Ally',d:'You take a splinter off the moon and send it back by way of somebody\'s chest. Whoever is hurt most heals 35% of the damage',hit:{el:'spirit',base:39,acc:100,sc:'spi'},custom:'saint3',vfx:'bloodarrow'},
   darkgaze:{n:'Gaze of Darkness',sp:10,tg:'foes',tag:'Heavy Mind · All · Blind',d:'You look at them with the other eye. Blinded 2 · half of those with less than half their Mind lose their next turn',hit:{el:'mind',base:21,acc:100,sc:'spi'},custom:'saint3',vfx:'darkgaze'}},
- acts:[['Loose 5 Blood Moon Arrows','skill:bloodarrow',5],['Look at them 5 times','skill:darkgaze',5],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Loose 5 Blood Moon Arrows','skill:bloodarrow',5],['Look at them 5 times','skill:darkgaze',5],['Win 3 fights in Balam','balam',3]],
  main:{earllegacy:['Legacy of a Sanguine Earl','ring','#c02840'],witchdust:['Dark Spirit of Witchcraft Dust','powder','#6a5890']},extra:['moonfloweroil','Moonflower Oil','oil','#e0d8f0'],
  rit:[['Under a Crimson Moon, in a fight',c=>c.b&&weather==='crimson'],['And your own beside it: your Full Moon is up',c=>c.b&&c.P&&c.P.fx.moonlit>0]],
  form:{n:'The Winged Moon',d:'Wings, claws, and a moon that keeps up with them.',sk:{moonfall:{n:'Fall of the Crimson Moon',sp:9,tg:'foes',tag:'Heavy Spirit · All · Heals Party',d:'It comes down a good deal faster than it went up. The party heals 10% HP',hit:{el:'spirit',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'moonfall'}}}});
 addSeq4('mother',{d:'Classical Alchemist: a Saint. Life is a thing you can do to people.',
  sk:{mutation4:{n:'Mutation',sp:11,tg:'foe',tag:'Heavy Spirit · Mutate · 3 Rounds',d:'You remind its body that it could have been anything. For 3 rounds it deals 25% less damage and takes 20% more',hit:{el:'spirit',base:28,acc:100,sc:'spi'},custom:'saint3',vfx:'mutation4'},
   golem4:{n:'Golem',sp:11,tg:'self',tag:'Summon · 4 Rounds · Guards Party',d:'Stone, Mud or Steel, whatever the ground had in it. The party takes 20% less damage, and every round it hits a foe. Stone Dazes (25%), Mud Slows, Steel hits 50% harder',custom:'saint3',vfx:'golem4'}},
- acts:[['Mutate 5 foes','skill:mutation4',5],['Raise 4 Golems','skill:golem4',4],['Win 3 fights in East Balam','balam',3]],
+ acts:[['Mutate 5 foes','skill:mutation4',5],['Raise 4 Golems','skill:golem4',4],['Win 3 fights in Balam','balam',3]],
  main:{servantcrystal:['Desolate Servant\'s Life Crystal','crystal','#80c060'],priestheart:['Harvest Giant Priest\'s Heart','organ','#c89040']},extra:['bewilderedsoul','A Bewildered Soul','orb','#d8e8c0'],
  rit:[['In a fight with a Sequence 4 foe',saintFoe],['Life, made by hand: your crossbred beast is beside you, and nobody in the party is below 80% HP',c=>c.b&&c.P&&c.P.fx.beast>0&&aliveP().every(k=>B.P[k].hp>=B.P[k].max*.8)]],
  form:{n:'The Harvest Mother',d:'Wheat, mushrooms, vines and a heartbeat. It is glad you came.',sk:{greatharvest:{n:'The Great Harvest',sp:9,tg:'foes',tag:'Heavy Physical · All · Heals Party',d:'Everything ripe comes in. The party heals 10% HP',hit:{el:'phys',base:29,acc:100,sc:'spi'},custom:'saint3',vfx:'greatharvest'}}}});

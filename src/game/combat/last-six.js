@@ -21,7 +21,7 @@ Object.assign(PROLE,{moon:['support','summoner'],mother:['support','controller']
 ].forEach(([id,p,s,r,n,d])=>PASV[id]={id,p,s,r,n,d});
 DEBUFFS.push('desire','calamity','jinxed');
 const ANIMAL6=/hound|dog|wolf|cat|panther|tiger|bear|bat|bird|crow|raven|parrot|falcon|condor|gull|petrel|rooster|owl|rhino|goat|rabbit|rat|hedgehog|snake|serp|fish|shark|dolphin|whale|marlin|turtle|frog|spider|ape|gorilla|baboon|fox|unicorn|bull|vulture|beast|prowler|whitemane|worm|squid|lavos|carp|jelly|hunter|honeyg|salamander|mosq|larva|insect/;
-const isBeast=id=>ANIMAL6.test(id)&&!MOBS[id].human&&!MOBS[id].undead;
+const isBeast=id=>ANIMAL6.test(id)&&!NOTANIMAL.has(id)&&!MOBS[id].human&&!MOBS[id].undead;
 const addFx=(k,s,n,cap)=>{const S=ST(k);if(!S||S.hp<=0)return 0;S.fx[s]=Math.min(cap,(S.fx[s]||0)+n);num(k,`${STATUS[s].n} ×${S.fx[s]}`,STATUS[s].c);return S.fx[s];};
 const curePick=k=>{const S=ST(k),d=S&&[...DEBUFFS,'unlucky'].find(s=>S.fx[s]);if(d){delete S.fx[d];num(k,STATUS[d].n+' lifts','#d8f0d0');}};
 const _calcL6=calc;calc=function(base,el,kind,tg,src,scale){const r=_calcL6(base,el,kind,tg,src,scale);if(!B)return r;const S=B.P[src],E=B.E[tg],s=[],up=(m,t)=>{r.v*=m;s.push(t);};
