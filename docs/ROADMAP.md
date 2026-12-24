@@ -133,7 +133,7 @@ Found by looking through every Backlund town page on Dec 22, 2026. Do this befor
 - [x] Prices show empty coins ("0 pounds 14 soli 0 pence") in training and posters. Hide the zeroes everywhere.
 
 **Small screens**
-- [ ] The page never tells phones its size, so they shrink the whole desktop page. Add the viewport tag, then fix what breaks. (`src/battle-body.html`)
+- [x] Phones and small windows have their own layout (`src/game/ui/mobile.js`): a tab bar at the bottom, one-screen fights, details that open over the list, rows of choices that slide sideways, tap to act and hold to read.
 - [x] The top menu runs off the right edge in narrow windows, hiding Settings and Menu.
 
 ### After that: taming

@@ -5,7 +5,7 @@ function newCharacter(){G=blankGame();CC={name:'',look:{...me().look},weapon:'ca
 function editLook(){CC={name:me().name,look:{...me().look},weapon:me().weapon};page('create');}
 function pCreate(){
  const L=CC.look,sw=(arr,key)=>arr.map(c=>`<span class="sw ${L[key]===c?'on':''}" style="background:${c}" onclick="CC.look.${key}='${c}';page()"></span>`).join('');
- AFTER.push(()=>{drawPreview('prev',{...lookUnit(L,CC.weapon,120,280),...gearVis({weapon:CC.weapon,body:'wool'})},1.25);const n=$('ccname');n.focus();n.setSelectionRange(n.value.length,n.value.length);});
+ AFTER.push(()=>{drawPreview('prev',{...lookUnit(L,CC.weapon,120,280),...gearVis({weapon:CC.weapon,body:'wool'})},1.25);const n=$('ccname');if(mPhone())return;n.focus();n.setSelectionRange(n.value.length,n.value.length);});
  return `<h2>${CC.fresh?'Create your character':'Edit looks'}</h2><p class="small">${CC.fresh?'You start as an ordinary person in Tingen: no Sequence, no allies. Every stat is capped at 5 (Spirit 0) until you drink a potion.':''}</p>
  <div class="grid2" style="grid-template-columns:1fr 360px;margin-top:14px"><div class="box">
  <h3 style="margin-top:0">Name</h3><input type="text" id="ccname" maxlength="16" placeholder="Name" value="${CC.name}" oninput="CC.name=this.value">

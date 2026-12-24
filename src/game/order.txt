@@ -251,5 +251,6 @@ regions/travel-locks.js
 art/icons-missing.js
 ui/tarot.js
 ui/theme.js
+ui/mobile.js
 vfx/weapon-showcase.js
 vfx/gallery.js

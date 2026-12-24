@@ -34,7 +34,7 @@ if shutil.which('node'):
     if subprocess.run(['node','-e',chk]+[os.path.join(gdir,f) for f in order]).returncode:sys.exit('BUILD STOPPED: fix the syntax error above')
 src=re.sub(r"<body>.*?<script>","<body>\n"+body+"\n<script>",src,count=1,flags=re.S)
 src=src.replace("</script>\n</body>","</script>\n<script>\n"+logic+"\n</script>\n</body>")
-src=src.replace("<title>Art & VFX Style Demo</title>","<title>Mystery Juego</title>")
+src=src.replace("<title>Art & VFX Style Demo</title>",'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121114"><title>Mystery Juego</title>')
 open(sys.argv[4],'w',encoding='utf-8').write(src)
 open('vfx-demo.html','w',encoding='utf-8').write(src.replace('<head>','<head><script>window.VFXDEMO=1</script>',1))
 print("ok")

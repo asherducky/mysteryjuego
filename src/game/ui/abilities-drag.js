@@ -35,7 +35,7 @@ pAbil=function(){const m=G.party.find(x=>x.id===AB)||me();AB=m.id;const known=kn
  const secHTML=secs.filter(([k])=>by[k]&&(ABF==='all'||ABF===k)).map(([k,t])=>`<div style="margin-top:10px"><b style="color:#c9a24a">${t}</b>${k==='seq'&&m.path?`<span class="small"> · ${PATHS[m.path].n} Pathway</span>`:''}<div class="akgrid">${by[k].map(s=>akCard(s,'pool',labOf(s))).join('')}</div></div>`).join('');
  const F=(k,t)=>cnt[k]||k==='all'?`<span class="opt ${ABF===k?'on':''}" onclick="ABF='${k}';page()">${t}${k!=='all'?` <span class="small">${cnt[k]}</span>`:''}</span>`:'';
  AFTER.push(akBind);setTimeout(()=>{AKDROP=null;},400);
- return `<h2>Abilities · ${m.name}</h2><p class="small">Drag a card into a slot to equip it, or drag it back down to remove it. Clicking works too. <button onclick="page('party')" style="margin-left:8px">Back</button></p>
+ return `<h2>Abilities · ${m.name}</h2><p class="small">${mPhone()?'Tap a card to equip it or take it off. Hold one to read it.':'Drag a card into a slot to equip it, or drag it back down to remove it. Clicking works too.'} <button onclick="page('party')" style="margin-left:8px">Back</button></p>
  <div style="margin:8px 0">${G.party.filter(x=>!x.merc).map(x=>`<span class="opt ${x.id===m.id?'on':''}" onclick="AB='${x.id}';page()">${x.name.split(' ')[0]}</span>`).join('')}</div>
  <div class="box"><b>Equipped</b> <span class="small">· ${sl.length}/${n} slots</span><div class="akgrid" style="grid-template-columns:repeat(4,150px);margin-top:6px">
   ${akFix(ITEMS[m.weapon].n,'Weapon attack',itemIcon(m.weapon,18))}${spec&&SKILLS[spec]?akFix(SKILLS[spec].n,'Weapon special'):akFix(SKILLS[SPEC[m.weapon]]?SKILLS[SPEC[m.weapon]].n:'—',`Locked · ${wmOf(m)}/${WMAST[0]} hits`)}${akFix('Guard','Built in')}${akFix('Flee','Built in')}
@@ -52,13 +52,15 @@ function akBind(){
  document.querySelectorAll('.akc[data-sk]').forEach(el=>{
   el.addEventListener('pointerdown',ev=>{if(ev.button!==0)return;ev.preventDefault();const id=el.dataset.sk,from=el.dataset.from;const r=el.getBoundingClientRect();
    const ox=ev.clientX-r.left,oy=ev.clientY-r.top;let g=null,lx=ev.clientX,rot=0,hot=null,moved=false;
-   const zoneAt=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;const c=from==='pool'&&e.closest('.akc[data-from="pool"]');if(c&&c!==el)return c;return e.closest('.aks[data-slot]')||e.closest('[data-pool]');};
-   const move=e=>{if(!moved&&Math.hypot(e.clientX-ev.clientX,e.clientY-ev.clientY)<5)return;
+   const touch=ev.pointerType==='touch';const zoneAt=(x,y)=>{const e=document.elementFromPoint(x,y);if(!e)return null;const c=from==='pool'&&e.closest('.akc[data-from="pool"]');if(c&&c!==el)return c;return e.closest('.aks[data-slot]')||e.closest('[data-pool]');};
+   const move=e=>{if(!moved&&Math.hypot(e.clientX-ev.clientX,e.clientY-ev.clientY)<(touch?12:5))return;
+    if(touch){cancel();return;} // a finger that moves is scrolling; a tap equips or removes
     if(!moved){moved=true;tipHide&&tipHide();g=el.cloneNode(true);g.classList.add('akghost');g.style.width=r.width+'px';document.body.appendChild(g);el.classList.add('lift');}
     rot=Math.max(-14,Math.min(14,rot*.7+(e.clientX-lx)*.9));lx=e.clientX;
     g.style.left=(e.clientX-ox)+'px';g.style.top=(e.clientY-oy)+'px';g.style.transform=`rotate(${rot}deg) scale(1.08)`;
     const z=zoneAt(e.clientX,e.clientY);if(z!==hot){hot&&hot.classList.remove('hot');hot=z;hot&&hot.classList.add('hot');}};
-   const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);
+   const cancel=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);g&&g.remove();el.classList.remove('lift');hot&&hot.classList.remove('hot');};
+   const up=e=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',cancel);if(touch&&typeof MHELD!=='undefined'&&MHELD)return;
     if(!moved){el.classList.remove('lift');if(from==='pool'&&id.startsWith('pv:')){if(akMove(id,-1))page();}else if(from==='pool'){{const mm=G.party.find(x=>x.id===AB);slotsOf(mm);const fe=mm.slotPos.findIndex((x,i)=>!x&&i<nSlots(mm));if(fe<0)toast('All slots are full.');else if(akMove(id,fe))page();}}else if(from!=='art'){if(akMove(id,null))page();}return;}
     hot&&hot.classList.remove('hot');let ok=false,tr=null;
     if(hot&&hot.dataset.from==='pool'){ok=akReorder(id,hot.dataset.sk);tr=hot.getBoundingClientRect();}
@@ -67,4 +69,4 @@ function akBind(){
     const dest=ok?tr:r;g.style.transition='left .2s ease-out,top .2s ease-out,transform .2s ease-out,opacity .2s';
     g.style.left=dest.left+'px';g.style.top=dest.top+'px';g.style.transform='rotate(0) scale(1)';if(ok)g.style.opacity='.6';
     setTimeout(()=>{g.remove();if(ok)page();else el.classList.remove('lift');},200);};
-   addEventListener('pointermove',move);addEventListener('pointerup',up);});});}
+   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel);});});}

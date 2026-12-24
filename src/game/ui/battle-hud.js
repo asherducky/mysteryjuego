@@ -16,7 +16,7 @@ function render(){
  $('wx').style.display=weather==='clear'?'none':'';$('wx').innerHTML=`${WEATHER[weather].n} · ${WEATHER[weather].d}`;
  const SK=$('skills');if(B.over||!B.actor){SK.innerHTML='';$('hint').textContent='';return;}
  SK.innerHTML=actorSkills().map((a,i)=>`<button class="sk ${B.ai===i?'foc':''} ${a.art?'artk':''}" ${B.busy||B.P[B.actor].sp<a.sp||a.cdL?'disabled':''} onclick="pickSkill(${i})" onmouseenter="tipSkill(event,${i})" onmouseleave="tipHide()"><span class="k">${i+1}</span>${a.id==='atk'?itemIcon(a.w,16)+' ':''}${a.n}<span class="c ${a.sp?'':'free'}">${a.cdL?a.cdL:a.sp?a.sp+' SP':'free'}</span><span class="tg">${a.tag}</span></button>`).join('');
- $('hint').textContent=B.sel?`${B.sel.a.n} → choose ${B.sel.a.tg==='ally'?'an ally':'a target'}`:`${NM(B.actor)}'s turn`;
+ $('hint').textContent=B.sel?mPhone()?`${B.sel.a.n}: tap ${B.sel.a.tg==='ally'?'an ally':'a foe'}, or the move again`:`${B.sel.a.n} → choose ${B.sel.a.tg==='ally'?'an ally':'a target'}`:`${NM(B.actor)}'s turn`;
 }
 const tip=$('tip');
 function tipSkill(ev,i){const a=actorSkills()[i];tip.innerHTML=`<b>${a.n}</b><div class="small" style="color:#c9a24a">${a.tag}</div><div class="small">${a.d}</div>${a.cd?`<div class="small" style="color:#8fb4d8">Cooldown ${a.cd} rounds</div>`:''}`;const r=ev.currentTarget.getBoundingClientRect();tipShow();tip.style.left=r.left+'px';tip.style.top=Math.max(4,Math.min(r.top-84,r.top-tip.offsetHeight-8))+'px';}
